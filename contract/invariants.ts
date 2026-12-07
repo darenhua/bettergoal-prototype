@@ -1,4 +1,4 @@
-// Contract v1: executable invariants I01–I13.
+// Contract v2: executable invariants I01–I13.
 //
 // - `invariantViolations(s)` checks every "state" clause over one State.
 // - `transitionViolations(prev, next)` checks every "transition" clause over one step; the step's
@@ -10,10 +10,10 @@
 // reducer check itself). Ordinary tests import it at runtime; core/ and the oracle import types only.
 
 import type {
-  AgentId, DagId, JudgmentId, NodeId, QualificationId, Ref, SheetId, SlotId, SubjectKey, VersionedId,
+  AgentId, DagId, JudgmentId, NodeId, QualificationId, Ref, SheetId, SlotId, SpecId, SubjectKey, VersionedId,
 } from "./ids.js";
 import type {
-  AcceptanceBasis, Author, DagArtifact, Judgment, QualificationKey, ResultsArtifact, Standing, Subject, VerifierSlot,
+  AcceptanceBasis, Assessor, Author, DagArtifact, Judgment, QualificationKey, ResultsArtifact, Standing, Subject, VerifierSlot,
 } from "./records.js";
 import type { HaltReason, State, ProtectedState } from "./state.js";
 import { AGENT_ROLES, AUTHORS, type Event, type EventKind } from "./events.js";
@@ -45,6 +45,7 @@ export const CLAUSES = {
   "I03.4": { kind: "state", text: "A reviewer names its review target and is not a descendant of the reviewed actor." },
   "I03.5": { kind: "state", text: "One reservation per actor and at most one terminal attempt per reservation." },
   "I03.6": { kind: "state", text: "An actor is returned/closed iff its reservation has its single attempt; active actors have none." },
+  "I03.7": { kind: "state", text: "Every Spec and DAG version is authored by seed, root or an orchestrator agent (executors and reviewers never plan)." },
   "I03.T1": { kind: "transition", text: "An accepted event's actor kind and agent role are permitted for its kind; spawn children and steering targets are the sender's children." },
   "I04.1": { kind: "state", text: "Every valid accepted subject has a basis whose contract has at least one required slot, and the basis names a judgment for every required slot." },
   "I04.2": { kind: "state", text: "Every basis judgment is an applicable accept: same subject, same contract version, same slot, exact qualification key, unrevoked qualification." },
@@ -52,16 +53,18 @@ export const CLAUSES = {
   "I05.1": { kind: "state", text: "A Results contract revision keeps every criterion and every required slot (same keys) unless root-authored." },
   "I05.2": { kind: "state", text: "A Problem revision keeps every criterion unchanged unless root-authored." },
   "I05.3": { kind: "state", text: "No subject is accepted on a judgment by its own author (artifact author or the attempt's agent)." },
-  "I05.4": { kind: "state", text: "Qualifications are granted only by seed, root or controller, never by an agent; a non-seed qualification cites evidence or existing supporting judgments, none by the qualified key." },
-  "I05.5": { kind: "state", text: "A revocation cites evidence or existing supporting judgments, none by the revoked key, so a veto is never cleared without evidence (A15)." },
+  "I05.4": { kind: "state", text: "Qualifications are granted only by seed, root or controller, never by an agent; a non-seed qualification cites evidence or supporting judgments, none by the qualified key; each cited judgment is an accept under an existing, unrevoked qualification of its own key, and each cited ref has standing authorized or accepted and is not invalid." },
+  "I05.5": { kind: "state", text: "A revocation cites support under the same rule as I05.4, none by the revoked key, so a veto is never cleared without authoritative evidence (A15)." },
+  "I05.6": { kind: "state", text: "Every judgment's assessorKey is bound to its assessor: an agent assessor is a reviewer judging its own review target under the key fixed at its spawn; every key is listed in policy.assessorKeys for its assessor class (reviewer, verifier for test-runner and fixture, human)." },
   "I05.T1": { kind: "transition", text: "Every version or qualification an accepted event appends carries the author stamped from the event actor: seed for seed, root, controller, or the sending agent with its role." },
-  "I06.1": { kind: "state", text: "Every dependency of a valid accepted subject holds: an acceptance dependency is valid and accepted, a premise (the Idea a node realizes, a DAG's target Spec) is not invalid, transitively. While the subject is itself current, its dependencies are current too, except an Idea premise." },
+  "I05.T2": { kind: "transition", text: "Every judgment an accepted event appends carries the assessor and key stamped from the event actor: a verifier's id and key, root with a human key, or the sending reviewer with its spawn-fixed key." },
+  "I06.1": { kind: "state", text: "Every dependency of a valid accepted subject holds: an acceptance dependency is valid and accepted, a premise (the Idea a node realizes, a DAG's target Spec, a Spec's selected Ideas and assumptions) is not invalid, transitively. While the subject is itself current, its dependencies are current too, except an Idea premise." },
   "I06.2": { kind: "state", text: "No valid accepted subject relies on a revoked qualification." },
   "I06.3": { kind: "state", text: "A valid accepted subject's basis contract is the current version of its sheet." },
-  "I06.4": { kind: "state", text: "A valid accepted subject's basis lists its structural validity dependencies: an artifact's dependsOn, an Idea's problem, deps and reuses, a node's prerequisites in the same revision, and the premises: a node's Idea and a DAG's target Spec." },
-  "I06.T1": { kind: "transition", text: "A commit/integrate that accepts a subject was fresh in the pre-state: acceptance dependencies accepted and current, premises not invalid, contract current, qualifications unrevoked, epoch current, base = head, attempt not an observation." },
+  "I06.4": { kind: "state", text: "A valid accepted subject's basis.deps equals its validity edges (an artifact's dependsOn, an Idea's problem, deps and reuses, a node's prerequisites in the same revision, and the premises: a node's Idea, a DAG's target Spec, a Spec's selected Ideas and assumptions), plus exactly one child-DAG aggregate key for a delegating node, and nothing else." },
+  "I06.T1": { kind: "transition", text: "Every standing a step newly accepts is accepted by a commit or integrate whose ID is basis.event, and was fresh in the pre-state: acceptance dependencies accepted and current, premises not invalid, contract current, qualifications unrevoked, epoch current, base = head, attempt not an observation." },
   "I07.1": { kind: "state", text: "Every stale subject's cause is in its own basis (a dependency that is invalid or superseded, a qualification it used, or its superseded contract), or, with no basis, an invalid structural dependency; a node is never stale for the supersession of a node in its own DAG revision or of the Idea it realizes: no over-invalidation." },
-  "I07.2": { kind: "state", text: "Every falsification names a different, accepted experiment that tests the subject (target.tests) or whose authority has a finding on the subject, and every authority judgment is an applicable accept on a required slot of that experiment." },
+  "I07.2": { kind: "state", text: "Every falsification names a different, accepted experiment, every authority judgment is an applicable accept on a required slot of that experiment, and the cause cites an invalidated_assumption finding on the exact subject inside one authority judgment." },
   "I07.3": { kind: "state", text: "A hypothesis tested by an experiment node is never accepted by the same event that accepted the experiment." },
   "I07.4": { kind: "state", text: "Every rejection cites an existing reject judgment on that subject." },
   "I07.5": { kind: "state", text: "Invalidation cascades: a subject with recorded standing whose structural dependency or premise is invalid, transitively, is itself invalid (no under-invalidation, Ideas included)." },
@@ -78,13 +81,15 @@ export const CLAUSES = {
   "I09.4": { kind: "state", text: "A child reservation has an existing parent, deadline ≤ parent deadline and envelope ≤ parent envelope; source = parent iff it has a parent." },
   "I09.5": { kind: "state", text: "Only review reservations draw from the review reserve." },
   "I09.6": { kind: "state", text: "A settled reservation holds nothing; charged ≤ envelope; an open one has charged 0." },
+  "I09.7": { kind: "state", text: "The review reserve is conserved: reserve + Σ held(open) + Σ charged over reserve-sourced reservations = the seeded reserve, and the seeded reserve ≥ policy.reviewReserveMin." },
+  "I09.8": { kind: "state", text: "A settled reservation's actor is not active (settle needs the actor returned or cancelled)." },
   "I09.T1": { kind: "transition", text: "Settle charges exactly once: accepting a settle of an already settled reservation is a violation." },
   "I10.1": { kind: "state", text: "Workspace version k > 1 exists iff exactly one integration produced it, with base = head of version k − 1 and candidate = head of version k." },
   "I10.2": { kind: "state", text: "An integration's candidate snapshot has parent = its base." },
   "I10.3": { kind: "state", text: "An integration's candidate write-set is within its node's target.allowedWrites (R7)." },
   "I10.4": { kind: "state", text: "An integration's node carries an acceptance basis that names this integration." },
   "I11.1": { kind: "state", text: "0 ≤ fuel.remaining ≤ fuel.initial and remaining = initial − Σ fuel charged in the log." },
-  "I11.2": { kind: "state", text: "Work attempts per (node, contract version) ≤ policy.maxRetries." },
+  "I11.2": { kind: "state", text: "Work attempts plus open work reservations without an attempt, per (node, contract version), ≤ policy.maxRetries." },
   "I11.3": { kind: "state", text: "Every log entry charges ≥ 1 fuel unless the run had already halted or exhausted fuel." },
   "I11.4": { kind: "state", text: "Zero remaining fuel implies a halt reason." },
   "I11.5": { kind: "state", text: "Actor delegation depth ≤ policy.maxDepth." },
@@ -92,6 +97,7 @@ export const CLAUSES = {
   "I11.7": { kind: "state", text: "The halt reason holds mechanically (haltReasonHolds): fuel_exhausted, budget_exhausted, deadline, root_accepted, no_legal_action, blocked_on_human or cancelled, each per contract §8.2." },
   "I11.T1": { kind: "transition", text: "While not halted, each step strictly decreases remaining fuel and appends exactly one log entry." },
   "I11.T2": { kind: "transition", text: "After halt, a step is never accepted (so I08.T2 keeps the protected state), charges 0 fuel and leaves halt unchanged." },
+  "I11.T3": { kind: "transition", text: "An accepted halt's reason holds in the pre-state, before clock = at (cancelled: the actor is root), and the step changes nothing protected except clock = at and appending its one halted effect to pendingEffects." },
   "I11.A1": { kind: "assumption", text: "Runs stop with a reason under virtual timeout/completion and finite inputs.", reason: "Follows from I11.T1 (fuel is a strictly decreasing natural) only if the driver stops at halt and the environment delivers each pending tick; that is a driver fairness assumption checked by FV04/FV06, not a State property." },
   "I12.1": { kind: "state", text: "Worker-slot holders are exactly the running actors, without duplicates, within capacity; waiting actors hold no slot." },
   "I12.2": { kind: "state", text: "A valid accepted node with a child DAG depends on that child DAG's valid accepted aggregate (the parent verified integration; no auto-accept)." },
@@ -100,7 +106,7 @@ export const CLAUSES = {
   "I13.1": { kind: "state", text: "Every attempt in a sheet ledger pins a version of that sheet, and its reservation pins the same contract." },
   "I13.2": { kind: "state", text: "An attempt's candidate snapshot descends from its reservation's base snapshot and links back to the attempt." },
   "I13.3": { kind: "state", text: "Every checkpoint in a current DAG revision has a review-queue item (created at planning)." },
-  "I13.4": { kind: "state", text: "A valid accepted DAG uses its aggregate sheet and at least one basis judgment cites evidence that is not a node attempt output." },
+  "I13.4": { kind: "state", text: "A valid accepted DAG uses its aggregate sheet and at least one basis judgment cites a workspace or other-artifact version that is not a node attempt output (the Spec, the DAG, sheets and primitives are not evidence)." },
   "I13.5": { kind: "state", text: "Every judgment in a sheet ledger targets that sheet." },
   "I13.D1": { kind: "deferred", text: "Projected node statuses and Results views match the log.", reason: "Needs projectResults (FV02); compared against the oracle in FV03/FV05." },
 } as const satisfies Readonly<Record<string, ClauseSpec>>;
@@ -223,7 +229,8 @@ function subjectOfKey(key: SubjectKey): Subject | undefined {
 /**
  * Premises (contract §5): subjects a dependent relies on without needing them accepted. A node
  * relies on the Idea it realizes (validity only: an Idea revision does not supersede it); a DAG
- * relies on its target Spec (validity and currency: a Spec revision supersedes it).
+ * relies on its target Spec (validity and currency: a Spec revision supersedes it); a Spec relies
+ * on the Ideas it selects and the assumptions it lists (validity only; contract v2, D018).
  */
 export function premises(s: State, subj: Subject): { readonly key: SubjectKey; readonly current: boolean }[] {
   if (subj.kind === "node") {
@@ -234,11 +241,26 @@ export function premises(s: State, subj: Subject): { readonly key: SubjectKey; r
     const d = dagAt(s, subj.ref as Ref<DagId>);
     return d ? [{ key: refKey(d.content.targetSpec), current: true }] : [];
   }
+  if (subj.kind === "artifact" && subj.ref.id.startsWith("spec:")) {
+    const sp = s.artifacts.spec[subj.ref.id as SpecId]?.[subj.ref.v - 1];
+    return sp ? [...Object.values(sp.content.selected), ...sp.content.assumptions].map((r) => ({ key: refKey(r), current: false })) : [];
+  }
   return [];
 }
 
 /** Structural dependencies plus premises: the edges invalidation cascades along (I06.4, I07.5). */
 const validityEdges = (s: State, subj: Subject): SubjectKey[] => [...structuralDeps(s, subj), ...premises(s, subj).map((p) => p.key)];
+
+/** The child DAG a node delegates to, if any. */
+function childDagOf(s: State, subj: Subject): DagId | undefined {
+  return subj.kind === "node" ? dagAt(s, subj.dag)?.content.nodes.find((n) => n.id === subj.node)?.childDag : undefined;
+}
+
+/** A key a basis may list: a validity edge, or the delegating node's child-DAG aggregate (I06.4, I07.1). */
+function basisEdge(s: State, subj: Subject, d: SubjectKey): boolean {
+  const child = childDagOf(s, subj);
+  return validityEdges(s, subj).includes(d) || (child !== undefined && d.startsWith(`artifact:${child}@`));
+}
 
 /** Invalid when its own standing is, or when a structural dependency or premise is, transitively. */
 function invalidAt(s: State, key: SubjectKey, seen: Set<string> = new Set()): boolean {
@@ -267,8 +289,7 @@ function rootDagId(s: State): DagId | undefined {
 /** The latest root DAG version is valid and accepted (halt reason root_accepted, G01). */
 export function rootDagAccepted(s: State): boolean {
   const id = rootDagId(s);
-  const n = id ? s.artifacts.dag[id]?.length ?? 0 : 0;
-  return id !== undefined && n > 0 && isValidAccepted(s.standing[`artifact:${id}@${n}`]);
+  return id !== undefined && latestDagAccepted(s, id);
 }
 
 /** The first accepted halt event: it decided the halt (I11.6). */
@@ -278,13 +299,104 @@ function haltEvent(s: State): Extract<Event, { kind: "halt" }> | undefined {
 }
 
 /**
+ * Aggregate verdict of a subject under one contract version (contract §6): any applicable reject
+ * gives reject, then uncertain, then accept on every required slot; an empty contract never
+ * accepts. Judgments by the subject's own author never count (for a node: any agent with a work
+ * attempt on it under this contract; a reviewer's review attempt is not work).
+ */
+function aggregate(s: State, subj: Subject, contract: Ref<SheetId>): "accept" | "reject" | "unresolved" {
+  const sheet = sheetAt(s, contract);
+  const required = sheet?.content.slots.filter((x) => x.required) ?? [];
+  if (required.length === 0) return "unresolved";
+  const k = subjectKey(subj);
+  const authors = new Set<string>(subj.kind === "node"
+    ? Object.values(s.attempts).filter((t) => subjectKey({ kind: "node", dag: t.node.dag, node: t.node.node }) === k && sameRef(t.contract, contract) && s.reservations[t.reservation]?.purpose === "work").map((t) => t.agent)
+    : (() => { const a = authorAgentOf(s, subj, { contract, judgments: {}, deps: [], qualifications: [], event: "ev:aggregate" }); return a ? [a] : []; })());
+  const revoked = revokedSet(s);
+  const verdicts = required.map((slot) => {
+    const js = Object.values(s.judgments).filter((j) => subjectKey(j.subject) === k && sameRef(j.contract, contract) && j.slot === slot.id &&
+      applicable(s, j, slot, revoked) && !(j.assessor.kind === "agent" && authors.has(j.assessor.agent)));
+    return js.some((j) => j.verdict === "reject") ? "reject" : js.some((j) => j.verdict === "uncertain") ? "uncertain" : js.some((j) => j.verdict === "accept") ? "accept" : "missing";
+  });
+  if (verdicts.includes("reject")) return "reject";
+  return verdicts.every((v) => v === "accept") ? "accept" : "unresolved";
+}
+
+/**
+ * The halt frontier (contract v2 §8.4, D013): the candidates whose event some sender can send now
+ * with a payload built from state. Both halt reasons that read the frontier require no active
+ * actor, so no agent can send: every agent-sent row (investigate, decompose, plan, execute,
+ * review, replan, extract) is out. Root-sent rows (refine, qualify, ask_human) need a payload
+ * only the human can choose, so they never count here; an open question (ask_human) is what
+ * separates blocked_on_human from no_legal_action. What remains are the verifier and controller
+ * rows:
+ * - verify: (node of a current DAG revision, required deterministic slot of its sheet's current
+ *   contract) with a completed work attempt on that node under that contract and no judgment on
+ *   (node, contract, slot). recordJudgment needs no active actor and nothing else from state.
+ * - integrate: a node of a current revision or the latest version of a DAG, not invalid and not
+ *   valid accepted, whose aggregate under its sheet's current contract is accept, whose validity
+ *   edges hold with currency (as commit checks), whose child DAG (if it delegates) is valid
+ *   accepted at its latest version, and, for a node that writes a workspace, which has a completed
+ *   work attempt under that contract at its agent's current epoch, based on the current head,
+ *   writing only allowed keys (as integrate checks).
+ */
+export function haltFrontier(s: State): string[] {
+  const out: string[] = [];
+  const latestSheet = (id: SheetId): Ref<SheetId> => ({ id, v: latestV(s, id) });
+  const workAttempts = (k: SubjectKey, c: Ref<SheetId>) => Object.values(s.attempts).filter((t) =>
+    subjectKey({ kind: "node", dag: t.node.dag, node: t.node.node }) === k && sameRef(t.contract, c) &&
+    t.outcome === "completed" && t.disposition === "work" && s.reservations[t.reservation]?.purpose === "work");
+  const ready = (subj: Subject, c: Ref<SheetId>): boolean => {
+    const st = s.standing[subjectKey(subj)];
+    if (st?.invalid !== undefined || isValidAccepted(st) || aggregate(s, subj, c) !== "accept") return false;
+    return validityEdges(s, subj).every((d) => depHolds(s, subj, d, true));
+  };
+  for (const d of currentDags(s)) {
+    const dagSubj: Subject = { kind: "artifact", ref: { id: d.id, v: d.v } };
+    if (ready(dagSubj, latestSheet(d.content.results))) out.push(`cand:integrate:${subjectKey(dagSubj)}`);
+    for (const n of d.content.nodes) {
+      const subj: Subject = { kind: "node", dag: { id: d.id, v: d.v }, node: n.id };
+      const k = subjectKey(subj);
+      const c = latestSheet(n.results);
+      const done = workAttempts(k, c);
+      for (const slot of sheetAt(s, c)?.content.slots ?? []) {
+        if (!slot.required || slot.kind !== "deterministic" || done.length === 0) continue;
+        if (!Object.values(s.judgments).some((j) => subjectKey(j.subject) === k && sameRef(j.contract, c) && j.slot === slot.id)) out.push(`cand:verify:${k}/${slot.id}`);
+      }
+      if (!ready(subj, c)) continue;
+      if (n.childDag !== undefined && !latestDagAccepted(s, n.childDag)) continue;
+      if (n.target.allowedWrites.length > 0) {
+        const ws = s.artifacts.workspace[d.content.workspace];
+        const head = ws?.[ws.length - 1]?.content.head;
+        const fresh = done.some((t) => {
+          const cand = t.candidateSnapshot ? s.snapshots[t.candidateSnapshot] : undefined;
+          return cand !== undefined && cand.parent === head && s.agents[t.agent]?.epoch === t.epoch && cand.writeSet.every((w) => n.target.allowedWrites.includes(w));
+        });
+        if (!fresh) continue;
+      }
+      out.push(`cand:integrate:${k}`);
+    }
+  }
+  return out;
+}
+
+/** The latest version of DAG `id` is valid and accepted. */
+function latestDagAccepted(s: State, id: DagId): boolean {
+  const n = s.artifacts.dag[id]?.length ?? 0;
+  return n > 0 && isValidAccepted(s.standing[`artifact:${id}@${n}`]);
+}
+
+/**
  * Whether a halt reason holds mechanically in `s` (contract §8.2, I11.7). After halt nothing
- * protected changes (I11.T2), so the current state is the state the halt was decided in.
- * The frontier half of no_legal_action and blocked_on_human (no legal candidate other than
- * ask_human) needs deriveFrontier and is checked by FV03, not here (contract §8.4).
+ * protected changes (I11.T2, I11.T3), so the current state is the state the halt was decided in.
+ * no_legal_action and blocked_on_human both need no active actor, no pending effect other than
+ * halted, and an empty halt frontier (haltFrontier); blocked_on_human also needs an open
+ * question, and no_legal_action needs none (contract v2 §8.4, D013).
  */
 export function haltReasonHolds(s: State, reason: HaltReason | undefined = s.halt): boolean {
   const active = Object.values(s.agents).filter((a) => ACTIVE.has(a.status));
+  const quiet = (): boolean => s.pendingEffects.every((x) => x.kind === "halted") && haltFrontier(s).length === 0;
+  const asked = (): boolean => Object.values(s.reviewQueue).some((q) => q.questions.some((x) => x.status === "open"));
   switch (reason) {
     case undefined: return false;
     case "fuel_exhausted": return s.fuel.remaining === 0;
@@ -295,8 +407,8 @@ export function haltReasonHolds(s: State, reason: HaltReason | undefined = s.hal
       return d !== undefined && s.clock >= d.content.budget.deadline;
     }
     case "root_accepted": return rootDagAccepted(s);
-    case "no_legal_action": return active.length === 0 && s.pendingEffects.every((x) => x.kind === "halted");
-    case "blocked_on_human": return active.length === 0 && Object.values(s.reviewQueue).some((q) => q.questions.some((x) => x.status === "open"));
+    case "no_legal_action": return active.length === 0 && quiet() && !asked();
+    case "blocked_on_human": return active.length === 0 && quiet() && asked();
     case "cancelled": return haltEvent(s)?.actor.kind === "root";
   }
 }
@@ -581,6 +693,9 @@ export function invariantViolations(s: State): Violation[] {
       ...Object.values(s.artifacts.results), ...Object.values(s.artifacts.trust), ...Object.values(s.artifacts.other),
     ].flat();
     for (const a of allArtifacts) if (a.authoredBy.kind === "agent" && a.authoredBy.role === "reviewer") flag("I03.3", `${a.id}@${a.v} authored by reviewer`);
+    for (const a of allArtifacts) {
+      if ((a.kind === "spec" || a.kind === "dag") && (a.authoredBy.kind === "controller" || (a.authoredBy.kind === "agent" && a.authoredBy.role !== "orchestrator"))) flag("I03.7", `${a.id}@${a.v} planned by ${a.authoredBy.kind === "agent" ? a.authoredBy.role : a.authoredBy.kind}`);
+    }
   }
 
   // ---- I04 / I05.3 / I06 / I07.3 / I12.2 / I13.4: valid accepted subjects
@@ -611,6 +726,12 @@ export function invariantViolations(s: State): Violation[] {
     for (const q of b.qualifications) if (revoked.has(q)) flag("I06.2", `${k} relies on revoked ${q}`);
     for (const jid of Object.values(b.judgments)) { const q = s.judgments[jid]?.qualification; if (q && revoked.has(q)) flag("I06.2", `${k} relies on revoked ${q} via ${jid}`); }
     for (const d of validityEdges(s, st.subject)) if (!b.deps.includes(d)) flag("I06.4", `${k} basis omits dependency ${d}`);
+    {
+      const edges = validityEdges(s, st.subject);
+      const extra = b.deps.filter((d) => !edges.includes(d));
+      const child = extra.filter((d) => basisEdge(s, st.subject, d));
+      if (extra.length !== child.length || child.length > 1) flag("I06.4", `${k} basis lists ${extra.filter((d) => !child.includes(d)).join(",") || "several child aggregates"} beyond its validity edges`);
+    }
     if (refExists(s, b.contract) && !isLatest(s, b.contract)) flag("I06.3", `${k} basis contract ${b.contract.id}@${b.contract.v} superseded`);
 
     if (st.subject.kind === "node") {
@@ -633,7 +754,7 @@ export function invariantViolations(s: State): Violation[] {
           .filter((t) => t.node.dag.id === dag.id)
           .flatMap((t) => [...t.outputRefs, ...t.observations].map((r) => `${r.id}@${r.v}`)));
         const independent = Object.values(b.judgments).some((jid) =>
-          (s.judgments[jid]?.evidence ?? []).some((r) => !nodeOutputs.has(`${r.id}@${r.v}`)));
+          (s.judgments[jid]?.evidence ?? []).some((r) => (r.id.startsWith("ws:") || r.id.startsWith("art:")) && !nodeOutputs.has(`${r.id}@${r.v}`)));
         if (!independent) flag("I13.4", `${k} aggregate has no independent evidence`);
       }
     }
@@ -656,16 +777,44 @@ export function invariantViolations(s: State): Violation[] {
     if (!prev.criteria.every((c) => next.criteria.some((d) => d.id === c.id && d.statement === c.statement && d.authority === c.authority))) flag("I05.2", `${pid}@${next.v} weakens criteria`);
   }
   {
-    // Independent support: some evidence or judgment, every cited judgment exists, none by the key itself.
+    // Independent support: some evidence or judgment, none by the key itself. (v2 deleted v1's "every cited
+    // judgment exists" conjunct: authoritativeJudgment below implies it.)
+    // Contract v2 (D019): a cited judgment is an accept under an existing, unrevoked qualification of its
+    // own key; a cited ref has standing authorized or accepted and is not invalid.
+    const authoritativeJudgment = (j: Judgment | undefined): boolean => {
+      const q = j?.qualification !== undefined ? s.qualifications[j.qualification] : undefined;
+      return j !== undefined && j.verdict === "accept" && q !== undefined && sameKey(q.key, j.assessorKey) && !revoked.has(j.qualification!);
+    };
+    const authoritativeRef = (r: Ref): boolean => {
+      const st = s.standing[refKey(r)];
+      return st !== undefined && (st.tier === "authorized" || st.tier === "accepted") && !invalidAt(s, refKey(r));
+    };
     const supported = (evidence: readonly Ref[], judgments: readonly JudgmentId[], key: QualificationKey | undefined): boolean =>
       evidence.length + judgments.length > 0 &&
-      judgments.every((jid) => s.judgments[jid] !== undefined) &&
-      judgments.every((jid) => key === undefined || !s.judgments[jid] || !sameKey(s.judgments[jid]!.assessorKey, key));
+      judgments.every((jid) => key === undefined || !s.judgments[jid] || !sameKey(s.judgments[jid]!.assessorKey, key)) &&
+      judgments.every((jid) => authoritativeJudgment(s.judgments[jid])) &&
+      evidence.every((r) => authoritativeRef(r));
     for (const [qid, q] of entries(s.qualifications)) {
       if (q.grantedBy.kind === "agent") flag("I05.4", `${qid} granted by agent ${q.grantedBy.agent}`);
       if (q.grantedBy.kind !== "seed" && !supported(q.evidence, q.judgments, q.key)) flag("I05.4", `${qid} granted without independent support`);
     }
     for (const [rid, r] of entries(s.revocations)) if (!supported(r.evidence, r.judgments, s.qualifications[r.qualification]?.key)) flag("I05.5", `${rid} revokes without independent support`);
+  }
+  {
+    // I05.6 assessor binding (contract v2, D014): a key is carried only by the assessor class the
+    // policy lists it under, and an agent assessor is a reviewer using its spawn-fixed key on its target.
+    const table = s.policy.assessorKeys;
+    const listed = (ks: readonly QualificationKey[], key: QualificationKey): boolean => ks.some((x) => sameKey(x, key));
+    for (const [aid, a] of entries(s.agents)) if (a.role === "reviewer" && a.reviews && !listed(table.reviewer, a.reviews.key)) flag("I05.6", `${aid} reviews under unlisted key ${a.reviews.key.assessor}`);
+    for (const [jid, j] of entries(s.judgments)) {
+      const a = j.assessor;
+      const agent = a.kind === "agent" ? s.agents[a.agent] : undefined;
+      const bound = a.kind === "agent"
+        ? agent !== undefined && agent.role === "reviewer" && agent.reviews !== undefined && sameKey(agent.reviews.key, j.assessorKey) &&
+          subjectKey(agent.reviews.target) === subjectKey(j.subject)
+        : a.source === "human" ? listed(table.human, j.assessorKey) : listed(table.verifier, j.assessorKey);
+      if (!bound) flag("I05.6", `${jid} key ${j.assessorKey.assessor} not bound to its assessor`);
+    }
   }
 
   // ---- I07 invalidation exactness
@@ -684,17 +833,20 @@ export function invariantViolations(s: State): Violation[] {
         (c.kind === "contract_superseded" && b !== undefined && sameRef(c.contract, b.contract) && !isLatest(s, c.contract));
       const unbased = c.kind === "dependency" && b === undefined && validityEdges(s, st.subject).includes(c.subject) && invalidAt(s, c.subject);
       if (!ok && !unbased) flag("I07.1", `${k} stale without a cause in its basis`);
+      if ((c.kind === "dependency" || c.kind === "superseded") && !basisEdge(s, st.subject, c.subject)) flag("I07.1", `${k} stale through ${c.subject}, which is not one of its validity edges (padded basis)`);
       if (c.kind === "superseded" && st.subject.kind === "node" && c.subject.startsWith(`node:${st.subject.dag.id}@${st.subject.dag.v}/`)) flag("I07.1", `${k} stale because its own revision was replanned`);
       if (c.kind === "superseded" && premises(s, st.subject).some((x) => x.key === c.subject && !x.current)) flag("I07.1", `${k} stale because the Idea it realizes was revised`);
     }
     if (inv.kind === "falsified") {
       const exp = c.kind === "falsification" ? s.standing[c.experiment] : undefined;
       const authority = c.kind === "falsification" ? c.authority.map((jid) => s.judgments[jid]) : [];
-      const expNode = exp?.subject.kind === "node" ? exp.subject : undefined;
-      const tested = expNode ? dagAt(s, expNode.dag)?.content.nodes.find((n) => n.id === expNode.node)?.target.tests : undefined;
-      const aboutSubject = (tested !== undefined && subjectKey(tested) === k) ||
-        authority.some((j) => j?.findings.some((f) => subjectKey(f.target) === k));
-      const ok = c.kind === "falsification" && c.experiment !== k && exp !== undefined && exp.tier === "accepted" && authority.length > 0 &&
+      // Contract v2 (D015): the cause cites one invalidated_assumption finding on this exact subject inside an authority
+      // judgment, which also makes the authority non-empty (v1's separate `authority.length > 0` conjunct is implied).
+      const ref = c.kind === "falsification" ? c.finding : undefined;
+      const cited = ref !== undefined && c.kind === "falsification" && c.authority.includes(ref.judgment)
+        ? s.judgments[ref.judgment]?.findings.find((f) => f.id === ref.finding) : undefined;
+      const aboutSubject = cited !== undefined && subjectKey(cited.target) === k && cited.class === "invalidated_assumption";
+      const ok = c.kind === "falsification" && c.experiment !== k && exp !== undefined && exp.tier === "accepted" &&
         authority.every((j) => {
           const slot = j ? slotOf(sheetAt(s, j.contract), j.slot) : undefined;
           return j !== undefined && slot !== undefined && slot.required && j.verdict === "accept" && subjectKey(j.subject) === c.experiment && applicable(s, j, slot, revoked);
@@ -754,6 +906,13 @@ export function invariantViolations(s: State): Violation[] {
       if (r.state === "settled" && r.held !== 0) flag("I09.6", `${r.id} settled but holds ${r.held}`);
       if (r.state === "open" && r.charged !== 0) flag("I09.6", `${r.id} open but charged`);
       if (r.charged > r.envelope) flag("I09.6", `${r.id} charged beyond envelope`);
+      if (r.state === "settled" && ACTIVE.has(s.agents[r.actor]?.status ?? "closed")) flag("I09.8", `${r.id} settled while ${r.actor} is active`);
+    }
+    const seed = s.log[0]?.event;
+    if (seed?.kind === "seed") {
+      const fromReserve = rs.filter((r) => r.source === "reserve").reduce((a, r) => a + (r.state === "open" ? r.held : 0) + r.charged, 0);
+      if (b.reserve + fromReserve !== seed.payload.budget.reserve) flag("I09.7", `reserve ${b.reserve} + reserve-sourced ${fromReserve} ≠ seeded ${seed.payload.budget.reserve}`);
+      if (seed.payload.budget.reserve < s.policy.reviewReserveMin) flag("I09.7", `seeded reserve ${seed.payload.budget.reserve} < reviewReserveMin ${s.policy.reviewReserveMin}`);
     }
   }
 
@@ -789,7 +948,14 @@ export function invariantViolations(s: State): Violation[] {
       const key = `${t.node.dag.id}/${t.node.node}@${t.contract.id}@${t.contract.v}`;
       counts.set(key, (counts.get(key) ?? 0) + 1);
     }
-    for (const [k, n] of counts) if (n > s.policy.maxRetries) flag("I11.2", `${k} has ${n} attempts > ${s.policy.maxRetries}`);
+    const attempted = new Set(Object.values(s.attempts).map((t) => t.reservation as string));
+    for (const r of Object.values(s.reservations)) {
+      const a = s.agents[r.actor];
+      if (r.purpose !== "work" || r.state !== "open" || attempted.has(r.id) || !a) continue;
+      const key = `${a.assignment.dag.id}/${a.assignment.node}@${r.contract.id}@${r.contract.v}`;
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+    for (const [k, n] of counts) if (n > s.policy.maxRetries) flag("I11.2", `${k} has ${n} attempts and open work reservations > ${s.policy.maxRetries}`);
     let cum = 0;
     let stopped = false;
     for (const e of s.log) {
@@ -954,12 +1120,35 @@ export function transitionViolations(prev: State, next: State): Violation[] {
     for (const [qid, q] of entries(next.qualifications)) if (!has(prev.qualifications, qid) && !stamped(q.grantedBy)) flag("I05.T1", `${e.id} recorded ${qid} with a forged grantor`);
   }
 
-  // I06.T1 freshness at commit
-  if (e.kind === "commit" || e.kind === "integrate") {
+  // I05.T2 a judgment's assessor and key are stamped from the actor (contract v2, D014)
+  {
+    const a = e.actor;
+    const sender = a.kind === "agent" ? prev.agents[a.agent] : undefined;
+    const expected: Assessor | undefined =
+      a.kind === "verifier" ? { kind: "external", source: "test-runner", id: a.id }
+      : a.kind === "root" ? { kind: "external", source: "human", id: "root" }
+      : a.kind === "agent" ? { kind: "agent", agent: a.agent }
+      : undefined;
+    const keyOk = (k: QualificationKey): boolean =>
+      a.kind === "verifier" ? sameKey(a.key, k)
+      : a.kind === "root" ? prev.policy.assessorKeys.human.some((x) => sameKey(x, k))
+      : a.kind === "agent" ? sender?.reviews !== undefined && sameKey(sender.reviews.key, k)
+      : false;
+    for (const [jid, j] of entries(next.judgments)) {
+      if (has(prev.judgments, jid)) continue;
+      if (expected === undefined || canonical(j.assessor) !== canonical(expected) || !keyOk(j.assessorKey)) flag("I05.T2", `${e.id} recorded ${jid} with an assessor or key not stamped from ${a.kind}`);
+    }
+  }
+
+  // I06.T1 freshness at commit; every newly accepted standing comes from a commit or integrate (contract v2, D016)
+  {
     const revoked = revokedSet(prev);
     for (const [k, st] of entries(next.standing)) {
       const b = st.basis;
-      if (st.tier !== "accepted" || !b || b.event !== e.id) continue;
+      if (st.tier !== "accepted" || !b) continue;
+      const was = prev.standing[k];
+      if (was !== undefined && was.tier === "accepted" && canonical(was.basis) === canonical(b)) continue;
+      if ((e.kind !== "commit" && e.kind !== "integrate") || b.event !== e.id) { flag("I06.T1", `${e.id} (${e.kind}) accepted ${k} outside a commit or integrate named by its basis`); continue; }
       const stale =
         b.deps.some((d) => !depHolds(prev, st.subject, d, true)) ||
         !isLatest(prev, b.contract) ||
@@ -976,6 +1165,16 @@ export function transitionViolations(prev: State, next: State): Violation[] {
       }
       if (stale || integrationStale) flag("I06.T1", `${e.id} accepted ${k} from a stale pre-state`);
     }
+  }
+
+  // I11.T3 the halting step: its reason held before it, and it changes only the clock and pendingEffects (contract v2, D017)
+  if (e.kind === "halt") {
+    const reason = e.payload.reason;
+    const held = reason === "cancelled" ? e.actor.kind === "root" : reason !== "fuel_exhausted" && haltReasonHolds(prev, reason);
+    if (!held) flag("I11.T3", `${e.id} halts ${reason}, which does not hold in the pre-state`);
+    const framed = { ...protectedState(prev), clock: e.at, pendingEffects: [...prev.pendingEffects, ...entry.effects] };
+    const oneHalted = entry.effects.length === 1 && entry.effects[0]!.kind === "halted";
+    if (!oneHalted || canonical(protectedState(next)) !== canonical(framed)) flag("I11.T3", `${e.id} halt step changed more than the clock and its halted effect`);
   }
 
   // I09.T1 settle once

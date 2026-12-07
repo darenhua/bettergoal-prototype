@@ -1,4 +1,4 @@
-// Contract v1: the state root. One immutable JSON value; the reducer returns a new one per event.
+// Contract v2: the state root. One immutable JSON value; the reducer returns a new one per event.
 
 import type {
   AgentId, AttemptId, DagId, IdeaId, IntegrationId, JudgmentId, OtherArtifactId, ProblemId,
@@ -7,14 +7,14 @@ import type {
 } from "./ids.js";
 import type {
   Agent, Attempt, DagArtifact, Idea, Integration, Judgment, Message, OtherArtifact, Problem,
-  Qualification, ResultsArtifact, Reservation, ReviewItem, Revocation, Role, SheetLedger, Snapshot,
+  Qualification, QualificationKey, ResultsArtifact, Reservation, ReviewItem, Revocation, Role, SheetLedger, Snapshot,
   SpecArtifact, Standing, TrustArtifact, WorkspaceArtifact,
 } from "./records.js";
 import type { EventKind, Event } from "./events.js";
 import type { Effect } from "./effects.js";
 import type { Rejection } from "./rejection.js";
 
-export const CONTRACT_VERSION = "v1" as const;
+export const CONTRACT_VERSION = "v2" as const;
 
 /**
  * Version history per stable ID: element i is version i+1. Arrays are append-only (I08).
@@ -50,7 +50,17 @@ export type AuthorityPolicy = {
   readonly rules: readonly PolicyRule[];
   readonly maxRetries: number; // attempts per (node, contract version), I11.2
   readonly maxDepth: number; // delegation depth bound, I11.5
-  readonly reviewReserveMin: number;
+  readonly reviewReserveMin: number; // floor on the seeded review reserve (seed → reserve_protected, I09.7)
+  /**
+   * Which qualification keys each assessor class may carry (contract v2, I05.6). A reviewer agent's
+   * key is fixed at spawn (`Agent.reviews.key`) and must be listed under `reviewer`; a verifier
+   * actor's `key` under `verifier`; a root judgment's key under `human`.
+   */
+  readonly assessorKeys: {
+    readonly reviewer: readonly QualificationKey[];
+    readonly verifier: readonly QualificationKey[];
+    readonly human: readonly QualificationKey[];
+  };
 };
 
 export type HaltReason =

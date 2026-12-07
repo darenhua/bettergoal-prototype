@@ -1,4 +1,4 @@
-// Contract v1: the event vocabulary. Every input to the reducer is one of these records.
+// Contract v2: the event vocabulary. Every input to the reducer is one of these records.
 // Semantic choices (diagnoses, rankings, verdicts, plans) arrive here as recorded values.
 // The const tables below are `as const`: core and oracle may `import type` them and type their own
 // copy as `typeof TABLE`, so the compiler forces identical values without a runtime import.
@@ -9,7 +9,7 @@ import type {
   MessageId,
 } from "./ids.js";
 import type {
-  Agent, AnyArtifact, AttemptOutcome, DagArtifact, DecisionQuestion, Diagnosis, Finding, Idea,
+  Agent, AnyArtifact, AttemptOutcome, DagArtifact, DecisionQuestion, Diagnosis, Finding, FindingRef, Idea,
   Judgment, Problem, Qualification, QualificationKey, ReasonClass, Revocation, Role, Snapshot,
   Subject, SpecArtifact, WorkspaceArtifact, ResultsArtifact, TrustArtifact,
 } from "./records.js";
@@ -172,7 +172,7 @@ export type IntegrateEvent = Envelope<"integrate", Controller, {
 export type FalsifyEvent = Envelope<"falsify", Controller | Root, {
   readonly subject: Subject; // exact version
   readonly experiment: Subject; // accepted experiment whose evidence falsifies it
-  readonly finding: Finding;
+  readonly finding: FindingRef; // an invalidated_assumption finding on `subject` inside an authority judgment
   readonly authority: readonly `j:${string}`[];
 }>;
 

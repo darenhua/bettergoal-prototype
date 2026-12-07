@@ -358,7 +358,30 @@
         ],
         "maxRetries": 3,
         "maxDepth": 4,
-        "reviewReserveMin": 5
+        "reviewReserveMin": 5,
+        "assessorKeys": {
+          "reviewer": [
+            {
+              "assessor": "codex",
+              "version": 1,
+              "scopeTag": "review"
+            }
+          ],
+          "verifier": [
+            {
+              "assessor": "vitest",
+              "version": 1,
+              "scopeTag": "unit"
+            }
+          ],
+          "human": [
+            {
+              "assessor": "human:root",
+              "version": 1,
+              "scopeTag": "preference"
+            }
+          ]
+        }
       },
       "budget": {
         "initial": 100,
@@ -873,6 +896,58 @@
   {
     "id": "ev:s01-012",
     "at": 26,
+    "kind": "recordJudgment",
+    "actor": {
+      "kind": "verifier",
+      "id": "vitest",
+      "key": {
+        "assessor": "vitest",
+        "version": 1,
+        "scopeTag": "unit"
+      }
+    },
+    "payload": {
+      "judgment": {
+        "id": "j:spike-test",
+        "subject": {
+          "kind": "node",
+          "dag": {
+            "id": "dag:root",
+            "v": 2
+          },
+          "node": "n:spike"
+        },
+        "contract": {
+          "id": "sheet:spike",
+          "v": 1
+        },
+        "slot": "slot:test",
+        "assessor": {
+          "kind": "external",
+          "source": "test-runner",
+          "id": "vitest"
+        },
+        "assessorKey": {
+          "assessor": "vitest",
+          "version": 1,
+          "scopeTag": "unit"
+        },
+        "qualification": "q:vitest",
+        "verdict": "accept",
+        "evidence": [
+          {
+            "id": "art:spike-log",
+            "v": 1
+          }
+        ],
+        "findings": [],
+        "reason": "tok:both-mockups-render"
+      }
+    }
+  },
+  {
+    "id": "ev:s01-013",
+    "at": 27,
     "kind": "settle",
     "actor": {
       "kind": "controller"
@@ -882,8 +957,8 @@
     }
   },
   {
-    "id": "ev:s01-013",
-    "at": 27,
+    "id": "ev:s01-014",
+    "at": 28,
     "kind": "raiseQuestion",
     "actor": {
       "kind": "agent",
@@ -891,7 +966,7 @@
       "epoch": 0
     },
     "payload": {
-      "review": "rq:dag:root@2/cp:review",
+      "review": "rq:dag:root@2/cp:spike",
       "question": {
         "id": "qn:interpretation",
         "target": {
@@ -916,8 +991,8 @@
     }
   },
   {
-    "id": "ev:s01-014",
-    "at": 28,
+    "id": "ev:s01-015",
+    "at": 29,
     "kind": "submitReturn",
     "actor": {
       "kind": "agent",
@@ -945,8 +1020,8 @@
     }
   },
   {
-    "id": "ev:s01-015",
-    "at": 29,
+    "id": "ev:s01-016",
+    "at": 30,
     "kind": "settle",
     "actor": {
       "kind": "controller"
@@ -956,8 +1031,8 @@
     }
   },
   {
-    "id": "ev:s01-016",
-    "at": 30,
+    "id": "ev:s01-017",
+    "at": 31,
     "kind": "halt",
     "actor": {
       "kind": "controller"

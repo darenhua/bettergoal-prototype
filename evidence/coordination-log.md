@@ -12,3 +12,4 @@ Exit condition: FV09 is done, G4 has been reviewed by an independent agent, the 
 | 2026-12-07 | G0 | reviewer dispatched (opus) at 34cd41e | |
 | 2026-12-07 | G0 | REVISE, 5 blocking; review committed 5eecdc6; FV01 revision dispatched | |
 | 2026-12-07 | FV01r | returned, verified (tsc 0, 180/180, weaken 59/59), committed 5babb4f; G0 re-review dispatched | |
+| 2026-12-07 | G0r2 | REVISE B1-B3 (+N1-N8); committed 5d102eb; FV01 revision 2 dispatched | |

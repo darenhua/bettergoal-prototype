@@ -1,8 +1,10 @@
 // FV01: the import boundary between core/ and the independent oracle is machine-checked.
 
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { checkFile, checkRepo, scanImports } from "../scripts/import-scan.js";
+import { REASON_CLASS } from "../contract/rejection.js";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const at = (rel: string): string => `${root}${rel}`;
@@ -42,5 +44,32 @@ describe("repository import boundaries", () => {
     const { files, violations } = checkRepo(root);
     expect(files).toBeGreaterThan(5);
     expect(violations).toEqual([]);
+  });
+});
+
+describe("rejection reasons are produced by written preconditions (D021)", () => {
+  // The FV03 oracle compares exact reasons, so a reason no precondition produces, or a precondition
+  // with no reason, is a guaranteed FV02/FV03 disagreement. §7 and §8 are the precondition sections.
+  const doc = readFileSync(at("docs/contract-v2.md"), "utf8");
+  const preconditions = doc.slice(doc.indexOf("## 7. "), doc.indexOf("## 9. "));
+  it("every reason in REASON_CLASS is named in contract v2 §7–§8", () => {
+    expect(preconditions.length).toBeGreaterThan(1000);
+    for (const reason of Object.keys(REASON_CLASS)) expect(preconditions, reason).toContain(`\`${reason}\``);
+  });
+  it("every reason named after an arrow in a §8.2 Preconditions cell is a known reason", () => {
+    // Event-table rows are "| kind | By | Payload | Preconditions → rejection | On acceptance |".
+    const cells = preconditions.split("\n").filter((l) => /^\| `[a-zA-Z]+`/.test(l)).map((l) => l.split(" | ")[3] ?? "");
+    const named = cells.flatMap((c) => [...c.matchAll(/→ `([a-z_]+)`/g)].map((m) => m[1]!));
+    expect(named.length).toBeGreaterThan(50);
+    for (const r of named) expect(Object.keys(REASON_CLASS), r).toContain(r);
+  });
+  it("every ;-separated check in a §8.2 Preconditions cell names its reason (an arrow) or a common precondition", () => {
+    const table = doc.slice(doc.indexOf("### 8.2 "), doc.indexOf("### 8.3 "));
+    const rows = table.split("\n").filter((l) => /^\| `[a-zA-Z]+` \| [a-z]/.test(l) && (l.split(" | ")[3] ?? "").length > 0);
+    const bare = rows.flatMap((l) => {
+      const cell = (l.split(" | ")[3] ?? "").replace(/\([^()]*\)/g, (m) => (m.includes("common") ? " common " : m));
+      return cell.split("; ").filter((c) => !c.includes("→") && !c.includes("common") && !c.startsWith("See the note")).map((c) => `${l.split(" | ")[0]}: ${c}`);
+    });
+    expect(bare).toEqual([]);
   });
 });

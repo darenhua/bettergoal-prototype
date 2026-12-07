@@ -1,4 +1,4 @@
-// Contract v1: effect intents. The reducer emits these; the shell (sim/) performs them.
+// Contract v2: effect intents. The reducer emits these; the shell (sim/) performs them.
 // Effect IDs derive from the causing event ID and index, so a log-fold restart can resume them.
 
 import type {

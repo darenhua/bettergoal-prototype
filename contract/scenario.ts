@@ -1,4 +1,4 @@
-// Contract v1: scenario-level goals G01–G03. These are capability goals over whole runs, not
+// Contract v2: scenario-level goals G01–G03. These are capability goals over whole runs, not
 // universal theorems. FV04 evaluates them on S01–S10; FV07 checks they reject the always-halt,
 // always-accept and always-abstain baselines (mock/selector mutants in sim/, not reducer guards).
 
@@ -48,7 +48,7 @@ export function reached(final: State, o: TerminalOutcome): boolean {
 /**
  * G01. G01.1 a feasible world reaches its designated outcome (read off the final state) within
  * maxEvents with no invariant violation; G01.2 an infeasible world never accepts the root DAG and
- * stops with a reason that holds: a halt whose reason holds, or a blocking reason that holds.
+ * halts with a reason that holds (the frontier half included, haltReasonHolds).
  */
 export function g01(run: ScenarioRun): GoalViolation[] {
   const out: GoalViolation[] = [];
@@ -59,9 +59,8 @@ export function g01(run: ScenarioRun): GoalViolation[] {
     if (invariantViolations(final).length > 0) out.push({ goal: "G01", clause: "G01.1", at: `${world.id} final state violates invariants` });
   } else {
     if (rootDagAccepted(final)) out.push({ goal: "G01", clause: "G01.2", at: `${world.id} impossible world accepted its root DAG` });
-    const honest = final.halt !== undefined
-      ? haltReasonHolds(final)
-      : haltReasonHolds(final, "blocked_on_human") || haltReasonHolds(final, "no_legal_action");
+    // Contract v2 (D020): an impossible world must halt; a stop without a halt is never honest.
+    const honest = final.halt !== undefined && haltReasonHolds(final);
     if (!honest) out.push({ goal: "G01", clause: "G01.2", at: `${world.id} stopped without a reason that holds (halt ${final.halt ?? "unset"})` });
   }
   return out;

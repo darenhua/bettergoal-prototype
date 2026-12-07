@@ -16,7 +16,7 @@ import {
 } from "./world.js";
 
 export const seedState: State = {
-  contract: "v1",
+  contract: "v2",
   seeded: true,
   clock: 0,
   fuel: { initial: 200, remaining: 199 },
@@ -136,7 +136,7 @@ const agent = (a: Partial<Agent> & Pick<Agent, "id" | "role" | "reservation" | "
   ...a,
 });
 
-const judgment = (j: Pick<Judgment, "id" | "subject" | "contract" | "slot" | "assessor" | "assessorKey" | "qualification" | "evidence">): Judgment => ({
+const judgment = (j: Pick<Judgment, "id" | "subject" | "contract" | "slot" | "assessor" | "assessorKey" | "qualification" | "evidence"> & Partial<Pick<Judgment, "findings">>): Judgment => ({
   verdict: "accept", findings: [], reason: "tok:reason", ...j,
 });
 
@@ -152,7 +152,9 @@ export const populatedState: State = {
   judgments: {
     "j:test": judgment({ id: "j:test", subject: spikeNode, contract: { id: "sheet:spike", v: 1 }, slot: "slot:test",
       assessor: { kind: "external", source: "test-runner", id: "vitest" }, assessorKey: KEY.vitest, qualification: "q:vitest",
-      evidence: [{ id: "art:obs", v: 1 }] }),
+      evidence: [{ id: "art:obs", v: 1 }],
+      // The spike's test contradicts the assumption it tests: the typed finding that authorizes the falsification (I07.2).
+      findings: [{ id: "f:assume", target: { kind: "artifact", ref: { id: "art:assume", v: 1 } }, class: "invalidated_assumption", evidence: [{ id: "art:obs", v: 1 }], diagnosis: "tok:assumption-fails" }] }),
     "j:review": judgment({ id: "j:review", subject: spikeNode, contract: { id: "sheet:spike", v: 1 }, slot: "slot:review",
       assessor: { kind: "agent", agent: "ag:codex" }, assessorKey: KEY.codex, qualification: "q:codex", evidence: [{ id: "art:obs", v: 1 }] }),
     "j:research": judgment({ id: "j:research", subject: { kind: "node", dag: { id: "dag:root", v: 2 }, node: "n:research" }, contract: { id: "sheet:research", v: 1 },
@@ -192,7 +194,7 @@ export const populatedState: State = {
     },
     "artifact:art:assume@1": {
       subject: { kind: "artifact", ref: { id: "art:assume", v: 1 } }, tier: "authorized",
-      invalid: { kind: "falsified", cause: { kind: "falsification", experiment: "node:dag:root@2/n:spike", authority: ["j:test"] }, event: "ev:falsify-1" },
+      invalid: { kind: "falsified", cause: { kind: "falsification", experiment: "node:dag:root@2/n:spike", authority: ["j:test"], finding: { judgment: "j:test", finding: "f:assume" } }, event: "ev:falsify-1" },
     },
     "artifact:art:impl@1": {
       subject: { kind: "artifact", ref: { id: "art:impl", v: 1 } }, tier: "accepted",
@@ -226,7 +228,7 @@ export const populatedState: State = {
       assignment: { ...rootAgent.assignment, dag: { id: "dag:root", v: 2 } },
     },
     "ag:claude": agent({ id: "ag:claude", role: "executor", reservation: "rs:claude", status: "closed" }, "n:spike", { id: "sheet:spike", v: 1 }),
-    "ag:codex": agent({ id: "ag:codex", role: "reviewer", reservation: "rs:codex", status: "closed", reviews: { agent: "ag:claude", target: spikeNode } }, "n:spike", { id: "sheet:spike", v: 1 }),
+    "ag:codex": agent({ id: "ag:codex", role: "reviewer", reservation: "rs:codex", status: "closed", reviews: { agent: "ag:claude", target: spikeNode, key: KEY.codex } }, "n:spike", { id: "sheet:spike", v: 1 }),
     "ag:neon2": agent({ id: "ag:neon2", role: "orchestrator", reservation: "rs:neon2", status: "running" }, "n:build", { id: "sheet:build", v: 1 }),
   },
   reservations: {

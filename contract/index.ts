@@ -1,4 +1,4 @@
-// Contract v1 type surface. core/ and the oracle use `import type` from here or from the leaf files.
+// Contract v2 type surface. core/ and the oracle use `import type` from here or from the leaf files.
 export type * from "./ids.js";
 export type * from "./records.js";
 export type * from "./state.js";

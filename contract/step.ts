@@ -1,4 +1,4 @@
-// Contract v1: the reducer's type. FV02 implements it in core/; FV03's sim/ types the injected
+// Contract v2: the reducer's type. FV02 implements it in core/; FV03's sim/ types the injected
 // reducer from here, because sim/ may not import core/ even for types (contract §16 R1).
 
 import type { Effect } from "./effects.js";

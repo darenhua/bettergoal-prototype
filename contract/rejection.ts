@@ -1,4 +1,4 @@
-// Contract v1: rejection reasons and failure classes.
+// Contract v2: rejection reasons and failure classes.
 // A rejected event changes only `log`, `fuel` and possibly `halt` (I08.T2).
 // The reason → class map is a type, so implementations cannot pair a reason with the wrong class.
 
@@ -15,48 +15,53 @@ export type FailureClass =
   | "protocol" // an adapter broke the protocol (overrun, duplicate return, wrong reservation)
   | "unresolved"; // aggregation found missing / uncertain / unqualified required slots
 
-export type ReasonClassMap = {
-  readonly malformed_payload: "malformed";
-  readonly wrong_actor_kind: "malformed";
-  readonly already_seeded: "precondition";
-  readonly not_seeded: "precondition";
-  readonly unknown_ref: "unknown_ref";
-  readonly role_not_permitted: "unauthorized";
-  readonly not_parent: "unauthorized";
-  readonly reviewer_write: "unauthorized";
-  readonly self_judgment: "unauthorized";
-  readonly unqualified_authority: "unauthorized";
-  readonly stale_version: "stale";
-  readonly stale_epoch: "stale";
-  readonly stale_contract: "stale";
-  readonly stale_base: "stale";
-  readonly stale_dependency: "stale";
-  readonly revoked_qualification: "stale";
-  readonly invalid_lifecycle: "precondition";
-  readonly reservation_settled: "precondition";
-  readonly agent_not_active: "precondition";
-  readonly halted: "precondition";
-  readonly budget_exceeded: "resource";
-  readonly reserve_protected: "resource";
-  readonly no_worker_slot: "resource";
-  readonly deadline_passed: "resource";
-  readonly deadline_exceeds_parent: "resource";
-  readonly retry_limit: "resource";
-  readonly depth_limit: "resource";
-  readonly fuel_exhausted: "resource";
-  readonly weakens_criteria: "integrity";
-  readonly prerequisite_cycle: "integrity";
-  readonly delegation_cycle: "integrity";
-  readonly history_rewrite: "integrity";
-  readonly write_outside_target: "integrity";
-  readonly empty_contract: "integrity";
-  readonly duplicate_return: "protocol";
-  readonly overrun: "protocol";
-  readonly snapshot_lineage: "protocol";
-  readonly missing_required_slot: "unresolved";
-  readonly required_uncertain: "unresolved";
-  readonly required_unqualified: "unresolved";
-};
+/**
+ * Reason → class, as a runtime table so tests can check every reason is produced by a written
+ * precondition (contract v2 §8, D021). `history_rewrite` was deleted in v2: no precondition produced it.
+ */
+export const REASON_CLASS = {
+  malformed_payload: "malformed",
+  wrong_actor_kind: "malformed",
+  already_seeded: "precondition",
+  not_seeded: "precondition",
+  unknown_ref: "unknown_ref",
+  role_not_permitted: "unauthorized",
+  not_parent: "unauthorized",
+  reviewer_write: "unauthorized",
+  self_judgment: "unauthorized",
+  unqualified_authority: "unauthorized",
+  stale_version: "stale",
+  stale_epoch: "stale",
+  stale_contract: "stale",
+  stale_base: "stale",
+  stale_dependency: "stale",
+  revoked_qualification: "stale",
+  invalid_lifecycle: "precondition",
+  reservation_settled: "precondition",
+  agent_not_active: "precondition",
+  halted: "precondition",
+  budget_exceeded: "resource",
+  reserve_protected: "resource",
+  no_worker_slot: "resource",
+  deadline_passed: "resource",
+  deadline_exceeds_parent: "resource",
+  retry_limit: "resource",
+  depth_limit: "resource",
+  fuel_exhausted: "resource",
+  weakens_criteria: "integrity",
+  prerequisite_cycle: "integrity",
+  delegation_cycle: "integrity",
+  write_outside_target: "integrity",
+  empty_contract: "integrity",
+  duplicate_return: "protocol",
+  overrun: "protocol",
+  snapshot_lineage: "protocol",
+  missing_required_slot: "unresolved",
+  required_uncertain: "unresolved",
+  required_unqualified: "unresolved",
+} as const satisfies Readonly<Record<string, FailureClass>>;
+
+export type ReasonClassMap = typeof REASON_CLASS;
 
 export type RejectionReason = keyof ReasonClassMap;
 

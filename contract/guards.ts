@@ -1,4 +1,4 @@
-// Contract v1: named safety guards, the mutation mechanism for FV07.
+// Contract v2: named safety guards, the mutation mechanism for FV07.
 //
 // core exposes `makeStep(disabled: ReadonlySet<GuardId>)` and `step = makeStep(new Set())`.
 // Every safety check in the reducer is written as `if (on("guard-id") && violates) return reject(...)`
@@ -44,7 +44,9 @@ export const GUARD_IDS = [
   "honest-halt", // `halt` is accepted only when its reason holds mechanically (haltReasonHolds)
   "author-stamp", // a payload record whose authoredBy / grantedBy differs from the actor stamp is malformed
   "trust-evidence", // qualify / revoke cite evidence or judgments, none by the key itself
-  "falsify-authority", // falsify needs an experiment on the subject and required-slot accepts as authority
+  "falsify-authority", // falsify cites an invalidated_assumption finding on the subject inside a required-slot accept of the experiment
+  // contract v2 (G0 round 2)
+  "assessor-stamp", // a judgment's assessor and key are the sender's: verifier key, root human key, reviewer spawn-fixed key
 ] as const;
 
 export type GuardId = (typeof GUARD_IDS)[number];
@@ -86,6 +88,7 @@ export const GUARD_INVARIANTS = {
   "author-stamp": ["I05"],
   "trust-evidence": ["I05"],
   "falsify-authority": ["I07"],
+  "assessor-stamp": ["I04", "I05"],
 } as const satisfies { readonly [G in GuardId]: readonly InvariantId[] };
 
 /** Guards whose disabled form substitutes a named faulty branch rather than skipping a check. */
@@ -108,7 +111,7 @@ export const REQUIRED_MUTANTS = {
   I01: { mutant: "Drop provenance/target validation", guards: ["ref-validation"] },
   I02: { mutant: "Permit self-delegation / cross-DAG cycle", guards: ["cycle-detection"] },
   I03: { mutant: "Allow reviewer write/spawn or duplicate return", guards: ["reviewer-read-only", "role-authority", "single-return"] },
-  I04: { mutant: "Empty every, or test pass overrides uncertain/reject", guards: ["required-verifier", "veto"] },
+  I04: { mutant: "Empty every, or test pass overrides uncertain/reject", guards: ["required-verifier", "veto", "assessor-stamp"] },
   I05: { mutant: "Remove required slot or allow draft to head", guards: ["no-weakening", "author-stamp", "integration-base", "required-verifier"] },
   I06: { mutant: "Skip commit-time recheck", guards: ["stale-commit-recheck", "epoch-check"] },
   I07: { mutant: "Treat successful spike as hypothesis acceptance / ignore revocation", guards: ["falsify-separation", "invalidation"] },

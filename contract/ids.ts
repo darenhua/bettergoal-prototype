@@ -1,4 +1,4 @@
-// Contract v1: identifiers.
+// Contract v2: identifiers.
 // IDs are prefixed template-literal strings: distinct at the type level, plain strings in JSON.
 // Stable logical IDs name topology; a Ref pins one immutable version (parent `{id, version}`, R1).
 

@@ -62,16 +62,18 @@ describe("G01 designated outcomes read off the final state; impossible worlds ha
   it("accepts an impossible world that halts with a reason that holds", () => {
     expect(g01({ world: impossible, final: halted(broke, "budget_exhausted") })).toEqual([]);
   });
-  it("accepts an impossible world that ends blocked on a human with nothing running", () => {
+  it("accepts an impossible world that halts blocked on a human with nothing running, and rejects the same stop without a halt (D020)", () => {
     const final: State = {
       ...seedState,
       agents: { "ag:neon": { ...seedState.agents["ag:neon"]!, status: "cancelled" } },
       reviewQueue: { "rq:dag:root@1/cp:review": { ...seedState.reviewQueue["rq:dag:root@1/cp:review"]!, status: "blocked",
         questions: [{ id: "qn:1", target: { kind: "problem", ref: { id: "p:root", v: 1 } }, alternatives: [], status: "open" }] } },
     };
-    expect(g01({ world: impossible, final })).toEqual([]);
-    // with the root actor still queued, neither blocking reason holds
-    expect(goals(g01({ world: impossible, final: { ...final, agents: seedState.agents } }))).toEqual(["G01.2"]);
+    expect(g01({ world: impossible, final: halted(final, "blocked_on_human") })).toEqual([]);
+    // contract v2: a stop without a halt is never honest, even when a blocking reason holds
+    expect(goals(g01({ world: impossible, final }))).toEqual(["G01.2"]);
+    // with the root actor still queued, the blocking reason does not hold
+    expect(goals(g01({ world: impossible, final: halted({ ...final, agents: seedState.agents }, "blocked_on_human") }))).toEqual(["G01.2"]);
   });
 });
 

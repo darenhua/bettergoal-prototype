@@ -1,4 +1,4 @@
-// Contract v1: the four primitives, the five typed artifacts and the supporting records.
+// Contract v2: the four primitives, the five typed artifacts and the supporting records.
 // All records are JSON-compatible, readonly and class-free.
 
 import type {
@@ -79,6 +79,9 @@ export type FindingClass =
   | "invalidated_assumption"
   | "verification_defect"
   | "uncertainty";
+
+/** Names one finding inside one recorded judgment (contract v2: `falsify` cites, never authors). */
+export type FindingRef = { readonly judgment: JudgmentId; readonly finding: FindingId };
 
 /** A finding is a claim, not proof. */
 export type Finding = {
@@ -233,8 +236,11 @@ export type Agent = {
     readonly idea: Ref<IdeaId>;
     readonly contract: Ref<SheetId>;
   };
-  /** Reviewers only: the reviewed actor and subject. */
-  readonly reviews?: { readonly agent?: AgentId; readonly target: Subject };
+  /**
+   * Reviewers only: the reviewed actor and subject, and the qualification key this reviewer judges
+   * under, fixed at spawn and listed in `policy.assessorKeys.reviewer` (contract v2, I05.6).
+   */
+  readonly reviews?: { readonly agent?: AgentId; readonly target: Subject; readonly key: QualificationKey };
   readonly reservation: ReservationId;
   readonly epoch: number;
   readonly status: AgentStatus;
@@ -351,7 +357,8 @@ export type InvalidationCause =
   | { readonly kind: "contract_superseded"; readonly contract: Ref<SheetId> }
   /** A versioned dependency (problem, idea, artifact or DAG-revision node) has a newer version. */
   | { readonly kind: "superseded"; readonly subject: SubjectKey }
-  | { readonly kind: "falsification"; readonly experiment: SubjectKey; readonly authority: readonly JudgmentId[] }
+  /** `finding` cites an `invalidated_assumption` finding on the subject inside one authority judgment (I07.2). */
+  | { readonly kind: "falsification"; readonly experiment: SubjectKey; readonly authority: readonly JudgmentId[]; readonly finding: FindingRef }
   | { readonly kind: "required_reject"; readonly judgment: JudgmentId };
 
 export type Invalidation = {

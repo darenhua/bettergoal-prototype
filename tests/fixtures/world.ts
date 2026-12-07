@@ -88,6 +88,7 @@ export const policy: AuthorityPolicy = {
     { role: "executor", command: "submitReturn", grants: "proposed" },
   ],
   maxRetries: 3, maxDepth: 4, reviewReserveMin: 5,
+  assessorKeys: { reviewer: [KEY.codex], verifier: [KEY.vitest], human: [KEY.human] },
 };
 
 export const rootAgent: Agent = {
