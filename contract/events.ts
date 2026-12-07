@@ -1,4 +1,4 @@
-// Contract v2: the event vocabulary. Every input to the reducer is one of these records.
+// Contract v3: the event vocabulary. Every input to the reducer is one of these records.
 // Semantic choices (diagnoses, rankings, verdicts, plans) arrive here as recorded values.
 // The const tables below are `as const`: core and oracle may `import type` them and type their own
 // copy as `typeof TABLE`, so the compiler forces identical values without a runtime import.

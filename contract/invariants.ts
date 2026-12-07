@@ -1,4 +1,4 @@
-// Contract v2: executable invariants I01–I13.
+// Contract v3: executable invariants I01–I13.
 //
 // - `invariantViolations(s)` checks every "state" clause over one State.
 // - `transitionViolations(prev, next)` checks every "transition" clause over one step; the step's
@@ -60,9 +60,9 @@ export const CLAUSES = {
   "I05.T2": { kind: "transition", text: "Every judgment an accepted event appends carries the assessor and key stamped from the event actor: a verifier's id and key, root with a human key, or the sending reviewer with its spawn-fixed key." },
   "I06.1": { kind: "state", text: "Every dependency of a valid accepted subject holds: an acceptance dependency is valid and accepted, a premise (the Idea a node realizes, a DAG's target Spec, a Spec's selected Ideas and assumptions) is not invalid, transitively. While the subject is itself current, its dependencies are current too, except an Idea premise." },
   "I06.2": { kind: "state", text: "No valid accepted subject relies on a revoked qualification." },
-  "I06.3": { kind: "state", text: "A valid accepted subject's basis contract is the current version of its sheet." },
+  "I06.3": { kind: "state", text: "A valid accepted subject's basis contract is the current version of its own sheet (sheetOf, contract §6.1): a node's results sheet, a DAG's aggregate sheet, an other artifact's producing node's sheet. A subject with no sheet is never accepted." },
   "I06.4": { kind: "state", text: "A valid accepted subject's basis.deps equals its validity edges (an artifact's dependsOn, an Idea's problem, deps and reuses, a node's prerequisites in the same revision, and the premises: a node's Idea, a DAG's target Spec, a Spec's selected Ideas and assumptions), plus exactly one child-DAG aggregate key for a delegating node, and nothing else." },
-  "I06.T1": { kind: "transition", text: "Every standing a step newly accepts is accepted by a commit or integrate whose ID is basis.event, and was fresh in the pre-state: acceptance dependencies accepted and current, premises not invalid, contract current, qualifications unrevoked, epoch current, base = head, attempt not an observation." },
+  "I06.T1": { kind: "transition", text: "Every standing a step newly accepts is accepted by a commit or integrate whose ID is basis.event, and was fresh in the pre-state: not invalid, not already valid accepted, current, acceptance dependencies accepted and current, premises not invalid, contract current, qualifications unrevoked, epoch current, base = head, attempt not an observation." },
   "I07.1": { kind: "state", text: "Every stale subject's cause is in its own basis (a dependency that is invalid or superseded, a qualification it used, or its superseded contract), or, with no basis, an invalid structural dependency; a node is never stale for the supersession of a node in its own DAG revision or of the Idea it realizes: no over-invalidation." },
   "I07.2": { kind: "state", text: "Every falsification names a different, accepted experiment, every authority judgment is an applicable accept on a required slot of that experiment, and the cause cites an invalidated_assumption finding on the exact subject inside one authority judgment." },
   "I07.3": { kind: "state", text: "A hypothesis tested by an experiment node is never accepted by the same event that accepted the experiment." },
@@ -88,6 +88,7 @@ export const CLAUSES = {
   "I10.2": { kind: "state", text: "An integration's candidate snapshot has parent = its base." },
   "I10.3": { kind: "state", text: "An integration's candidate write-set is within its node's target.allowedWrites (R7)." },
   "I10.4": { kind: "state", text: "An integration's node carries an acceptance basis that names this integration." },
+  "I10.5": { kind: "state", text: "A valid accepted node whose target has allowedWrites names an integration in its basis: it was accepted by integrate, never by commit." },
   "I11.1": { kind: "state", text: "0 ≤ fuel.remaining ≤ fuel.initial and remaining = initial − Σ fuel charged in the log." },
   "I11.2": { kind: "state", text: "Work attempts plus open work reservations without an attempt, per (node, contract version), ≤ policy.maxRetries." },
   "I11.3": { kind: "state", text: "Every log entry charges ≥ 1 fuel unless the run had already halted or exhausted fuel." },
@@ -106,7 +107,7 @@ export const CLAUSES = {
   "I13.1": { kind: "state", text: "Every attempt in a sheet ledger pins a version of that sheet, and its reservation pins the same contract." },
   "I13.2": { kind: "state", text: "An attempt's candidate snapshot descends from its reservation's base snapshot and links back to the attempt." },
   "I13.3": { kind: "state", text: "Every checkpoint in a current DAG revision has a review-queue item (created at planning)." },
-  "I13.4": { kind: "state", text: "A valid accepted DAG uses its aggregate sheet and at least one basis judgment cites a workspace or other-artifact version that is not a node attempt output (the Spec, the DAG, sheets and primitives are not evidence)." },
+  "I13.4": { kind: "state", text: "At least one basis judgment of a valid accepted DAG cites a workspace or other-artifact version that is not a node attempt output (the Spec, the DAG, sheets and primitives are not evidence). That it uses its aggregate sheet is I06.3." },
   "I13.5": { kind: "state", text: "Every judgment in a sheet ledger targets that sheet." },
   "I13.D1": { kind: "deferred", text: "Projected node statuses and Results views match the log.", reason: "Needs projectResults (FV02); compared against the oracle in FV03/FV05." },
 } as const satisfies Readonly<Record<string, ClauseSpec>>;
@@ -256,6 +257,37 @@ function childDagOf(s: State, subj: Subject): DagId | undefined {
   return subj.kind === "node" ? dagAt(s, subj.dag)?.content.nodes.find((n) => n.id === subj.node)?.childDag : undefined;
 }
 
+/**
+ * The Results Sheet that judges a subject (contract v3 §6.1, D029, D038). A node: its own `results`
+ * sheet. A DAG version: its aggregate sheet. An `other` artifact version: the sheet of its
+ * producing node, the node of the attempt of the agent that authored that version, when that
+ * attempt is a completed work attempt (work reservation, disposition work) whose outputRefs list
+ * some version of the artifact. The author is stamped and immutable and one actor has one attempt
+ * (I03.5), so a later relisting by another agent changes nothing. Problems, Ideas, judgments and
+ * Spec, workspace, Results and Trust Log versions have no sheet, so they are never committed.
+ */
+export function sheetOf(s: State, subj: Subject): SheetId | undefined {
+  if (subj.kind === "node") return dagAt(s, subj.dag)?.content.nodes.find((n) => n.id === subj.node)?.results;
+  if (subj.kind !== "artifact") return undefined;
+  if (subj.ref.id.startsWith("dag:")) return dagAt(s, subj.ref as Ref<DagId>)?.content.results;
+  if (!subj.ref.id.startsWith("art:")) return undefined;
+  const author = s.artifacts.other[subj.ref.id as keyof State["artifacts"]["other"]]?.[subj.ref.v - 1]?.authoredBy;
+  if (author?.kind !== "agent") return undefined;
+  const t = Object.values(s.attempts).find((x) => x.agent === author.agent);
+  if (!t || t.outcome !== "completed" || t.disposition !== "work" || s.reservations[t.reservation]?.purpose !== "work") return undefined;
+  if (!t.outputRefs.some((r) => r.id === subj.ref.id)) return undefined;
+  return dagAt(s, t.node.dag)?.content.nodes.find((n) => n.id === t.node.node)?.results;
+}
+
+/** Some judgment cites a workspace or other-artifact version that no attempt on the DAG produced (I13.4). */
+function citesIndependentEvidence(s: State, dag: DagArtifact, jids: readonly JudgmentId[]): boolean {
+  const nodeOutputs = new Set(Object.values(s.attempts)
+    .filter((t) => t.node.dag.id === dag.id)
+    .flatMap((t) => [...t.outputRefs, ...t.observations].map((r) => `${r.id}@${r.v}`)));
+  return jids.some((jid) =>
+    (s.judgments[jid]?.evidence ?? []).some((r) => (r.id.startsWith("ws:") || r.id.startsWith("art:")) && !nodeOutputs.has(`${r.id}@${r.v}`)));
+}
+
 /** A key a basis may list: a validity edge, or the delegating node's child-DAG aggregate (I06.4, I07.1). */
 function basisEdge(s: State, subj: Subject, d: SubjectKey): boolean {
   const child = childDagOf(s, subj);
@@ -351,9 +383,19 @@ export function haltFrontier(s: State): string[] {
     if (st?.invalid !== undefined || isValidAccepted(st) || aggregate(s, subj, c) !== "accept") return false;
     return validityEdges(s, subj).every((d) => depHolds(s, subj, d, true));
   };
+  for (const [id, vs] of entries(s.artifacts.other)) {
+    const subj: Subject = { kind: "artifact", ref: { id, v: vs.length } };
+    const sheet = sheetOf(s, subj);
+    if (vs.length > 0 && sheet !== undefined && ready(subj, latestSheet(sheet))) out.push(`cand:integrate:${subjectKey(subj)}`);
+  }
   for (const d of currentDags(s)) {
     const dagSubj: Subject = { kind: "artifact", ref: { id: d.id, v: d.v } };
-    if (ready(dagSubj, latestSheet(d.content.results))) out.push(`cand:integrate:${subjectKey(dagSubj)}`);
+    const agg = latestSheet(d.content.results);
+    const aggSlots = sheetAt(s, agg)?.content.slots ?? [];
+    const revoked = revokedSet(s);
+    const accepts = Object.values(s.judgments).filter((j) => subjectKey(j.subject) === subjectKey(dagSubj) && sameRef(j.contract, agg) &&
+      aggSlots.some((slot) => slot.required && slot.id === j.slot && applicable(s, j, slot, revoked))).map((j) => j.id);
+    if (ready(dagSubj, agg) && citesIndependentEvidence(s, d, accepts)) out.push(`cand:integrate:${subjectKey(dagSubj)}`);
     for (const n of d.content.nodes) {
       const subj: Subject = { kind: "node", dag: { id: d.id, v: d.v }, node: n.id };
       const k = subjectKey(subj);
@@ -733,6 +775,7 @@ export function invariantViolations(s: State): Violation[] {
       if (extra.length !== child.length || child.length > 1) flag("I06.4", `${k} basis lists ${extra.filter((d) => !child.includes(d)).join(",") || "several child aggregates"} beyond its validity edges`);
     }
     if (refExists(s, b.contract) && !isLatest(s, b.contract)) flag("I06.3", `${k} basis contract ${b.contract.id}@${b.contract.v} superseded`);
+    if (b.contract.id !== sheetOf(s, st.subject)) flag("I06.3", `${k} accepted under ${b.contract.id}, which is not its sheet (${sheetOf(s, st.subject) ?? "none"})`);
 
     if (st.subject.kind === "node") {
       const node = dagAt(s, st.subject.dag)?.content.nodes.find((n) => n.id === (st.subject as { node: NodeId }).node);
@@ -741,6 +784,7 @@ export function invariantViolations(s: State): Violation[] {
         const h = s.standing[subjectKey(tests)];
         if (isValidAccepted(h) && h!.basis?.event === b.event) flag("I07.3", `${subjectKey(tests)} accepted with experiment ${k}`);
       }
+      if (node && node.target.allowedWrites.length > 0 && b.integration === undefined) flag("I10.5", `${k} writes a workspace but was accepted without an integration`);
       if (node?.childDag) {
         const childKeys = b.deps.filter((d) => d.startsWith(`artifact:${node.childDag}@`));
         if (childKeys.length === 0 || !childKeys.some((d) => isValidAccepted(s.standing[d]))) flag("I12.2", `${k} accepted without verified child ${node.childDag}`);
@@ -749,13 +793,7 @@ export function invariantViolations(s: State): Violation[] {
     if (st.subject.kind === "artifact" && st.subject.ref.id.startsWith("dag:")) {
       const dag = dagAt(s, st.subject.ref as Ref<DagId>);
       if (dag) {
-        if (b.contract.id !== dag.content.results) flag("I13.4", `${k} accepted under non-aggregate sheet`);
-        const nodeOutputs = new Set(Object.values(s.attempts)
-          .filter((t) => t.node.dag.id === dag.id)
-          .flatMap((t) => [...t.outputRefs, ...t.observations].map((r) => `${r.id}@${r.v}`)));
-        const independent = Object.values(b.judgments).some((jid) =>
-          (s.judgments[jid]?.evidence ?? []).some((r) => (r.id.startsWith("ws:") || r.id.startsWith("art:")) && !nodeOutputs.has(`${r.id}@${r.v}`)));
-        if (!independent) flag("I13.4", `${k} aggregate has no independent evidence`);
+        if (!citesIndependentEvidence(s, dag, Object.values(b.judgments))) flag("I13.4", `${k} aggregate has no independent evidence`);
       }
     }
   }
@@ -1149,6 +1187,9 @@ export function transitionViolations(prev: State, next: State): Violation[] {
       const was = prev.standing[k];
       if (was !== undefined && was.tier === "accepted" && canonical(was.basis) === canonical(b)) continue;
       if ((e.kind !== "commit" && e.kind !== "integrate") || b.event !== e.id) { flag("I06.T1", `${e.id} (${e.kind}) accepted ${k} outside a commit or integrate named by its basis`); continue; }
+      if (was?.invalid !== undefined) flag("I06.T1", `${e.id} accepted ${k}, which was invalid in the pre-state`);
+      if (isValidAccepted(was)) flag("I06.T1", `${e.id} re-accepted ${k}, which was already valid accepted`);
+      if (!keyIsCurrent(prev, k)) flag("I06.T1", `${e.id} accepted ${k}, which was not current in the pre-state`);
       const stale =
         b.deps.some((d) => !depHolds(prev, st.subject, d, true)) ||
         !isLatest(prev, b.contract) ||

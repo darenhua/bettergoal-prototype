@@ -1,4 +1,4 @@
-// Contract v2: named safety guards, the mutation mechanism for FV07.
+// Contract v3: named safety guards, the mutation mechanism for FV07.
 //
 // core exposes `makeStep(disabled: ReadonlySet<GuardId>)` and `step = makeStep(new Set())`.
 // Every safety check in the reducer is written as `if (on("guard-id") && violates) return reject(...)`
@@ -19,7 +19,7 @@ export const GUARD_IDS = [
   "veto", // applicable reject / uncertain on a required slot blocks acceptance; confidence ignored
   "no-weakening", // criteria and required slots only grow unless root-authored
   "no-self-acceptance", // a subject's author cannot fill its slots
-  "stale-commit-recheck", // commit rechecks deps, contract version, qualifications, epoch, base
+  "stale-commit-recheck", // commit and integrate recheck invalidity, currency, deps, contract version, qualifications, epoch, base
   "epoch-check", // returns/checkpoints carry the current epoch
   "invalidation", // falsify/revoke/replan mark exactly the dependent acceptances stale
   "falsify-separation", // experiment acceptance never accepts the hypothesis it tests
@@ -47,6 +47,8 @@ export const GUARD_IDS = [
   "falsify-authority", // falsify cites an invalidated_assumption finding on the subject inside a required-slot accept of the experiment
   // contract v2 (G0 round 2)
   "assessor-stamp", // a judgment's assessor and key are the sender's: verifier key, root human key, reviewer spawn-fixed key
+  // contract v3 (G0 round 3)
+  "sheet-scope", // commit, integrate and recordJudgment use the subject's own sheet (sheetOf, contract §6.1); no sheet → malformed
 ] as const;
 
 export type GuardId = (typeof GUARD_IDS)[number];
@@ -89,6 +91,7 @@ export const GUARD_INVARIANTS = {
   "trust-evidence": ["I05"],
   "falsify-authority": ["I07"],
   "assessor-stamp": ["I04", "I05"],
+  "sheet-scope": ["I04", "I06"],
 } as const satisfies { readonly [G in GuardId]: readonly InvariantId[] };
 
 /** Guards whose disabled form substitutes a named faulty branch rather than skipping a check. */

@@ -14,3 +14,4 @@ Exit condition: FV09 is done, G4 has been reviewed by an independent agent, the 
 | 2026-12-07 | FV01r | returned, verified (tsc 0, 180/180, weaken 59/59), committed 5babb4f; G0 re-review dispatched | |
 | 2026-12-07 | G0r2 | REVISE B1-B3 (+N1-N8); committed 5d102eb; FV01 revision 2 dispatched | |
 | 2026-12-07 | FV01r2 | verified (tsc 0, 267/267, weaken all killed), committed d0e96a5; G0 r3 dispatched | |
+| 2026-12-07 | G0r3 | REVISE B1 (sheet for output artifacts) B2 (integrate invalid subject); committed 5262470; FV01 rev3 dispatched | |

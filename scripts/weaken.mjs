@@ -5,7 +5,7 @@
 // byte-identical except R10 and R14. Contract v2 rewrote R14's line (D020), and v2's cited-finding
 // rule (D015) made R10's conjunct redundant, so it was deleted. Each carries the same weakening
 // ("a non-halted stop is honest", "the authority may be empty") on the line that now holds the
-// rule. V01+ cover the code contract v2 added.
+// rule. V01+ cover the code contract v2 added, X01+ the code contract v3 added.
 // Files are restored from memory after every mutant and in `finally`, never with git, so
 // uncommitted work survives. Exit 1 if a pattern is missing or a mutant survives.
 // It rewrites contract files in place while it runs: never run it while another agent or a
@@ -149,7 +149,7 @@ const muts = [
   [I, "V41 frontier: integrate ignores dependencies", "return validityEdges(s, subj).every((d) => depHolds(s, subj, d, true));", "return true;"],
   [I, "V42 frontier: integrate ignores the child DAG", "if (n.childDag !== undefined && !latestDagAccepted(s, n.childDag)) continue;", ""],
   [I, "V43 frontier: integrate ignores workspace freshness", "        if (!fresh) continue;\n", ""],
-  [I, "V44 frontier: DAG aggregates never counted", "if (ready(dagSubj, latestSheet(d.content.results))) out.push(", "if (false) out.push("],
+  [I, "V44 frontier: DAG aggregates never counted", "if (ready(dagSubj, agg) && citesIndependentEvidence(s, d, accepts)) out.push(", "if (false) out.push("],
   [I, "V45 aggregate: reject does not outrank accept", "return js.some((j) => j.verdict === \"reject\") ? \"reject\" :", "return false ? \"reject\" :"],
   [I, "V46 aggregate: the work's own agent may accept", " && !(j.assessor.kind === \"agent\" && authors.has(j.assessor.agent)));", ");"],
   // deferred items 15–18
@@ -160,6 +160,19 @@ const muts = [
   [I, "V51 I13.4 any ref is independent evidence", "(r.id.startsWith(\"ws:\") || r.id.startsWith(\"art:\")) && !nodeOutputs.has(", "!nodeOutputs.has("],
   [I, "V52 I03.7 executor may plan", "(a.authoredBy.kind === \"agent\" && a.authoredBy.role !== \"orchestrator\")", "false"],
   [I, "V53 I03.7 controller may plan", "(a.authoredBy.kind === \"controller\" || (", "(false || ("],
+  // contract v3 (G0 round 3)
+  [I, "X01 I06.3 sheet identity dropped", "if (b.contract.id !== sheetOf(s, st.subject)) flag(\"I06.3\"", "if (false) flag(\"I06.3\""],
+  [I, "X02 sheetOf: another agent's attempt produces", "const t = Object.values(s.attempts).find((x) => x.agent === author.agent);", "const t = Object.values(s.attempts).find((x) => x.outputRefs.some((r) => r.id === subj.ref.id));"],
+  [I, "X03 sheetOf: an observation attempt produces", "if (!t || t.outcome !== \"completed\" || t.disposition !== \"work\" || ", "if (!t || t.outcome !== \"completed\" || "],
+  [I, "X04 sheetOf: an uncompleted attempt produces", "if (!t || t.outcome !== \"completed\" || t.disposition", "if (!t || t.disposition"],
+  [I, "X12 sheetOf: the author's attempt need not list the artifact", "  if (!t.outputRefs.some((r) => r.id === subj.ref.id)) return undefined;\n", ""],
+  [I, "X05 sheetOf: an artifact never has a sheet", "  if (!subj.ref.id.startsWith(\"art:\")) return undefined;\n", "  return undefined;\n"],
+  [I, "X06 I06.T1 an invalid pre-state may be accepted", "if (was?.invalid !== undefined) flag(\"I06.T1\"", "if (false) flag(\"I06.T1\""],
+  [I, "X07 I06.T1 re-accepting is allowed", "if (isValidAccepted(was)) flag(\"I06.T1\"", "if (false) flag(\"I06.T1\""],
+  [I, "X08 I06.T1 a non-current subject may be accepted", "if (!keyIsCurrent(prev, k)) flag(\"I06.T1\"", "if (false) flag(\"I06.T1\""],
+  [I, "X09 I10.5 dropped", "if (node && node.target.allowedWrites.length > 0 && b.integration === undefined) flag(", "if (false) flag("],
+  [I, "X10 frontier: artifacts never counted", "if (vs.length > 0 && sheet !== undefined && ready(subj, latestSheet(sheet))) out.push(", "if (false) out.push("],
+  [I, "X11 frontier: a DAG commit needs no independent evidence", "if (ready(dagSubj, agg) && citesIndependentEvidence(s, d, accepts)) out.push(", "if (ready(dagSubj, agg)) out.push("],
 ];
 const args = process.argv.slice(2);
 const check = args.includes("--check");

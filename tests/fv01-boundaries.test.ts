@@ -50,9 +50,9 @@ describe("repository import boundaries", () => {
 describe("rejection reasons are produced by written preconditions (D021)", () => {
   // The FV03 oracle compares exact reasons, so a reason no precondition produces, or a precondition
   // with no reason, is a guaranteed FV02/FV03 disagreement. §7 and §8 are the precondition sections.
-  const doc = readFileSync(at("docs/contract-v2.md"), "utf8");
+  const doc = readFileSync(at("docs/contract-v3.md"), "utf8");
   const preconditions = doc.slice(doc.indexOf("## 7. "), doc.indexOf("## 9. "));
-  it("every reason in REASON_CLASS is named in contract v2 §7–§8", () => {
+  it("every reason in REASON_CLASS is named in contract v3 §7–§8", () => {
     expect(preconditions.length).toBeGreaterThan(1000);
     for (const reason of Object.keys(REASON_CLASS)) expect(preconditions, reason).toContain(`\`${reason}\``);
   });

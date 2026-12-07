@@ -1,4 +1,4 @@
-// Contract v2: the state root. One immutable JSON value; the reducer returns a new one per event.
+// Contract v3: the state root. One immutable JSON value; the reducer returns a new one per event.
 
 import type {
   AgentId, AttemptId, DagId, IdeaId, IntegrationId, JudgmentId, OtherArtifactId, ProblemId,
@@ -14,7 +14,7 @@ import type { EventKind, Event } from "./events.js";
 import type { Effect } from "./effects.js";
 import type { Rejection } from "./rejection.js";
 
-export const CONTRACT_VERSION = "v2" as const;
+export const CONTRACT_VERSION = "v3" as const;
 
 /**
  * Version history per stable ID: element i is version i+1. Arrays are append-only (I08).

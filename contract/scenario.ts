@@ -1,4 +1,4 @@
-// Contract v2: scenario-level goals G01–G03. These are capability goals over whole runs, not
+// Contract v3: scenario-level goals G01–G03. These are capability goals over whole runs, not
 // universal theorems. FV04 evaluates them on S01–S10; FV07 checks they reject the always-halt,
 // always-accept and always-abstain baselines (mock/selector mutants in sim/, not reducer guards).
 

@@ -6,7 +6,7 @@
 
 import { describe, expect, it } from "vitest";
 import type { ClauseId, Event, Judgment, LogEntry, State } from "../contract/index.js";
-import { CLAUSES, INVARIANT_IDS, invariantViolations, transitionViolations } from "../contract/invariants.js";
+import { CLAUSES, INVARIANT_IDS, haltFrontier, haltReasonHolds, invariantViolations, transitionViolations } from "../contract/invariants.js";
 import { GUARD_INVARIANTS, REQUIRED_MUTANTS } from "../contract/guards.js";
 import { halted } from "./fixtures/halt.js";
 import { populatedState, replannedState, seedState } from "./fixtures/states.js";
@@ -38,6 +38,31 @@ const stepTo = (s: State, event: Event, disposition: LogEntry["disposition"], fu
 type StateCase = { clause: ClauseId; why: string; only: boolean; state: () => State };
 type StepCase = { clause: ClauseId; why: string; step: () => [State, State] };
 
+/**
+ * Contract v3 (§6.1): `art:lib` is the output of executor `ag:x`'s completed work attempt `at:x` on
+ * n:research, so its sheet is sheet:research, and it carries an applicable human accept there.
+ */
+const libProposed: State = from(populatedState, (n) => {
+  const lib = { kind: "artifact", ref: { id: "art:lib", v: 1 } } as const;
+  n.agents["ag:x"] = { ...clone(n.agents["ag:claude"]!), id: "ag:x", reservation: "rs:x", assignment: { ...n.agents["ag:claude"]!.assignment, node: "n:research", contract: { id: "sheet:research", v: 1 } } };
+  n.agents["ag:neon"]!.children.push("ag:x");
+  n.reservations["rs:x"] = { ...clone(n.reservations["rs:claude"]!), id: "rs:x", actor: "ag:x", envelope: 1, charged: 1, contract: { id: "sheet:research", v: 1 } };
+  n.reservations["rs:neon"]!.held -= 1; n.budget.spent += 1;
+  const x = { ...clone(n.attempts["at:claude"]!), id: "at:x" as const, reservation: "rs:x" as const, agent: "ag:x" as const, node: { dag: { id: "dag:root" as const, v: 2 }, node: "n:research" as const },
+    contract: { id: "sheet:research" as const, v: 1 }, outputRefs: [{ id: "art:lib" as const, v: 1 }], observations: [], actual: 1 };
+  delete x.candidateSnapshot;
+  n.attempts = { "at:x": x, ...n.attempts };
+  n.sheets["sheet:research"]!.attempts.push("at:x");
+  n.artifacts.other["art:lib"] = [{ ...clone(n.artifacts.other["art:obs"]![0]!), id: "art:lib", authoredBy: { kind: "agent", agent: "ag:x", role: "executor" } }];
+  n.standing["artifact:art:lib@1"] = { subject: lib, tier: "proposed" };
+  n.judgments["j:lib"] = { ...clone(n.judgments["j:research"]!), id: "j:lib", subject: lib };
+  n.sheets["sheet:research"]!.judgments.push("j:lib");
+});
+const libAccepted: State = from(libProposed, (n) => {
+  n.standing["artifact:art:lib@1"] = { subject: { kind: "artifact", ref: { id: "art:lib", v: 1 } }, tier: "accepted",
+    basis: { contract: { id: "sheet:research", v: 1 }, judgments: { "slot:human": "j:lib" }, deps: [], qualifications: ["q:human"], event: "ev:commit-lib" } };
+});
+
 const stateCases: StateCase[] = [
   { clause: "I01.1", only: true, why: "judgment evidence points at a missing artifact", state: () => mut((s) => { s.judgments["j:test"]!.evidence = [{ id: "art:missing", v: 1 }]; }) },
   { clause: "I01.2", only: true, why: "induced problem no longer listed by its inducing idea", state: () => mut((s) => { s.ideas["i:root"]![1]!.subproblems = []; }) },
@@ -62,7 +87,7 @@ const stateCases: StateCase[] = [
   // also I09.8: the reviewer's settled reservation now belongs to an active actor
   { clause: "I03.6", only: false, why: "reviewer marked queued after it returned", state: () => mut((s) => { s.agents["ag:codex"]!.status = "queued"; }) },
   { clause: "I04.1", only: true, why: "accepted without the required review slot", state: () => mut((s) => { delete s.standing[spikeKey]!.basis!.judgments["slot:review"]; }) },
-  // also I04.2 (judgment targets another contract) and I13.4 (not the aggregate sheet)
+  // also I04.2 (judgment targets another contract) and I06.3 (not the DAG's aggregate sheet; I13.4 before v3)
   { clause: "I04.1", only: false, why: "accepted under an empty contract (empty every)", state: () => mut((s) => { s.standing["artifact:dag:child@1"]!.basis!.contract = { id: "sheet:c1", v: 1 }; }) },
   { clause: "I04.2", only: true, why: "review judgment cites a qualification with a different key", state: () => mut((s) => { s.judgments["j:review"]!.qualification = "q:vitest"; }) },
   { clause: "I04.3", only: true, why: "test pass + confident accept override a qualified uncertain on a required slot", state: () => mut((s) => {
@@ -94,9 +119,7 @@ const stateCases: StateCase[] = [
   { clause: "I07.1", only: true, why: "stale for supersession of a dependency that is still current", state: () => mut((s) => { s.standing["artifact:art:impl@1"]!.invalid!.cause = { kind: "superseded", subject: "artifact:art:assume@1" }; }) },
   { clause: "I06.1", only: true, why: "accepted subject depends on a superseded version", state: () => mut((s) => {
     s.standing["artifact:dag:child@1"]!.basis!.deps = ["artifact:spec:root@1"];
-    s.standing["artifact:spec:root@1"] = { subject: { kind: "artifact", ref: { id: "spec:root", v: 1 } }, tier: "accepted",
-      basis: { contract: { id: "sheet:root", v: 1 }, judgments: { "slot:human": "j:spec" }, deps: ["idea:i:root@1"], qualifications: ["q:human"], event: "ev:spec" } };
-    s.judgments["j:spec"] = { ...clone(s.judgments["j:child-agg"]!), id: "j:spec", subject: { kind: "artifact", ref: { id: "spec:root", v: 1 } }, contract: { id: "sheet:root", v: 1 }, slot: "slot:human" };
+    // contract v3: a Spec has no sheet and is never accepted (§6.1), so the Spec is only a premise here
     s.artifacts.spec["spec:root"]!.push({ ...clone(s.artifacts.spec["spec:root"]![0]!), v: 2, previous: { id: "spec:root", v: 1 }, authoredBy: { kind: "root" } });
   }) },
   { clause: "I07.2", only: true, why: "falsification without authority", state: () => mut((s) => { const c = s.standing["artifact:art:assume@1"]!.invalid!.cause; if (c.kind === "falsification") c.authority = []; }) },
@@ -130,7 +153,8 @@ const stateCases: StateCase[] = [
     s.integrations["ig:1"]!.resultVersion = 2;
   }) },
   { clause: "I10.3", only: true, why: "integrated write-set outside the node's allowed writes", state: () => mut((s) => { s.artifacts.dag["dag:root"]![1]!.content.nodes[1]!.target.allowedWrites = []; }) },
-  { clause: "I10.4", only: true, why: "integration with no verified acceptance", state: () => mut((s) => { delete s.standing[spikeKey]!.basis!.integration; }) },
+  // also I10.5 (contract v3): n:spike writes a workspace and its acceptance now names no integration
+  { clause: "I10.4", only: false, why: "integration with no verified acceptance", state: () => mut((s) => { delete s.standing[spikeKey]!.basis!.integration; }) },
   { clause: "I11.1", only: true, why: "fuel does not match the log", state: () => mut((s) => { s.fuel.remaining = 150; }) },
   { clause: "I11.2", only: true, why: "attempts beyond the retry bound", state: () => mut((s) => { s.policy.maxRetries = 0; }) },
   { clause: "I11.3", only: true, why: "zero-cost event while running", state: () => mut((s) => { s.log[0]!.fuel = 0; s.fuel.remaining = 200; }) },
@@ -138,7 +162,8 @@ const stateCases: StateCase[] = [
   { clause: "I11.4", only: false, why: "fuel exhausted without a halt reason", state: () => from(seedState, (s) => { s.fuel = { initial: 1, remaining: 0 }; }) },
   { clause: "I11.5", only: true, why: "delegation deeper than policy", state: () => mut((s) => { s.policy.maxDepth = 0; }) },
   { clause: "I12.1", only: true, why: "waiting parent retains its worker slot", state: () => mut((s) => { s.slots.holders.push("ag:neon"); }) },
-  { clause: "I12.2", only: true, why: "child return auto-accepts the delegating node", state: () => mut((s) => {
+  // also I10.5 (contract v3): n:build writes a workspace and its acceptance names no integration
+  { clause: "I12.2", only: false, why: "child return auto-accepts the delegating node", state: () => mut((s) => {
     s.judgments["j:build"] = { ...clone(s.judgments["j:test"]!), id: "j:build", subject: { kind: "node", dag: { id: "dag:root", v: 2 }, node: "n:build" }, contract: { id: "sheet:build", v: 1 } };
     s.standing["node:dag:root@2/n:build"] = { subject: { kind: "node", dag: { id: "dag:root", v: 2 }, node: "n:build" }, tier: "accepted",
       basis: { contract: { id: "sheet:build", v: 1 }, judgments: { "slot:test": "j:build" }, deps: ["node:dag:root@2/n:spike", "idea:i:root@1"], qualifications: ["q:vitest"], event: "ev:auto" } };
@@ -311,7 +336,8 @@ const stateCases: StateCase[] = [
     s.artifacts.spec["spec:root"]![0]!.content.assumptions = [{ id: "art:assume", v: 1 }];
   }) },
   { clause: "I06.4", only: true, why: "an unrelated accepted DAG padded into a node's basis (R2-8 padding)", state: () => mut((s) => { s.standing["node:dag:root@2/n:research"]!.basis!.deps.push("artifact:dag:child@1"); }) },
-  { clause: "I06.4", only: true, why: "a delegating node lists two child aggregates", state: () => mut((s) => {
+  // also I10.5 (contract v3): n:build writes a workspace and its acceptance names no integration
+  { clause: "I06.4", only: false, why: "a delegating node lists two child aggregates", state: () => mut((s) => {
     s.judgments["j:build"] = { ...clone(s.judgments["j:test"]!), id: "j:build", subject: { kind: "node", dag: { id: "dag:root", v: 2 }, node: "n:build" }, contract: { id: "sheet:build", v: 1 }, findings: [] };
     s.standing["node:dag:root@2/n:build"] = { subject: { kind: "node", dag: { id: "dag:root", v: 2 }, node: "n:build" }, tier: "accepted",
       basis: { contract: { id: "sheet:build", v: 1 }, judgments: { "slot:test": "j:build" }, deps: ["node:dag:root@2/n:spike", "idea:i:root@1", "artifact:dag:child@1", "artifact:dag:child@1"], qualifications: ["q:vitest"], event: "ev:b" } };
@@ -377,6 +403,23 @@ const stateCases: StateCase[] = [
   }) },
   { clause: "I03.7", only: true, why: "the executor authors a DAG revision (P9)", state: () => mut((s) => { s.artifacts.dag["dag:root"]![1]!.authoredBy = { kind: "agent", agent: "ag:claude", role: "executor" }; }) },
   { clause: "I03.7", only: true, why: "the controller authors a Spec version", state: () => mut((s) => { s.artifacts.spec["spec:root"]![0]!.authoredBy = { kind: "controller" }; }) },
+  // contract v3 (G0 round 3)
+  { clause: "I10.5", only: true, why: "a workspace-writing node accepted by commit: no integration, head unchanged (N2)", state: () => mut((s) => {
+    delete s.integrations["ig:1"]; s.artifacts.workspace["ws:root"]!.pop();
+    delete s.standing[spikeKey]!.basis!.integration; delete s.standing[spikeKey]!.basis!.base;
+  }) },
+  { clause: "I06.3", only: true, why: "a node accepted under another node's weaker sheet (P1)", state: () => mut((s) => {
+    const research = { kind: "node", dag: { id: "dag:root", v: 2 }, node: "n:research" } as const;
+    s.judgments["j:wrongsheet"] = { ...clone(s.judgments["j:test"]!), id: "j:wrongsheet", subject: research, contract: { id: "sheet:build", v: 1 }, findings: [] };
+    s.sheets["sheet:build"]!.judgments.push("j:wrongsheet");
+    s.standing["node:dag:root@2/n:research"]!.basis = { contract: { id: "sheet:build", v: 1 }, judgments: { "slot:test": "j:wrongsheet" }, deps: ["idea:i:root@1"], qualifications: ["q:vitest"], event: "ev:commit-research" };
+  }) },
+  { clause: "I06.3", only: true, why: "an artifact authored by an agent whose attempt is on another node is accepted under the lister's sheet (D038)", state: () => from(libAccepted, (s) => {
+    s.artifacts.other["art:lib"]![0]!.authoredBy = { kind: "agent", agent: "ag:claude", role: "executor" };
+  }) },
+  { clause: "I06.3", only: true, why: "an artifact its author's attempt does not list is accepted", state: () => from(libAccepted, (s) => { s.attempts["at:x"]!.outputRefs = []; }) },
+  { clause: "I06.3", only: true, why: "an artifact only an observation attempt produced is accepted", state: () => from(libAccepted, (s) => { s.attempts["at:x"]!.disposition = "observation"; }) },
+  { clause: "I06.3", only: true, why: "an artifact only a blocked attempt produced is accepted", state: () => from(libAccepted, (s) => { s.attempts["at:x"]!.outcome = "blocked"; }) },
 ];
 
 const dispatchNeon: Event = { id: "ev:t-dispatch", at: 1, kind: "dispatch", actor: { kind: "controller" }, payload: { agent: "ag:neon" } };
@@ -512,6 +555,11 @@ const stepCases: StepCase[] = [
     const e: Event = { id: "ev:integrate-1", at: 130, kind: "settle", actor: { kind: "controller" }, payload: { reservation: "rs:neon2" } };
     return [prev, stepTo(prev, e, { kind: "accepted" }, 1, (n) => { n.standing[spikeKey] = clone(populatedState.standing[spikeKey]!); })];
   } },
+  { clause: "I06.T1", why: "commit accepts a node of a DAG revision that is no longer current (contract v3)", step: () => {
+    const prev = from(replannedState, (s) => { delete s.standing["node:dag:root@2/n:research"]; });
+    const e: Event = { id: "ev:commit-research", at: 130, kind: "commit", actor: { kind: "controller" }, payload: { subject: { kind: "node", dag: { id: "dag:root", v: 2 }, node: "n:research" }, sheet: "sheet:research" } };
+    return [prev, stepTo(prev, e, { kind: "accepted" }, 2, (n) => { n.standing["node:dag:root@2/n:research"] = clone(populatedState.standing["node:dag:root@2/n:research"]!); })];
+  } },
   { clause: "I11.T3", why: "a halt step whose clock is not its at", step: () => {
     const next = halted(populatedState, "cancelled", { kind: "root" }, 130);
     return [populatedState, from(next, (n) => { n.clock = 125; })];
@@ -618,6 +666,14 @@ describe("FV01 valid states pass every predicate", () => {
     const rv = { ...clone(populatedState.judgments["j:review"]!), id: "j:rv3" } as Judgment;
     const ret: Event = { id: "ev:rv", at: 130, kind: "submitReturn", actor: { kind: "agent", agent: "ag:codex", epoch: 0 }, payload: { reservation: "rs:codex", attempt: "at:rv3", outcome: "completed", outputRefs: [], observations: [], artifacts: [], actual: 0, judgments: [rv] } };
     expect(transitionViolations(prev, stepTo(prev, ret, { kind: "accepted" }, 1, (n) => { n.judgments["j:rv3"] = clone(rv); }))).toEqual([]);
+  });
+  it("contract v3: an artifact accepted under its producing node's sheet is clean, and so is the commit that accepts it", () => {
+    expect(invariantViolations(libProposed)).toEqual([]);
+    expect(invariantViolations(libAccepted)).toEqual([]);
+    // D038: another agent's completed work return that relists art:lib does not change its sheet
+    expect(invariantViolations(from(libAccepted, (s) => { s.attempts["at:claude"]!.outputRefs.push({ id: "art:lib", v: 1 }); }))).toEqual([]);
+    const e: Event = { id: "ev:commit-lib", at: 130, kind: "commit", actor: { kind: "controller" }, payload: { subject: { kind: "artifact", ref: { id: "art:lib", v: 1 } }, sheet: "sheet:research" } };
+    expect(transitionViolations(libProposed, stepTo(libProposed, e, { kind: "accepted" }, 2, (n) => { n.clock = 130; n.standing["artifact:art:lib@1"] = clone(libAccepted.standing["artifact:art:lib@1"]!); }))).toEqual([]);
   });
   it("states are JSON-compatible (round-trip is lossless)", () => {
     for (const s of [seedState, populatedState]) expect(JSON.parse(JSON.stringify(s))).toEqual(s);
@@ -771,3 +827,30 @@ describe("FV01 catalogue is total", () => {
   });
 });
 
+
+describe("contract v3: the halt frontier's integrate row matches the commit row (D029, D034)", () => {
+  const quietWithQuestion = (base: State): State => from(base, (s) => {
+    for (const a of Object.values(s.agents)) if (["queued", "running", "waiting"].includes(a.status)) a.status = "cancelled";
+    s.slots.holders = [];
+    s.reviewQueue["rq:dag:root@1/cp:review"]!.questions.push({ id: "qn:1", target: { kind: "problem", ref: { id: "p:root", v: 1 } }, alternatives: [], status: "open" });
+  });
+  const dagJudged = (evidence: { id: "spec:root" | "ws:root"; v: number }): State => from(quietWithQuestion(populatedState), (s) => {
+    s.judgments["j:agg"] = { ...clone(s.judgments["j:child-agg"]!), id: "j:agg", subject: { kind: "artifact", ref: { id: "dag:root", v: 2 } }, contract: { id: "sheet:root", v: 1 }, slot: "slot:human", evidence: [evidence] };
+    s.sheets["sheet:root"]!.judgments.push("j:agg");
+  });
+  it("a DAG whose aggregate accepts only on non-independent evidence is not commit-ready, so blocked_on_human holds", () => {
+    const s = dagJudged({ id: "spec:root", v: 1 });
+    expect(invariantViolations(s)).toEqual([]);
+    expect(haltFrontier(s)).toEqual([]);
+    expect(haltReasonHolds(s, "blocked_on_human")).toBe(true);
+  });
+  it("the same DAG with independent evidence is commit-ready, so blocked_on_human does not hold", () => {
+    const s = dagJudged({ id: "ws:root", v: 1 });
+    expect(haltFrontier(s)).toEqual(["cand:integrate:artifact:dag:root@2"]);
+    expect(haltReasonHolds(s, "blocked_on_human")).toBe(false);
+  });
+  it("a commit-ready artifact output is in the halt frontier; an accepted one is not", () => {
+    expect(haltFrontier(quietWithQuestion(libProposed))).toEqual(["cand:integrate:artifact:art:lib@1"]);
+    expect(haltFrontier(quietWithQuestion(libAccepted))).toEqual([]);
+  });
+});

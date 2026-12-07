@@ -1,4 +1,4 @@
-// Contract v2: frontier candidates, recorded scores and result projections.
+// Contract v3: frontier candidates, recorded scores and result projections.
 
 import type { CandidateId, DagId, EventId, NodeId, ProblemId, Ref, SheetId, SlotId, SubjectKey, JudgmentId, AttemptId } from "./ids.js";
 import type { Diagnosis, Subject, Tier, Verdict } from "./records.js";

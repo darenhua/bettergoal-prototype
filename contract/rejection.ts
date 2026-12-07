@@ -1,4 +1,4 @@
-// Contract v2: rejection reasons and failure classes.
+// Contract v3: rejection reasons and failure classes.
 // A rejected event changes only `log`, `fuel` and possibly `halt` (I08.T2).
 // The reason → class map is a type, so implementations cannot pair a reason with the wrong class.
 

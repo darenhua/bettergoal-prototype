@@ -16,7 +16,7 @@ import {
 } from "./world.js";
 
 export const seedState: State = {
-  contract: "v2",
+  contract: "v3",
   seeded: true,
   clock: 0,
   fuel: { initial: 200, remaining: 199 },

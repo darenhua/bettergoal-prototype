@@ -1,4 +1,4 @@
-// Contract v2: the four primitives, the five typed artifacts and the supporting records.
+// Contract v3: the four primitives, the five typed artifacts and the supporting records.
 // All records are JSON-compatible, readonly and class-free.
 
 import type {
