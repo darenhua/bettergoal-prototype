@@ -1,4 +1,4 @@
-// Contract v0: named safety guards, the mutation mechanism for FV07.
+// Contract v1: named safety guards, the mutation mechanism for FV07.
 //
 // core exposes `makeStep(disabled: ReadonlySet<GuardId>)` and `step = makeStep(new Set())`.
 // Every safety check in the reducer is written as `if (on("guard-id") && violates) return reject(...)`
@@ -39,6 +39,12 @@ export const GUARD_IDS = [
   "evidence-link", // sheet attempts link the exact contract and base snapshot
   "aggregate-independent", // aggregate acceptance needs independent evidence, not pass count
   "review-queue", // a review item exists from the planning checkpoint onward
+  // contract v1 (G0 revision)
+  "halt-terminal", // after halt every event is recorded rejected `halted` (or duplicate) with fuel 0
+  "honest-halt", // `halt` is accepted only when its reason holds mechanically (haltReasonHolds)
+  "author-stamp", // a payload record whose authoredBy / grantedBy differs from the actor stamp is malformed
+  "trust-evidence", // qualify / revoke cite evidence or judgments, none by the key itself
+  "falsify-authority", // falsify needs an experiment on the subject and required-slot accepts as authority
 ] as const;
 
 export type GuardId = (typeof GUARD_IDS)[number];
@@ -57,7 +63,7 @@ export const GUARD_INVARIANTS = {
   "no-self-acceptance": ["I05"],
   "stale-commit-recheck": ["I06"],
   "epoch-check": ["I06"],
-  invalidation: ["I07"],
+  invalidation: ["I07", "I06"], // under-invalidation surfaces as I06.1/I06.2 and I07.5
   "falsify-separation": ["I07"],
   "append-only": ["I08"],
   "idempotent-event": ["I08"],
@@ -75,6 +81,11 @@ export const GUARD_INVARIANTS = {
   "evidence-link": ["I13"],
   "aggregate-independent": ["I13"],
   "review-queue": ["I13"],
+  "halt-terminal": ["I11"],
+  "honest-halt": ["I11"],
+  "author-stamp": ["I05"],
+  "trust-evidence": ["I05"],
+  "falsify-authority": ["I07"],
 } as const satisfies { readonly [G in GuardId]: readonly InvariantId[] };
 
 /** Guards whose disabled form substitutes a named faulty branch rather than skipping a check. */
@@ -98,13 +109,13 @@ export const REQUIRED_MUTANTS = {
   I02: { mutant: "Permit self-delegation / cross-DAG cycle", guards: ["cycle-detection"] },
   I03: { mutant: "Allow reviewer write/spawn or duplicate return", guards: ["reviewer-read-only", "role-authority", "single-return"] },
   I04: { mutant: "Empty every, or test pass overrides uncertain/reject", guards: ["required-verifier", "veto"] },
-  I05: { mutant: "Remove required slot or allow draft to head", guards: ["no-weakening", "no-self-acceptance"] },
+  I05: { mutant: "Remove required slot or allow draft to head", guards: ["no-weakening", "author-stamp", "integration-base", "required-verifier"] },
   I06: { mutant: "Skip commit-time recheck", guards: ["stale-commit-recheck", "epoch-check"] },
   I07: { mutant: "Treat successful spike as hypothesis acceptance / ignore revocation", guards: ["falsify-separation", "invalidation"] },
   I08: { mutant: "Overwrite earlier judgment or process duplicate", guards: ["append-only", "idempotent-event"] },
   I09: { mutant: "Double spend/refund, subtract parallel wall-time twice", guards: ["budget-escrow", "settle-once", "review-reserve", "deadline-inherit"] },
   I10: { mutant: "Publish candidate against changed base", guards: ["integration-base", "write-set"] },
-  I11: { mutant: "Zero-cost meta-cycle or unlimited retry", guards: ["fuel", "retry-bound"] },
+  I11: { mutant: "Zero-cost meta-cycle or unlimited retry", guards: ["fuel", "retry-bound", "halt-terminal", "honest-halt"] },
   I12: { mutant: "Retain worker slot while waiting or auto-accept child return", guards: ["slot-release", "child-integration", "obsolete-cancel"] },
   I13: { mutant: "Aggregate by count, omit planned sheet or link wrong snapshot", guards: ["aggregate-independent", "review-queue", "evidence-link"] },
 } as const satisfies { readonly [I in InvariantId]: { readonly mutant: string; readonly guards: readonly GuardId[] } };

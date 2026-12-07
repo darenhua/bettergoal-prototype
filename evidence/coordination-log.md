@@ -10,3 +10,4 @@ Exit condition: FV09 is done, G4 has been reviewed by an independent agent, the 
 | 2026-12-07 | FV01 | dispatched | opus poteto-agent |
 | 2026-12-07 | FV01 | returned, verified (tsc 0, 103/103), committed 34cd41e | |
 | 2026-12-07 | G0 | reviewer dispatched (opus) at 34cd41e | |
+| 2026-12-07 | G0 | REVISE, 5 blocking; review committed 5eecdc6; FV01 revision dispatched | |

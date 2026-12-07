@@ -1,25 +1,22 @@
-// FV01 stub with the sub-spec §5 signatures. FV02 implements it.
+// FV01 stub with the sub-spec §5 signatures; the reducer type lives in contract/step.ts. FV02 implements it.
 // Mutation mechanism: every safety guard is consulted through `on(guard)`; FV07 builds a mutant
 // with makeStep(new Set(["stale-commit-recheck"])) instead of copying the reducer.
 
 import type {
-  Candidate, Effect, Event, GuardId, RecordedScores, Rejection, ResultsView, Scope, State,
+  Candidate, GuardId, MakeStep, RecordedScores, ResultsView, Scope, State, Step,
 } from "../contract/index.js";
-
-export type StepResult = { readonly state: State; readonly effects: readonly Effect[]; readonly rejection?: Rejection };
-export type Step = (s: State, e: Event) => StepResult;
 
 const notImplemented = (what: string): never => {
   throw new Error(`not implemented: ${what} (FV02)`);
 };
 
-export function makeStep(disabled: ReadonlySet<GuardId>): Step {
+export const makeStep: MakeStep = (disabled: ReadonlySet<GuardId>): Step => {
   const on = (g: GuardId): boolean => !disabled.has(g);
   return (_s, _e) => {
     void on;
     return notImplemented("step");
   };
-}
+};
 
 export const step: Step = makeStep(new Set());
 

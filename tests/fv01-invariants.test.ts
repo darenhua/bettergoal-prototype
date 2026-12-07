@@ -8,7 +8,9 @@ import { describe, expect, it } from "vitest";
 import type { ClauseId, Event, Judgment, LogEntry, State } from "../contract/index.js";
 import { CLAUSES, INVARIANT_IDS, invariantViolations, transitionViolations } from "../contract/invariants.js";
 import { GUARD_INVARIANTS, REQUIRED_MUTANTS } from "../contract/guards.js";
-import { populatedState, seedState } from "./fixtures/states.js";
+import { halted } from "./fixtures/halt.js";
+import { populatedState, replannedState, seedState } from "./fixtures/states.js";
+import { KEY } from "./fixtures/world.js";
 
 type DeepMutable<T> = T extends readonly (infer U)[] ? DeepMutable<U>[] : T extends object ? { -readonly [K in keyof T]: DeepMutable<T[K]> } : T;
 type M = DeepMutable<State>;
@@ -129,13 +131,14 @@ const stateCases: StateCase[] = [
   { clause: "I11.1", only: true, why: "fuel does not match the log", state: () => mut((s) => { s.fuel.remaining = 150; }) },
   { clause: "I11.2", only: true, why: "attempts beyond the retry bound", state: () => mut((s) => { s.policy.maxRetries = 0; }) },
   { clause: "I11.3", only: true, why: "zero-cost event while running", state: () => mut((s) => { s.log[0]!.fuel = 0; s.fuel.remaining = 200; }) },
-  { clause: "I11.4", only: true, why: "fuel exhausted without a halt reason", state: () => from(seedState, (s) => { s.fuel = { initial: 1, remaining: 0 }; }) },
+  // also I11.6: the log spent the last fuel, so it decides fuel_exhausted
+  { clause: "I11.4", only: false, why: "fuel exhausted without a halt reason", state: () => from(seedState, (s) => { s.fuel = { initial: 1, remaining: 0 }; }) },
   { clause: "I11.5", only: true, why: "delegation deeper than policy", state: () => mut((s) => { s.policy.maxDepth = 0; }) },
   { clause: "I12.1", only: true, why: "waiting parent retains its worker slot", state: () => mut((s) => { s.slots.holders.push("ag:neon"); }) },
   { clause: "I12.2", only: true, why: "child return auto-accepts the delegating node", state: () => mut((s) => {
     s.judgments["j:build"] = { ...clone(s.judgments["j:test"]!), id: "j:build", subject: { kind: "node", dag: { id: "dag:root", v: 2 }, node: "n:build" }, contract: { id: "sheet:build", v: 1 } };
     s.standing["node:dag:root@2/n:build"] = { subject: { kind: "node", dag: { id: "dag:root", v: 2 }, node: "n:build" }, tier: "accepted",
-      basis: { contract: { id: "sheet:build", v: 1 }, judgments: { "slot:test": "j:build" }, deps: ["node:dag:root@2/n:spike"], qualifications: ["q:vitest"], event: "ev:auto" } };
+      basis: { contract: { id: "sheet:build", v: 1 }, judgments: { "slot:test": "j:build" }, deps: ["node:dag:root@2/n:spike", "idea:i:root@1"], qualifications: ["q:vitest"], event: "ev:auto" } };
   }) },
   { clause: "I12.3", only: true, why: "obsolete child keeps running unmarked", state: () => mut((s) => { s.agents["ag:neon2"]!.assignment.node = "n:removed"; }) },
   { clause: "I12.4", only: true, why: "a waiting actor with nothing to wait for", state: () => mut((s) => { s.agents["ag:neon2"]!.status = "waiting"; s.slots.holders = []; }) },
@@ -145,9 +148,89 @@ const stateCases: StateCase[] = [
   { clause: "I13.4", only: true, why: "aggregate accepted on node outputs only (by count)", state: () => mut((s) => {
     s.judgments["j:agg"] = { ...clone(s.judgments["j:child-agg"]!), id: "j:agg", subject: { kind: "artifact", ref: { id: "dag:root", v: 2 } }, contract: { id: "sheet:root", v: 1 }, slot: "slot:human", evidence: [{ id: "art:obs", v: 1 }] };
     s.standing["artifact:dag:root@2"] = { subject: { kind: "artifact", ref: { id: "dag:root", v: 2 } }, tier: "accepted",
-      basis: { contract: { id: "sheet:root", v: 1 }, judgments: { "slot:human": "j:agg" }, deps: [], qualifications: ["q:human"], event: "ev:agg" } };
+      basis: { contract: { id: "sheet:root", v: 1 }, judgments: { "slot:human": "j:agg" }, deps: ["artifact:spec:root@1"], qualifications: ["q:human"], event: "ev:agg" } };
   }) },
   { clause: "I13.5", only: true, why: "ledger lists a judgment for another sheet", state: () => mut((s) => { s.sheets["sheet:build"]!.judgments.push("j:test"); }) },
+
+  // ---- conjuncts the G0 weakening script showed untested (W7–W12)
+  { clause: "I09.4", only: true, why: "child envelope exceeds its parent's", state: () => mut((s) => { s.reservations["rs:neon2"]!.envelope = 60; }) },
+  { clause: "I09.6", only: true, why: "charged beyond the envelope", state: () => mut((s) => { s.reservations["rs:claude"]!.envelope = 5; }) },
+  { clause: "I05.1", only: true, why: "agent revision drops a criterion but keeps every slot", state: () => mut((s) => {
+    s.artifacts.results["sheet:root"]!.push({ ...clone(s.artifacts.results["sheet:root"]![0]!), v: 2, previous: { id: "sheet:root", v: 1 },
+      authoredBy: { kind: "agent", agent: "ag:neon", role: "orchestrator" }, content: { ...clone(s.artifacts.results["sheet:root"]![0]!.content), criteria: [] } });
+  }) },
+  // also I04.3: the same judgment is an applicable uncertain on a required slot
+  { clause: "I04.2", only: false, why: "basis names an uncertain judgment as the slot's accept", state: () => mut((s) => { s.judgments["j:review"]!.verdict = "uncertain"; }) },
+  { clause: "I12.1", only: true, why: "more slot holders than capacity", state: () => mut((s) => { s.slots.capacity = 0; }) },
+  { clause: "I10.1", only: true, why: "workspace version whose head is not its integration's candidate", state: () => mut((s) => { s.artifacts.workspace["ws:root"]![1]!.content.head = "ss:0"; }) },
+
+  // ---- contract v1 clauses (G0 blocking fixes)
+  { clause: "I05.4", only: true, why: "controller grants a qualification citing nothing", state: () => mut((s) => {
+    s.qualifications["q:extra"] = { id: "q:extra", key: { assessor: "extra", version: 1, scopeTag: "x" }, evidence: [], grantedBy: { kind: "controller" }, judgments: [] };
+  }) },
+  { clause: "I05.4", only: true, why: "qualification cites a supporting judgment that does not exist", state: () => mut((s) => {
+    s.qualifications["q:extra"] = { id: "q:extra", key: { assessor: "extra", version: 1, scopeTag: "x" }, evidence: [], grantedBy: { kind: "root" }, judgments: ["j:missing"] };
+  }) },
+  { clause: "I05.4", only: true, why: "qualification supported by evidence plus a judgment by the qualified key itself", state: () => mut((s) => {
+    s.qualifications["q:codex"]!.grantedBy = { kind: "controller" }; s.qualifications["q:codex"]!.evidence = [{ id: "art:obs", v: 1 }]; s.qualifications["q:codex"]!.judgments = ["j:review"];
+  }) },
+  { clause: "I05.5", only: true, why: "revocation without evidence or judgment (would clear a veto for free)", state: () => mut((s) => {
+    s.qualifications["q:extra"] = { id: "q:extra", key: { assessor: "extra", version: 1, scopeTag: "x" }, evidence: [], grantedBy: { kind: "seed" }, judgments: [] };
+    s.revocations["rv:x"] = { id: "rv:x", qualification: "q:extra", evidence: [], judgments: [] };
+  }) },
+  // also I07.5: n:research@2 and n:spike@2 still rest on the falsified Idea
+  { clause: "I06.1", only: false, why: "accepted nodes realize a falsified Idea (premise invalid)", state: () => mut((s) => {
+    s.judgments["j:test"]!.findings.push({ id: "f:idea", target: { kind: "idea", ref: { id: "i:root", v: 1 } }, class: "invalidated_assumption", evidence: [], diagnosis: "tok:d" });
+    s.standing["idea:i:root@1"]!.invalid = { kind: "falsified", cause: { kind: "falsification", experiment: spikeKey, authority: ["j:test"] }, event: "ev:f-idea" };
+  }) },
+  { clause: "I06.1", only: true, why: "accepted DAG targets a superseded Spec (premise not current)", state: () => mut((s) => {
+    s.artifacts.spec["spec:root"]!.push({ ...clone(s.artifacts.spec["spec:root"]![0]!), v: 2, previous: { id: "spec:root", v: 1 }, authoredBy: { kind: "root" } });
+  }) },
+  { clause: "I06.4", only: true, why: "basis omits the Idea the node realizes", state: () => mut((s) => { s.standing[spikeKey]!.basis!.deps = ["node:dag:root@2/n:research"]; }) },
+  { clause: "I07.1", only: true, why: "after a replan, a node goes stale for the supersession of its own revision (invalidate all history)", state: () => from(replannedState, (s) => {
+    s.standing[spikeKey]!.invalid = { kind: "stale", cause: { kind: "superseded", subject: "node:dag:root@2/n:research" }, event: "ev:plan-3" };
+  }) },
+  { clause: "I07.1", only: true, why: "a node goes stale because the Idea it realizes was revised (decompose made i:root@2)", state: () => mut((s) => {
+    s.standing[spikeKey]!.invalid = { kind: "stale", cause: { kind: "superseded", subject: "idea:i:root@1" }, event: "ev:decompose" };
+  }) },
+  { clause: "I07.1", only: true, why: "stale for a contract supersession that has not happened", state: () => mut((s) => { s.standing["artifact:art:impl@1"]!.invalid!.cause = { kind: "contract_superseded", contract: { id: "sheet:spike", v: 1 } }; }) },
+  { clause: "I07.1", only: true, why: "stale for a revocation that does not exist", state: () => mut((s) => { s.standing["artifact:art:impl@1"]!.invalid!.cause = { kind: "revocation", revocation: "rv:none" }; }) },
+  { clause: "I07.1", only: true, why: "stale for a dependency in its basis that is still valid", state: () => mut((s) => {
+    s.standing["artifact:art:impl@1"]!.basis!.deps.push("node:dag:root@2/n:research");
+    s.standing["artifact:art:impl@1"]!.invalid!.cause = { kind: "dependency", subject: "node:dag:root@2/n:research" };
+  }) },
+  { clause: "I07.1", only: true, why: "an unaccepted Idea marked stale for a dependency that is still valid", state: () => mut((s) => {
+    s.ideas["i:build"] = [{ id: "i:build", v: 1, problem: { id: "p:root", v: 1 }, subproblems: [], description: "tok:b", deps: [{ id: "art:obs", v: 1 }], reuses: [], authoredBy: { kind: "agent", agent: "ag:neon", role: "orchestrator" } }];
+    s.standing["idea:i:build@1"] = { subject: { kind: "idea", ref: { id: "i:build", v: 1 } }, tier: "proposed", invalid: { kind: "stale", cause: { kind: "dependency", subject: "artifact:art:obs@1" }, event: "ev:x" } };
+  }) },
+  { clause: "I07.2", only: true, why: "falsified by an experiment that neither tests the subject nor has a finding on it", state: () => mut((s) => {
+    const c = s.standing["artifact:art:assume@1"]!.invalid!.cause; if (c.kind === "falsification") { c.experiment = "node:dag:root@2/n:research"; c.authority = ["j:research"]; }
+  }) },
+  { clause: "I07.2", only: true, why: "falsification authority is an accept on an optional slot", state: () => mut((s) => {
+    s.artifacts.results["sheet:spike"]![0]!.content.slots.push({ id: "slot:opt", required: false, kind: "deterministic", accepts: [KEY.vitest] });
+    s.judgments["j:opt"] = { ...clone(s.judgments["j:test"]!), id: "j:opt", slot: "slot:opt" };
+    const c = s.standing["artifact:art:assume@1"]!.invalid!.cause; if (c.kind === "falsification") c.authority = ["j:opt"];
+  }) },
+  // also I04.3: the reject vetoes the spike node's own acceptance
+  { clause: "I07.2", only: false, why: "falsification authority is a reject, not an accept", state: () => mut((s) => {
+    s.judgments["j:neg"] = { ...clone(s.judgments["j:test"]!), id: "j:neg", verdict: "reject" };
+    const c = s.standing["artifact:art:assume@1"]!.invalid!.cause; if (c.kind === "falsification") c.authority = ["j:neg"];
+  }) },
+  { clause: "I07.5", only: true, why: "an Idea whose dependency is falsified stays valid (S05: stale selectively)", state: () => mut((s) => {
+    s.ideas["i:build"] = [{ id: "i:build", v: 1, problem: { id: "p:root", v: 1 }, subproblems: [], description: "tok:b", deps: [{ id: "art:assume", v: 1 }], reuses: [], authoredBy: { kind: "agent", agent: "ag:neon", role: "orchestrator" } }];
+    s.standing["idea:i:build@1"] = { subject: { kind: "idea", ref: { id: "i:build", v: 1 } }, tier: "proposed" };
+  }) },
+  { clause: "I11.6", only: true, why: "an event is accepted after halt", state: () => from(halted(populatedState, "cancelled", { kind: "root" }), (s) => {
+    s.log.push(clone<LogEntry>({ event: dispatchNeon, disposition: { kind: "accepted" }, fuel: 0, effects: [] }));
+  }) },
+  { clause: "I11.6", only: true, why: "an event charges fuel after halt", state: () => from(halted(populatedState, "cancelled", { kind: "root" }), (s) => {
+    s.log.push(clone<LogEntry>({ event: dispatchNeon, disposition: { kind: "rejected", rejection: { event: "ev:t-dispatch", reason: "halted", class: "precondition" } }, fuel: 1, effects: [] }));
+    s.fuel.remaining -= 1;
+  }) },
+  // also I11.7: fuel remains
+  { clause: "I11.6", only: false, why: "a halt event claims fuel_exhausted", state: () => halted(populatedState, "fuel_exhausted") },
+  { clause: "I11.6", only: true, why: "an accepted halt event but halt left unset", state: () => from(halted(populatedState, "cancelled", { kind: "root" }), (s) => { delete s.halt; }) },
+  { clause: "I11.7", only: true, why: "halt root_accepted while the root DAG is unaccepted (P5)", state: () => halted(populatedState, "root_accepted") },
 ];
 
 const dispatchNeon: Event = { id: "ev:t-dispatch", at: 1, kind: "dispatch", actor: { kind: "controller" }, payload: { agent: "ag:neon" } };
@@ -175,7 +258,84 @@ const stepCases: StepCase[] = [
     return [populatedState, stepTo(populatedState, e, { kind: "accepted" })];
   } },
   { clause: "I11.T1", why: "a zero-cost step while running (meta-cycle)", step: () => [seedState, stepTo(seedState, dispatchNeon, { kind: "rejected", rejection: { event: "ev:t-dispatch", reason: "no_worker_slot", class: "resource" } }, 0)] },
+
+  // ---- conjuncts the G0 weakening script showed untested (W1, W5, W6)
+  ...integrateCases(),
+  { clause: "I03.T1", why: "an orchestrator's spawned child is parented elsewhere", step: () => {
+    const e: Event = { id: "ev:t-spawn2", at: 130, kind: "requestSpawn", actor: { kind: "agent", agent: "ag:neon2", epoch: 0 },
+      payload: { child: "ag:x", role: "executor", assignment: populatedState.agents["ag:neon2"]!.assignment, reservation: "rs:x", purpose: "work", envelope: 1, deadline: 900, inputRefs: [], baseSnapshot: "ss:1" } };
+    return [populatedState, stepTo(populatedState, e, { kind: "accepted" }, 1, (n) => { n.agents["ag:x"] = { ...clone(n.agents["ag:claude"]!), id: "ag:x", parent: "ag:neon", reservation: "rs:x", status: "queued" }; })];
+  } },
+  { clause: "I03.T1", why: "an orchestrator steers an actor that is not its child", step: () => {
+    const e: Event = { id: "ev:t-steer", at: 130, kind: "proposeSteering", actor: { kind: "agent", agent: "ag:neon2", epoch: 0 },
+      payload: { target: "ag:claude", message: "m:steer", directive: "tok:d", evidence: [] } };
+    return [populatedState, stepTo(populatedState, e, { kind: "accepted" })];
+  } },
+  { clause: "I08.T1", why: "an earlier Problem version is rewritten in place", step: () => [populatedState, stepTo(populatedState, dispatchNeon, { kind: "accepted" }, 1, (n) => { n.problems["p:root"]![0]!.objective = "tok:rewritten"; })] },
+
+  // ---- contract v1 transition clauses
+  { clause: "I11.T2", why: "an accepted settle after halt spends budget at fuel 0 (P1)", step: () => {
+    const prev = halted(populatedState, "cancelled", { kind: "root" });
+    const e: Event = { id: "ev:after-halt", at: 130, kind: "settle", actor: { kind: "controller" }, payload: { reservation: "rs:neon2" } };
+    return [prev, stepTo(prev, e, { kind: "accepted" }, 0, (n) => { const r = n.reservations["rs:neon2"]!; r.state = "settled"; r.charged = 15; r.held = 0; n.budget.spent += 15; })];
+  } },
+  { clause: "I11.T2", why: "a rejected event charges fuel after halt", step: () => {
+    const prev = halted(populatedState, "cancelled", { kind: "root" });
+    return [prev, stepTo(prev, dispatchNeon, { kind: "rejected", rejection: { event: "ev:t-dispatch", reason: "halted", class: "precondition" } }, 1)];
+  } },
+  { clause: "I11.T2", why: "a rejected event rewrites the halt reason", step: () => {
+    const prev = halted(populatedState, "cancelled", { kind: "root" });
+    return [prev, stepTo(prev, dispatchNeon, { kind: "rejected", rejection: { event: "ev:t-dispatch", reason: "halted", class: "precondition" } }, 0, (n) => { n.halt = "no_legal_action"; })];
+  } },
+  { clause: "I05.T1", why: "an agent refine stores a root-authored contract that drops a required slot (P13)", step: () => {
+    const base = clone(populatedState.artifacts.results["sheet:build"]![0]!);
+    const nextV = { ...base, v: 2, previous: { id: "sheet:build", v: 1 }, authoredBy: { kind: "root" }, content: { ...base.content, slots: [] } } as const;
+    const e: Event = { id: "ev:forge", at: 130, kind: "refine", actor: { kind: "agent", agent: "ag:neon2", epoch: 0 }, payload: { target: { id: "sheet:build", v: 1 }, next: nextV as never, evidence: [], reason: "new_evidence" } };
+    return [populatedState, stepTo(populatedState, e, { kind: "accepted" }, 1, (n) => {
+      n.artifacts.results["sheet:build"]!.push(clone(nextV) as never);
+      n.standing["artifact:sheet:build@2"] = { subject: { kind: "artifact", ref: { id: "sheet:build", v: 2 } }, tier: "proposed" };
+    })];
+  } },
+  { clause: "I05.T1", why: "a controller qualify records the qualification as root-granted", step: () => {
+    const q = { id: "q:new", key: { assessor: "new", version: 1, scopeTag: "x" }, evidence: [{ id: "art:obs", v: 1 }], grantedBy: { kind: "root" }, judgments: [] } as const;
+    const e: Event = { id: "ev:t-qualify", at: 130, kind: "qualify", actor: { kind: "controller" }, payload: { qualification: q } };
+    return [populatedState, stepTo(populatedState, e, { kind: "accepted" }, 1, (n) => { n.qualifications["q:new"] = clone(q); })];
+  } },
+  { clause: "I06.T1", why: "commit accepts a DAG whose target Spec was superseded in the pre-state", step: () => {
+    const prev = mut((s) => {
+      delete s.standing["artifact:dag:child@1"];
+      s.artifacts.spec["spec:root"]!.push({ ...clone(s.artifacts.spec["spec:root"]![0]!), v: 2, previous: { id: "spec:root", v: 1 }, authoredBy: { kind: "root" } });
+    });
+    const e: Event = { id: "ev:commit-child", at: 130, kind: "commit", actor: { kind: "controller" }, payload: { subject: { kind: "artifact", ref: { id: "dag:child", v: 1 } }, sheet: "sheet:child" } };
+    return [prev, stepTo(prev, e, { kind: "accepted" }, 2, (n) => { n.standing["artifact:dag:child@1"] = clone(populatedState.standing["artifact:dag:child@1"]!); })];
+  } },
 ];
+
+/**
+ * I06.T1, integrate half (W1). The pre-state is populatedState before ig:1: the spike node is not
+ * yet accepted and ws:root is at v1. Each case is fresh on the commit half (deps accepted and
+ * current, contract current, qualifications unrevoked) and breaks exactly one integrate conjunct.
+ */
+function integrateCases(): StepCase[] {
+  const before = (f: (s: M) => void = () => {}): State => mut((s) => {
+    delete s.standing[spikeKey]; delete s.integrations["ig:1"]; s.artifacts.workspace["ws:root"]!.pop(); f(s);
+  });
+  const e: Event = { id: "ev:integrate-1", at: 130, kind: "integrate", actor: { kind: "controller" },
+    payload: { integration: "ig:1", workspace: "ws:root", node: { dag: { id: "dag:root", v: 2 }, node: "n:spike" }, attempt: "at:claude", sheet: "sheet:spike" } };
+  const integrate = (prev: State): [State, State] => [prev, stepTo(prev, e, { kind: "accepted" }, 2, (n) => {
+    n.standing[spikeKey] = clone(populatedState.standing[spikeKey]!);
+    n.integrations["ig:1"] = clone(populatedState.integrations["ig:1"]!);
+    n.artifacts.workspace["ws:root"]!.push(clone(populatedState.artifacts.workspace["ws:root"]![1]!));
+  })];
+  return [
+    { clause: "I06.T1", why: "integrate accepts an observation attempt (stale completion) with a current epoch", step: () => integrate(before((s) => { s.attempts["at:claude"]!.disposition = "observation"; })) },
+    { clause: "I06.T1", why: "integrate accepts an attempt from an older epoch of its actor", step: () => integrate(before((s) => { s.agents["ag:claude"]!.epoch = 1; })) },
+    { clause: "I06.T1", why: "integrate accepts a candidate whose base is no longer the head", step: () => integrate(before((s) => {
+      s.snapshots["ss:h"] = { id: "ss:h", workspace: "ws:root", parent: "ss:0", writeSet: [], fingerprint: "fh" };
+      s.artifacts.workspace["ws:root"]![0]!.content.head = "ss:h";
+    })) },
+  ];
+}
 
 describe("FV01 valid states pass every predicate", () => {
   it("seed state has no violation", () => expect(invariantViolations(seedState)).toEqual([]));
@@ -201,6 +361,43 @@ describe("FV01 valid states pass every predicate", () => {
     expect(transitionViolations(seedState, next)).toEqual([]);
     expect(invariantViolations(next)).toEqual([]);
   });
+  it("after a replan, old-revision acceptances stay valid as history (A13), with a dependency on an old-revision node", () => {
+    expect(invariantViolations(replannedState)).toEqual([]);
+  });
+  it("an unaccepted Idea may go stale through its falsified dependency without a basis", () => {
+    const s = mut((s) => {
+      s.ideas["i:build"] = [{ id: "i:build", v: 1, problem: { id: "p:root", v: 1 }, subproblems: [], description: "tok:b", deps: [{ id: "art:assume", v: 1 }], reuses: [], authoredBy: { kind: "agent", agent: "ag:neon", role: "orchestrator" } }];
+      s.standing["idea:i:build@1"] = { subject: { kind: "idea", ref: { id: "i:build", v: 1 } }, tier: "proposed", invalid: { kind: "stale", cause: { kind: "dependency", subject: "artifact:art:assume@1" }, event: "ev:falsify-1" } };
+    });
+    expect(invariantViolations(s)).toEqual([]);
+  });
+  it("an experiment that does not test the subject may falsify it through a finding on the subject", () => {
+    const s = mut((s) => {
+      s.judgments["j:research"]!.findings.push({ id: "f:assume", target: { kind: "artifact", ref: { id: "art:assume", v: 1 } }, class: "invalidated_assumption", evidence: [], diagnosis: "tok:d" });
+      const c = s.standing["artifact:art:assume@1"]!.invalid!.cause; if (c.kind === "falsification") { c.experiment = "node:dag:root@2/n:research"; c.authority = ["j:research"]; }
+    });
+    expect(invariantViolations(s)).toEqual([]);
+  });
+  it("a controller qualification and a revocation with independent support are clean", () => {
+    const s = mut((s) => {
+      s.qualifications["q:extra"] = { id: "q:extra", key: { assessor: "extra", version: 1, scopeTag: "x" }, evidence: [], grantedBy: { kind: "controller" }, judgments: ["j:research"] };
+      s.revocations["rv:x"] = { id: "rv:x", qualification: "q:extra", evidence: [{ id: "art:obs", v: 1 }], judgments: [] };
+    });
+    expect(invariantViolations(s)).toEqual([]);
+  });
+  it("an honest halt is clean, and so is a rejected, zero-fuel event after it", () => {
+    const h = halted(populatedState, "cancelled", { kind: "root" });
+    expect(invariantViolations(h)).toEqual([]);
+    const next = stepTo(h, dispatchNeon, { kind: "rejected", rejection: { event: "ev:t-dispatch", reason: "halted", class: "precondition" } }, 0);
+    expect(transitionViolations(h, next)).toEqual([]);
+    expect(invariantViolations(next)).toEqual([]);
+  });
+  it("an accepted step whose appended versions carry the sender's stamp is clean", () => {
+    const art = { ...clone(populatedState.artifacts.other["art:obs"]![0]!), id: "art:new" as const, authoredBy: { kind: "agent", agent: "ag:neon2", role: "orchestrator" } as const };
+    const e: Event = { id: "ev:t-cp", at: 130, kind: "checkpoint", actor: { kind: "agent", agent: "ag:neon2", epoch: 0 }, payload: { dag: { id: "dag:root", v: 2 }, checkpoint: "cp:spike", artifacts: [art], evidence: [] } };
+    const next = stepTo(populatedState, e, { kind: "accepted" }, 1, (n) => { n.artifacts.other["art:new"] = [clone(art)]; });
+    expect(transitionViolations(populatedState, next)).toEqual([]);
+  });
   it("states are JSON-compatible (round-trip is lossless)", () => {
     for (const s of [seedState, populatedState]) expect(JSON.parse(JSON.stringify(s))).toEqual(s);
   });
@@ -221,6 +418,42 @@ describe("FV01 every transition clause has a violating example", () => {
     it(`${c.clause} flags: ${c.why}`, () => {
       const [prev, next] = c.step();
       expect(transitionViolations(prev, next).map((v) => v.clause)).toContain(c.clause);
+    });
+  }
+});
+
+describe("FV01 every halt reason has a state where it holds and one where it does not (I11.7)", () => {
+  const nothingRunning = (base: State): State => from(base, (s) => { for (const a of Object.values(s.agents)) if (["queued", "running", "waiting"].includes(a.status)) a.status = "cancelled"; s.slots.holders = []; });
+  const question = (base: State): State => from(base, (s) => {
+    s.reviewQueue["rq:dag:root@1/cp:review"]!.questions.push({ id: "qn:1", target: { kind: "problem", ref: { id: "p:root", v: 1 } }, alternatives: [], status: "open" });
+  });
+  const broke = from(seedState, (s) => { s.budget = { initial: 100, free: 100, reserve: 0, spent: 0 }; s.reservations["rs:neon"]!.held = 0; });
+  const rootAccepted = mut((s) => {
+    s.judgments["j:agg"] = { ...clone(s.judgments["j:child-agg"]!), id: "j:agg", subject: { kind: "artifact", ref: { id: "dag:root", v: 2 } }, contract: { id: "sheet:root", v: 1 }, slot: "slot:human", evidence: [{ id: "ws:root", v: 2 }] };
+    s.standing["artifact:dag:root@2"] = { subject: { kind: "artifact", ref: { id: "dag:root", v: 2 } }, tier: "accepted",
+      basis: { contract: { id: "sheet:root", v: 1 }, judgments: { "slot:human": "j:agg" }, deps: ["artifact:spec:root@1"], qualifications: ["q:human"], event: "ev:agg" } };
+  });
+  const atDeadline = mut((s) => { s.clock = 1000; });
+  const exhausted = from(seedState, (s) => { s.fuel = { initial: 1, remaining: 0 }; s.halt = "fuel_exhausted"; });
+  const cases: { reason: string; holds: () => State; fails: () => State }[] = [
+    { reason: "fuel_exhausted", holds: () => exhausted, fails: () => from(exhausted, (s) => { s.fuel = { initial: 2, remaining: 1 }; }) },
+    { reason: "budget_exhausted", holds: () => halted(broke, "budget_exhausted"), fails: () => halted(seedState, "budget_exhausted") },
+    { reason: "budget_exhausted (reserve left)", holds: () => halted(broke, "budget_exhausted"), fails: () => halted(from(broke, (s) => { s.budget.reserve = 5; s.budget.free = 95; }), "budget_exhausted") },
+    { reason: "deadline", holds: () => halted(atDeadline, "deadline"), fails: () => halted(populatedState, "deadline") },
+    { reason: "root_accepted", holds: () => halted(rootAccepted, "root_accepted"), fails: () => halted(populatedState, "root_accepted") },
+    { reason: "no_legal_action", holds: () => halted(nothingRunning(seedState), "no_legal_action"), fails: () => halted(seedState, "no_legal_action") },
+    { reason: "no_legal_action (pending effect)", holds: () => halted(nothingRunning(seedState), "no_legal_action"),
+      fails: () => halted(from(nothingRunning(seedState), (s) => { s.pendingEffects.push({ id: "fx:ev:x/0", cause: "ev:x", kind: "wake", agent: "ag:neon", reason: "return" }); }), "no_legal_action") },
+    { reason: "blocked_on_human", holds: () => halted(question(nothingRunning(seedState)), "blocked_on_human"), fails: () => halted(nothingRunning(seedState), "blocked_on_human") },
+    { reason: "blocked_on_human (actor active)", holds: () => halted(question(nothingRunning(seedState)), "blocked_on_human"), fails: () => halted(question(seedState), "blocked_on_human") },
+    { reason: "cancelled", holds: () => halted(populatedState, "cancelled", { kind: "root" }), fails: () => halted(populatedState, "cancelled") },
+  ];
+  for (const c of cases) {
+    it(`${c.reason}: holds → no I11.6/I11.7, does not hold → I11.7`, () => {
+      const ok = clauses(c.holds());
+      expect(ok).not.toContain("I11.6");
+      expect(ok).not.toContain("I11.7");
+      expect(clauses(c.fails())).toContain("I11.7");
     });
   }
 });

@@ -5,7 +5,8 @@
   "scripts": {
     "typecheck": "tsc --noEmit -p .",
     "test": "vitest run",
-    "fixtures:witness": "tsx scripts/gen-witness.ts"
+    "fixtures:witness": "tsx scripts/gen-witness.ts",
+    "weaken": "node scripts/weaken.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

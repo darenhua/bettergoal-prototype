@@ -16,7 +16,7 @@ import {
 } from "./world.js";
 
 export const seedState: State = {
-  contract: "v0",
+  contract: "v1",
   seeded: true,
   clock: 0,
   fuel: { initial: 200, remaining: 199 },
@@ -182,13 +182,13 @@ export const populatedState: State = {
     "node:dag:root@2/n:spike": {
       subject: spikeNode, tier: "accepted",
       basis: {
-        contract: { id: "sheet:spike", v: 1 }, judgments: { "slot:test": "j:test", "slot:review": "j:review" }, deps: ["node:dag:root@2/n:research"],
+        contract: { id: "sheet:spike", v: 1 }, judgments: { "slot:test": "j:test", "slot:review": "j:review" }, deps: ["node:dag:root@2/n:research", "idea:i:root@1"],
         qualifications: ["q:vitest", "q:codex"], integration: "ig:1", epoch: 0, base: "ss:0", event: "ev:integrate-1",
       },
     },
     "node:dag:root@2/n:research": {
       subject: { kind: "node", dag: { id: "dag:root", v: 2 }, node: "n:research" }, tier: "accepted",
-      basis: { contract: { id: "sheet:research", v: 1 }, judgments: { "slot:human": "j:research" }, deps: [], qualifications: ["q:human"], event: "ev:commit-research" },
+      basis: { contract: { id: "sheet:research", v: 1 }, judgments: { "slot:human": "j:research" }, deps: ["idea:i:root@1"], qualifications: ["q:human"], event: "ev:commit-research" },
     },
     "artifact:art:assume@1": {
       subject: { kind: "artifact", ref: { id: "art:assume", v: 1 } }, tier: "authorized",
@@ -201,7 +201,7 @@ export const populatedState: State = {
     },
     "artifact:dag:child@1": {
       subject: { kind: "artifact", ref: { id: "dag:child", v: 1 } }, tier: "accepted",
-      basis: { contract: { id: "sheet:child", v: 1 }, judgments: { "slot:agg": "j:child-agg" }, deps: [], qualifications: ["q:human"], event: "ev:commit-child" },
+      basis: { contract: { id: "sheet:child", v: 1 }, judgments: { "slot:agg": "j:child-agg" }, deps: ["artifact:spec:root@1"], qualifications: ["q:human"], event: "ev:commit-child" },
     },
   },
   sheets: {
@@ -249,5 +249,27 @@ export const populatedState: State = {
     ...seedState.reviewQueue,
     "rq:dag:root@2/cp:review": { id: "rq:dag:root@2/cp:review", dag: { id: "dag:root", v: 2 }, checkpoint: "cp:review", createdBy: "ev:plan-2", status: "planned", evidence: [], questions: [], due: 500 },
     "rq:dag:root@2/cp:spike": { id: "rq:dag:root@2/cp:spike", dag: { id: "dag:root", v: 2 }, checkpoint: "cp:spike", createdBy: "ev:plan-2", status: "collecting", evidence: [{ id: "art:obs", v: 1 }], questions: [], due: 400 },
+  },
+};
+
+// ---------------------------------------------------------------- replanned
+
+/**
+ * populatedState after a replan of dag:root to v3 (A13): the v2 node acceptances stay valid as
+ * history although n:spike@2 depends on n:research@2, active actors on v2 are marked for
+ * cancellation, and the v3 checkpoints have review items. Valid: no clause fires.
+ */
+export const replannedState: State = {
+  ...populatedState,
+  artifacts: { ...populatedState.artifacts, dag: { ...populatedState.artifacts.dag, "dag:root": [rootDag, dagV2, { ...dagV2, v: 3, previous: { id: "dag:root", v: 2 } }] } },
+  agents: {
+    ...populatedState.agents,
+    "ag:neon": { ...populatedState.agents["ag:neon"]!, cancelRequested: true },
+    "ag:neon2": { ...populatedState.agents["ag:neon2"]!, cancelRequested: true },
+  },
+  reviewQueue: {
+    ...populatedState.reviewQueue,
+    "rq:dag:root@3/cp:review": { id: "rq:dag:root@3/cp:review", dag: { id: "dag:root", v: 3 }, checkpoint: "cp:review", createdBy: "ev:plan-3", status: "planned", evidence: [], questions: [], due: 500 },
+    "rq:dag:root@3/cp:spike": { id: "rq:dag:root@3/cp:spike", dag: { id: "dag:root", v: 3 }, checkpoint: "cp:spike", createdBy: "ev:plan-3", status: "planned", evidence: [], questions: [], due: 400 },
   },
 };

@@ -1,4 +1,4 @@
-// Contract v0: executable invariants I01–I13.
+// Contract v1: executable invariants I01–I13.
 //
 // - `invariantViolations(s)` checks every "state" clause over one State.
 // - `transitionViolations(prev, next)` checks every "transition" clause over one step; the step's
@@ -13,10 +13,10 @@ import type {
   AgentId, DagId, JudgmentId, NodeId, QualificationId, Ref, SheetId, SlotId, SubjectKey, VersionedId,
 } from "./ids.js";
 import type {
-  AcceptanceBasis, Author, DagArtifact, Judgment, ResultsArtifact, Standing, Subject, VerifierSlot,
+  AcceptanceBasis, Author, DagArtifact, Judgment, QualificationKey, ResultsArtifact, Standing, Subject, VerifierSlot,
 } from "./records.js";
-import type { State, ProtectedState } from "./state.js";
-import { AGENT_ROLES, AUTHORS, type EventKind } from "./events.js";
+import type { HaltReason, State, ProtectedState } from "./state.js";
+import { AGENT_ROLES, AUTHORS, type Event, type EventKind } from "./events.js";
 
 export type InvariantId =
   | "I01" | "I02" | "I03" | "I04" | "I05" | "I06" | "I07" | "I08" | "I09" | "I10" | "I11" | "I12" | "I13";
@@ -52,16 +52,19 @@ export const CLAUSES = {
   "I05.1": { kind: "state", text: "A Results contract revision keeps every criterion and every required slot (same keys) unless root-authored." },
   "I05.2": { kind: "state", text: "A Problem revision keeps every criterion unchanged unless root-authored." },
   "I05.3": { kind: "state", text: "No subject is accepted on a judgment by its own author (artifact author or the attempt's agent)." },
-  "I05.4": { kind: "state", text: "Qualifications are granted only by seed, root or controller, never by an agent." },
-  "I06.1": { kind: "state", text: "Every dependency of a valid accepted subject is itself valid, accepted and current (not superseded by a newer version)." },
+  "I05.4": { kind: "state", text: "Qualifications are granted only by seed, root or controller, never by an agent; a non-seed qualification cites evidence or existing supporting judgments, none by the qualified key." },
+  "I05.5": { kind: "state", text: "A revocation cites evidence or existing supporting judgments, none by the revoked key, so a veto is never cleared without evidence (A15)." },
+  "I05.T1": { kind: "transition", text: "Every version or qualification an accepted event appends carries the author stamped from the event actor: seed for seed, root, controller, or the sending agent with its role." },
+  "I06.1": { kind: "state", text: "Every dependency of a valid accepted subject holds: an acceptance dependency is valid and accepted, a premise (the Idea a node realizes, a DAG's target Spec) is not invalid, transitively. While the subject is itself current, its dependencies are current too, except an Idea premise." },
   "I06.2": { kind: "state", text: "No valid accepted subject relies on a revoked qualification." },
   "I06.3": { kind: "state", text: "A valid accepted subject's basis contract is the current version of its sheet." },
-  "I06.4": { kind: "state", text: "A valid accepted subject's basis lists its structural validity dependencies: an artifact's dependsOn, an Idea's problem, deps and reuses, a node's prerequisites in the same revision." },
-  "I06.T1": { kind: "transition", text: "A commit/integrate that accepts a subject was fresh in the pre-state: dependencies accepted, contract current, qualifications unrevoked, epoch current, base = head, attempt not an observation." },
-  "I07.1": { kind: "state", text: "Every stale subject's cause is in its own basis (a dependency that is invalid or superseded, a qualification it used, or its superseded contract): no over-invalidation." },
-  "I07.2": { kind: "state", text: "Every falsification names a different, accepted experiment and at least one applicable judgment on that experiment." },
+  "I06.4": { kind: "state", text: "A valid accepted subject's basis lists its structural validity dependencies: an artifact's dependsOn, an Idea's problem, deps and reuses, a node's prerequisites in the same revision, and the premises: a node's Idea and a DAG's target Spec." },
+  "I06.T1": { kind: "transition", text: "A commit/integrate that accepts a subject was fresh in the pre-state: acceptance dependencies accepted and current, premises not invalid, contract current, qualifications unrevoked, epoch current, base = head, attempt not an observation." },
+  "I07.1": { kind: "state", text: "Every stale subject's cause is in its own basis (a dependency that is invalid or superseded, a qualification it used, or its superseded contract), or, with no basis, an invalid structural dependency; a node is never stale for the supersession of a node in its own DAG revision or of the Idea it realizes: no over-invalidation." },
+  "I07.2": { kind: "state", text: "Every falsification names a different, accepted experiment that tests the subject (target.tests) or whose authority has a finding on the subject, and every authority judgment is an applicable accept on a required slot of that experiment." },
   "I07.3": { kind: "state", text: "A hypothesis tested by an experiment node is never accepted by the same event that accepted the experiment." },
   "I07.4": { kind: "state", text: "Every rejection cites an existing reject judgment on that subject." },
+  "I07.5": { kind: "state", text: "Invalidation cascades: a subject with recorded standing whose structural dependency or premise is invalid, transitively, is itself invalid (no under-invalidation, Ideas included)." },
   "I08.1": { kind: "state", text: "Version arrays are contiguous (v = index + 1), keyed by their own ID, and `previous` points to v − 1." },
   "I08.2": { kind: "state", text: "Non-duplicate log entries have unique event IDs; every duplicate entry repeats an earlier ID." },
   "I08.3": { kind: "state", text: "Sheet ledgers list each attempt and judgment at most once." },
@@ -85,7 +88,10 @@ export const CLAUSES = {
   "I11.3": { kind: "state", text: "Every log entry charges ≥ 1 fuel unless the run had already halted or exhausted fuel." },
   "I11.4": { kind: "state", text: "Zero remaining fuel implies a halt reason." },
   "I11.5": { kind: "state", text: "Actor delegation depth ≤ policy.maxDepth." },
+  "I11.6": { kind: "state", text: "halt is set exactly by the halting log entry: the first accepted halt event (its reason, never fuel_exhausted) or the entry that spends the last fuel (fuel_exhausted); every later entry is not accepted and charges 0 fuel." },
+  "I11.7": { kind: "state", text: "The halt reason holds mechanically (haltReasonHolds): fuel_exhausted, budget_exhausted, deadline, root_accepted, no_legal_action, blocked_on_human or cancelled, each per contract §8.2." },
   "I11.T1": { kind: "transition", text: "While not halted, each step strictly decreases remaining fuel and appends exactly one log entry." },
+  "I11.T2": { kind: "transition", text: "After halt, a step is never accepted (so I08.T2 keeps the protected state), charges 0 fuel and leaves halt unchanged." },
   "I11.A1": { kind: "assumption", text: "Runs stop with a reason under virtual timeout/completion and finite inputs.", reason: "Follows from I11.T1 (fuel is a strictly decreasing natural) only if the driver stops at halt and the environment delivers each pending tick; that is a driver fairness assumption checked by FV04/FV06, not a State property." },
   "I12.1": { kind: "state", text: "Worker-slot holders are exactly the running actors, without duplicates, within capacity; waiting actors hold no slot." },
   "I12.2": { kind: "state", text: "A valid accepted node with a child DAG depends on that child DAG's valid accepted aggregate (the parent verified integration; no auto-accept)." },
@@ -204,6 +210,97 @@ export function structuralDeps(s: State, subj: Subject): SubjectKey[] {
 
 const isValidAccepted = (st: Standing | undefined): boolean => st !== undefined && st.tier === "accepted" && st.invalid === undefined;
 
+/** Parses a subject key back into its subject. */
+function subjectOfKey(key: SubjectKey): Subject | undefined {
+  const n = /^node:(dag:[^@]+)@(\d+)\/(.+)$/.exec(key);
+  if (n) return { kind: "node", dag: { id: n[1] as DagId, v: Number(n[2]) }, node: n[3] as NodeId };
+  const v = /^(problem|idea|artifact):(.+)@(\d+)$/.exec(key);
+  if (v) return { kind: v[1], ref: { id: v[2], v: Number(v[3]) } } as Subject;
+  const j = /^judgment:(.+)$/.exec(key);
+  return j ? { kind: "judgment", id: j[1] as JudgmentId } : undefined;
+}
+
+/**
+ * Premises (contract §5): subjects a dependent relies on without needing them accepted. A node
+ * relies on the Idea it realizes (validity only: an Idea revision does not supersede it); a DAG
+ * relies on its target Spec (validity and currency: a Spec revision supersedes it).
+ */
+export function premises(s: State, subj: Subject): { readonly key: SubjectKey; readonly current: boolean }[] {
+  if (subj.kind === "node") {
+    const n = dagAt(s, subj.dag)?.content.nodes.find((x) => x.id === subj.node);
+    return n ? [{ key: refKey(n.idea), current: false }] : [];
+  }
+  if (subj.kind === "artifact" && subj.ref.id.startsWith("dag:")) {
+    const d = dagAt(s, subj.ref as Ref<DagId>);
+    return d ? [{ key: refKey(d.content.targetSpec), current: true }] : [];
+  }
+  return [];
+}
+
+/** Structural dependencies plus premises: the edges invalidation cascades along (I06.4, I07.5). */
+const validityEdges = (s: State, subj: Subject): SubjectKey[] => [...structuralDeps(s, subj), ...premises(s, subj).map((p) => p.key)];
+
+/** Invalid when its own standing is, or when a structural dependency or premise is, transitively. */
+function invalidAt(s: State, key: SubjectKey, seen: Set<string> = new Set()): boolean {
+  if (s.standing[key]?.invalid !== undefined) return true;
+  if (seen.has(key)) return false;
+  seen.add(key);
+  const subj = s.standing[key]?.subject ?? subjectOfKey(key);
+  return subj !== undefined && validityEdges(s, subj).some((d) => invalidAt(s, d, seen));
+}
+
+/** One basis dependency (I06.1, I06.T1): a premise needs validity only; anything else needs acceptance. */
+function depHolds(s: State, subj: Subject, d: SubjectKey, checkCurrent: boolean): boolean {
+  const premise = structuralDeps(s, subj).includes(d) ? undefined : premises(s, subj).find((p) => p.key === d);
+  if (premise) return !invalidAt(s, d) && (!checkCurrent || !premise.current || keyIsCurrent(s, d));
+  return isValidAccepted(s.standing[d]) && (!checkCurrent || keyIsCurrent(s, d));
+}
+
+const ACTIVE = new Set(["queued", "running", "waiting"]);
+
+/** The root DAG is the one the seed event installed. */
+function rootDagId(s: State): DagId | undefined {
+  const e = s.log[0]?.event;
+  return e?.kind === "seed" ? e.payload.dag.id : undefined;
+}
+
+/** The latest root DAG version is valid and accepted (halt reason root_accepted, G01). */
+export function rootDagAccepted(s: State): boolean {
+  const id = rootDagId(s);
+  const n = id ? s.artifacts.dag[id]?.length ?? 0 : 0;
+  return id !== undefined && n > 0 && isValidAccepted(s.standing[`artifact:${id}@${n}`]);
+}
+
+/** The first accepted halt event: it decided the halt (I11.6). */
+function haltEvent(s: State): Extract<Event, { kind: "halt" }> | undefined {
+  for (const e of s.log) if (e.disposition.kind === "accepted" && e.event.kind === "halt") return e.event;
+  return undefined;
+}
+
+/**
+ * Whether a halt reason holds mechanically in `s` (contract §8.2, I11.7). After halt nothing
+ * protected changes (I11.T2), so the current state is the state the halt was decided in.
+ * The frontier half of no_legal_action and blocked_on_human (no legal candidate other than
+ * ask_human) needs deriveFrontier and is checked by FV03, not here (contract §8.4).
+ */
+export function haltReasonHolds(s: State, reason: HaltReason | undefined = s.halt): boolean {
+  const active = Object.values(s.agents).filter((a) => ACTIVE.has(a.status));
+  switch (reason) {
+    case undefined: return false;
+    case "fuel_exhausted": return s.fuel.remaining === 0;
+    case "budget_exhausted": return s.budget.reserve === 0 && active.every((a) => a.role !== "orchestrator" || (s.reservations[a.reservation]?.held ?? 0) === 0);
+    case "deadline": {
+      const id = rootDagId(s);
+      const d = id ? s.artifacts.dag[id]?.at(-1) : undefined;
+      return d !== undefined && s.clock >= d.content.budget.deadline;
+    }
+    case "root_accepted": return rootDagAccepted(s);
+    case "no_legal_action": return active.length === 0 && s.pendingEffects.every((x) => x.kind === "halted");
+    case "blocked_on_human": return active.length === 0 && Object.values(s.reviewQueue).some((q) => q.questions.some((x) => x.status === "open"));
+    case "cancelled": return haltEvent(s)?.actor.kind === "root";
+  }
+}
+
 function revokedSet(s: State): Set<QualificationId> {
   return new Set(Object.values(s.revocations).map((r) => r.qualification));
 }
@@ -259,8 +356,6 @@ function hasCycle(nodes: readonly string[], edges: (n: string) => readonly strin
   }
   return undefined;
 }
-
-const ACTIVE = new Set(["queued", "running", "waiting"]);
 
 // ---------------------------------------------------------------- state clauses
 
@@ -511,10 +606,11 @@ export function invariantViolations(s: State): Violation[] {
       const slot = slotOf(sheet, j.slot);
       if (slot?.required && applicable(s, j, slot, revoked)) flag("I04.3", `${k} vetoed by ${j.id} (${j.verdict})`);
     }
-    for (const d of b.deps) if (!isValidAccepted(s.standing[d]) || !keyIsCurrent(s, d)) flag("I06.1", `${k} depends on non-current ${d}`);
+    const current = keyIsCurrent(s, k);
+    for (const d of b.deps) if (!depHolds(s, st.subject, d, current)) flag("I06.1", `${k} depends on invalid, unaccepted or non-current ${d}`);
     for (const q of b.qualifications) if (revoked.has(q)) flag("I06.2", `${k} relies on revoked ${q}`);
     for (const jid of Object.values(b.judgments)) { const q = s.judgments[jid]?.qualification; if (q && revoked.has(q)) flag("I06.2", `${k} relies on revoked ${q} via ${jid}`); }
-    for (const d of structuralDeps(s, st.subject)) if (!b.deps.includes(d)) flag("I06.4", `${k} basis omits dependency ${d}`);
+    for (const d of validityEdges(s, st.subject)) if (!b.deps.includes(d)) flag("I06.4", `${k} basis omits dependency ${d}`);
     if (refExists(s, b.contract) && !isLatest(s, b.contract)) flag("I06.3", `${k} basis contract ${b.contract.id}@${b.contract.v} superseded`);
 
     if (st.subject.kind === "node") {
@@ -559,7 +655,18 @@ export function invariantViolations(s: State): Violation[] {
     if (next.authoredBy.kind === "root") continue;
     if (!prev.criteria.every((c) => next.criteria.some((d) => d.id === c.id && d.statement === c.statement && d.authority === c.authority))) flag("I05.2", `${pid}@${next.v} weakens criteria`);
   }
-  for (const [qid, q] of entries(s.qualifications)) if (q.grantedBy.kind === "agent") flag("I05.4", `${qid} granted by agent ${q.grantedBy.agent}`);
+  {
+    // Independent support: some evidence or judgment, every cited judgment exists, none by the key itself.
+    const supported = (evidence: readonly Ref[], judgments: readonly JudgmentId[], key: QualificationKey | undefined): boolean =>
+      evidence.length + judgments.length > 0 &&
+      judgments.every((jid) => s.judgments[jid] !== undefined) &&
+      judgments.every((jid) => key === undefined || !s.judgments[jid] || !sameKey(s.judgments[jid]!.assessorKey, key));
+    for (const [qid, q] of entries(s.qualifications)) {
+      if (q.grantedBy.kind === "agent") flag("I05.4", `${qid} granted by agent ${q.grantedBy.agent}`);
+      if (q.grantedBy.kind !== "seed" && !supported(q.evidence, q.judgments, q.key)) flag("I05.4", `${qid} granted without independent support`);
+    }
+    for (const [rid, r] of entries(s.revocations)) if (!supported(r.evidence, r.judgments, s.qualifications[r.qualification]?.key)) flag("I05.5", `${rid} revokes without independent support`);
+  }
 
   // ---- I07 invalidation exactness
   for (const [k, st] of entries(s.standing)) {
@@ -575,22 +682,36 @@ export function invariantViolations(s: State): Violation[] {
             Object.values(b.judgments).some((jid) => s.judgments[jid]?.qualification === s.revocations[c.revocation]!.qualification))) ||
         (c.kind === "superseded" && b !== undefined && b.deps.includes(c.subject) && !keyIsCurrent(s, c.subject)) ||
         (c.kind === "contract_superseded" && b !== undefined && sameRef(c.contract, b.contract) && !isLatest(s, c.contract));
-      if (!ok) flag("I07.1", `${k} stale without a cause in its basis`);
+      const unbased = c.kind === "dependency" && b === undefined && validityEdges(s, st.subject).includes(c.subject) && invalidAt(s, c.subject);
+      if (!ok && !unbased) flag("I07.1", `${k} stale without a cause in its basis`);
+      if (c.kind === "superseded" && st.subject.kind === "node" && c.subject.startsWith(`node:${st.subject.dag.id}@${st.subject.dag.v}/`)) flag("I07.1", `${k} stale because its own revision was replanned`);
+      if (c.kind === "superseded" && premises(s, st.subject).some((x) => x.key === c.subject && !x.current)) flag("I07.1", `${k} stale because the Idea it realizes was revised`);
     }
     if (inv.kind === "falsified") {
       const exp = c.kind === "falsification" ? s.standing[c.experiment] : undefined;
-      const ok = c.kind === "falsification" && c.experiment !== k && exp !== undefined && exp.tier === "accepted" && c.authority.length > 0 &&
-        c.authority.every((jid) => {
-          const j = s.judgments[jid];
+      const authority = c.kind === "falsification" ? c.authority.map((jid) => s.judgments[jid]) : [];
+      const expNode = exp?.subject.kind === "node" ? exp.subject : undefined;
+      const tested = expNode ? dagAt(s, expNode.dag)?.content.nodes.find((n) => n.id === expNode.node)?.target.tests : undefined;
+      const aboutSubject = (tested !== undefined && subjectKey(tested) === k) ||
+        authority.some((j) => j?.findings.some((f) => subjectKey(f.target) === k));
+      const ok = c.kind === "falsification" && c.experiment !== k && exp !== undefined && exp.tier === "accepted" && authority.length > 0 &&
+        authority.every((j) => {
           const slot = j ? slotOf(sheetAt(s, j.contract), j.slot) : undefined;
-          return j !== undefined && slot !== undefined && subjectKey(j.subject) === c.experiment && applicable(s, j, slot, revoked);
+          return j !== undefined && slot !== undefined && slot.required && j.verdict === "accept" && subjectKey(j.subject) === c.experiment && applicable(s, j, slot, revoked);
         });
-      if (!ok) flag("I07.2", `${k} falsified without an authorized separate experiment`);
+      if (!ok || !aboutSubject) flag("I07.2", `${k} falsified without an authorized experiment on it`);
     }
     if (inv.kind === "rejected") {
       const j = c.kind === "required_reject" ? s.judgments[c.judgment] : undefined;
       if (!j || j.verdict !== "reject" || subjectKey(j.subject) !== k) flag("I07.4", `${k} rejected without a reject judgment`);
     }
+  }
+
+  // ---- I07.5 invalidation cascades along structural dependencies and premises
+  for (const [k, st] of entries(s.standing)) {
+    if (st.invalid !== undefined) continue;
+    const bad = validityEdges(s, st.subject).find((d) => invalidAt(s, d));
+    if (bad !== undefined) flag("I07.5", `${k} still valid although ${bad} is invalid`);
   }
 
   // ---- I08 history shape
@@ -677,6 +798,21 @@ export function invariantViolations(s: State): Violation[] {
       if (cum >= f.initial || (e.event.kind === "halt" && e.disposition.kind === "accepted") || e.effects.some((x) => x.kind === "halted")) stopped = true;
     }
     if (s.seeded && f.remaining === 0 && s.halt === undefined) flag("I11.4", "fuel exhausted without halt");
+    let spent = 0;
+    let source: HaltReason | undefined;
+    for (const e of s.log) {
+      if (source !== undefined) {
+        if (e.disposition.kind === "accepted") flag("I11.6", `${e.event.id} accepted after halt`);
+        if (e.fuel !== 0) flag("I11.6", `${e.event.id} charged fuel after halt`);
+        continue;
+      }
+      spent += e.fuel;
+      if (e.disposition.kind === "accepted" && e.event.kind === "halt") source = e.event.payload.reason;
+      else if (s.seeded && spent >= f.initial) source = "fuel_exhausted";
+    }
+    if (haltEvent(s)?.payload.reason === "fuel_exhausted") flag("I11.6", "a halt event claims fuel_exhausted");
+    if (s.halt !== source) flag("I11.6", `halt ${s.halt ?? "unset"} but the log decides ${source ?? "none"}`);
+    if (s.halt !== undefined && !haltReasonHolds(s)) flag("I11.7", `halt reason ${s.halt} does not hold`);
     for (const aid of Object.keys(s.agents) as AgentId[]) {
       let depth = 0;
       let p = s.agents[aid]?.parent;
@@ -748,6 +884,13 @@ export function transitionViolations(prev: State, next: State): Violation[] {
   const e = entry.event;
   const accepted = entry.disposition.kind === "accepted";
 
+  // I11.T2 halt is terminal
+  if (prev.halt !== undefined) {
+    if (accepted) flag("I11.T2", `${e.id} accepted after halt`);
+    if (entry.fuel !== 0) flag("I11.T2", `${e.id} charged fuel after halt`);
+    if (next.halt !== prev.halt) flag("I11.T2", `${e.id} changed halt after halt`);
+  }
+
   // I08.T3 duplicates
   const seenBefore = prev.log.some((x) => x.event.id === e.id && x.disposition.kind !== "duplicate");
   if (seenBefore && entry.disposition.kind !== "duplicate") flag("I08.T3", `${e.id} reprocessed`);
@@ -791,6 +934,26 @@ export function transitionViolations(prev: State, next: State): Violation[] {
     }
   }
 
+  // I05.T1 authorship is stamped from the actor, never taken from the payload
+  {
+    const sender = e.actor.kind === "agent" ? prev.agents[e.actor.agent] : undefined;
+    const stamp: Author | undefined =
+      e.kind === "seed" ? { kind: "seed" }
+      : e.actor.kind === "root" ? { kind: "root" }
+      : e.actor.kind === "controller" ? { kind: "controller" }
+      : e.actor.kind === "agent" && sender ? { kind: "agent", agent: e.actor.agent, role: sender.role }
+      : undefined;
+    const stamped = (a: Author): boolean => stamp !== undefined && canonical(a) === canonical(stamp);
+    const versionMaps: [string, Readonly<Record<string, readonly { authoredBy: Author }[]>>, Readonly<Record<string, readonly { authoredBy: Author }[]>>][] = [
+      ["problems", prev.problems, next.problems], ["ideas", prev.ideas, next.ideas],
+      ...(Object.keys(next.artifacts) as (keyof State["artifacts"])[]).map((k) => [`artifacts.${k}`, prev.artifacts[k], next.artifacts[k]] as [string, Readonly<Record<string, readonly { authoredBy: Author }[]>>, Readonly<Record<string, readonly { authoredBy: Author }[]>>]),
+    ];
+    for (const [label, a, b] of versionMaps) for (const [id, vs] of Object.entries(b)) {
+      for (let i = a[id]?.length ?? 0; i < vs.length; i++) if (!stamped(vs[i]!.authoredBy)) flag("I05.T1", `${e.id} appended ${label}.${id}@${i + 1} with a forged author`);
+    }
+    for (const [qid, q] of entries(next.qualifications)) if (!has(prev.qualifications, qid) && !stamped(q.grantedBy)) flag("I05.T1", `${e.id} recorded ${qid} with a forged grantor`);
+  }
+
   // I06.T1 freshness at commit
   if (e.kind === "commit" || e.kind === "integrate") {
     const revoked = revokedSet(prev);
@@ -798,7 +961,7 @@ export function transitionViolations(prev: State, next: State): Violation[] {
       const b = st.basis;
       if (st.tier !== "accepted" || !b || b.event !== e.id) continue;
       const stale =
-        b.deps.some((d) => !isValidAccepted(prev.standing[d]) || !keyIsCurrent(prev, d)) ||
+        b.deps.some((d) => !depHolds(prev, st.subject, d, true)) ||
         !isLatest(prev, b.contract) ||
         b.qualifications.some((q) => revoked.has(q)) ||
         Object.values(b.judgments).some((jid) => { const q = next.judgments[jid]?.qualification; return q !== undefined && revoked.has(q); });

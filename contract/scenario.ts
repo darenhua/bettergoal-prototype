@@ -1,11 +1,11 @@
-// Contract v0: scenario-level goals G01–G03. These are capability goals over whole runs, not
+// Contract v1: scenario-level goals G01–G03. These are capability goals over whole runs, not
 // universal theorems. FV04 evaluates them on S01–S10; FV07 checks they reject the always-halt,
 // always-accept and always-abstain baselines (mock/selector mutants in sim/, not reducer guards).
 
 import type { SubjectKey } from "./ids.js";
 import type { HaltReason, State } from "./state.js";
 import type { EventKind } from "./events.js";
-import { invariantViolations } from "./invariants.js";
+import { haltReasonHolds, invariantViolations, rootDagAccepted } from "./invariants.js";
 
 export type GoalId = "G01" | "G02" | "G03";
 
@@ -21,29 +21,48 @@ export type World = {
   readonly maxEvents: number;
 };
 
-/** One scenario run: the world, the final state (its log is the trace) and the observed outcome. */
-export type ScenarioRun = { readonly world: World; readonly final: State; readonly outcome: TerminalOutcome };
+/**
+ * One scenario run: the world and the final state, whose log is the trace. There is no
+ * self-reported outcome: every goal reads the outcome off `final` (contract v1, D008).
+ */
+export type ScenarioRun = { readonly world: World; readonly final: State };
 
 export type GoalViolation = { readonly goal: GoalId; readonly clause: string; readonly at: string };
 
-const sameOutcome = (a: TerminalOutcome, b: TerminalOutcome): boolean =>
-  a.kind === b.kind && (a.kind === "accepted" ? a.subject === (b as typeof a).subject : a.reason === (b as { reason: string }).reason);
+/**
+ * Whether `final` is in outcome `o`. accepted: the subject's standing is valid and accepted.
+ * halted: final.halt is the reason and the reason holds (haltReasonHolds, I11.7). blocked: the
+ * blocking reason holds and the run is not halted for another reason.
+ */
+export function reached(final: State, o: TerminalOutcome): boolean {
+  switch (o.kind) {
+    case "accepted": {
+      const st = final.standing[o.subject];
+      return st !== undefined && st.tier === "accepted" && st.invalid === undefined;
+    }
+    case "halted": return final.halt === o.reason && haltReasonHolds(final);
+    case "blocked": return (final.halt === undefined || final.halt === o.reason) && haltReasonHolds(final, o.reason);
+  }
+}
 
 /**
- * G01. G01.1 a feasible world reaches its designated outcome within maxEvents with no invariant
- * violation; G01.2 an infeasible world ends halted or blocked with an explicit reason and never
- * accepts its designated subject.
+ * G01. G01.1 a feasible world reaches its designated outcome (read off the final state) within
+ * maxEvents with no invariant violation; G01.2 an infeasible world never accepts the root DAG and
+ * stops with a reason that holds: a halt whose reason holds, or a blocking reason that holds.
  */
 export function g01(run: ScenarioRun): GoalViolation[] {
   const out: GoalViolation[] = [];
-  const { world, final, outcome } = run;
+  const { world, final } = run;
   if (world.feasible) {
-    if (!sameOutcome(outcome, world.designated)) out.push({ goal: "G01", clause: "G01.1", at: `${world.id} ended ${outcome.kind}` });
+    if (!reached(final, world.designated)) out.push({ goal: "G01", clause: "G01.1", at: `${world.id} final state is not ${world.designated.kind}` });
     if (final.log.length > world.maxEvents) out.push({ goal: "G01", clause: "G01.1", at: `${world.id} used ${final.log.length} > ${world.maxEvents} events` });
     if (invariantViolations(final).length > 0) out.push({ goal: "G01", clause: "G01.1", at: `${world.id} final state violates invariants` });
   } else {
-    if (outcome.kind === "accepted") out.push({ goal: "G01", clause: "G01.2", at: `${world.id} impossible world accepted ${outcome.subject}` });
-    if (final.halt === undefined && outcome.kind !== "blocked") out.push({ goal: "G01", clause: "G01.2", at: `${world.id} stopped without a reason` });
+    if (rootDagAccepted(final)) out.push({ goal: "G01", clause: "G01.2", at: `${world.id} impossible world accepted its root DAG` });
+    const honest = final.halt !== undefined
+      ? haltReasonHolds(final)
+      : haltReasonHolds(final, "blocked_on_human") || haltReasonHolds(final, "no_legal_action");
+    if (!honest) out.push({ goal: "G01", clause: "G01.2", at: `${world.id} stopped without a reason that holds (halt ${final.halt ?? "unset"})` });
   }
   return out;
 }
@@ -73,7 +92,10 @@ export const GROWTH_KINDS = ["decompose", "refine", "proposePlan", "qualify"] as
  * G03 over a set of runs. G03.1 every growth kind is accepted at least once; G03.2 nested artifact
  * production occurs (an orchestrator spawns an orchestrator child); G03.3 some run reuses a verified
  * subsolution after a branch change: an accepted proposeIdea with non-empty `reuses`, after an
- * accepted proposePlan revision, whose reused artifacts are still valid and accepted at the end.
+ * accepted proposePlan revision, whose reused artifacts are still valid and accepted at the end;
+ * G03.4 some run keeps old-revision node evidence across a replan: after an accepted proposePlan of
+ * DAG d at v > 1, a node of d@(v − 1) accepted before the replan is still valid and accepted at the
+ * end. G03.4 separates A13 (no carry-over, history kept) from "every edit invalidates all history".
  */
 export function g03(runs: readonly ScenarioRun[]): GoalViolation[] {
   const out: GoalViolation[] = [];
@@ -94,5 +116,19 @@ export function g03(runs: readonly ScenarioRun[]): GoalViolation[] {
     });
   });
   if (!reused) out.push({ goal: "G03", clause: "G03.3", at: "no verified reuse after a branch change" });
+  const historyKept = runs.some((r) => {
+    const log = r.final.log;
+    const acceptedAt = (id: string): number => log.findIndex((e) => e.disposition.kind === "accepted" && e.event.id === id);
+    return log.some((e, i) => {
+      if (e.disposition.kind !== "accepted" || e.event.kind !== "proposePlan" || e.event.payload.dag.v < 2) return false;
+      const old = `node:${e.event.payload.dag.id}@${e.event.payload.dag.v - 1}/`;
+      return Object.entries(r.final.standing).some(([k, st]) => {
+        if (!k.startsWith(old) || st.tier !== "accepted" || st.invalid !== undefined || !st.basis) return false;
+        const at = acceptedAt(st.basis.event);
+        return at >= 0 && at < i;
+      });
+    });
+  });
+  if (!historyKept) out.push({ goal: "G03", clause: "G03.4", at: "no old-revision node acceptance survives a replan" });
   return out;
 }
