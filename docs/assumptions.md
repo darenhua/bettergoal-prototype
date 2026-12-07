@@ -44,3 +44,27 @@ Each assumption is reviewed again at FV09.
 | R7 | `DAGNode.target` includes allowed writes | Snapshot write-set | `target.allowedWrites`; integration rejects a write-set outside it |
 | R8 | Judgment verdict "abstain" (§2) | `uncertain` | Abstain is represented as `uncertain` |
 | R9 | Parent §10 invariants 1–9 | I01–I13 | 1→I01, 2→I05/I06, 3→I02, 4→I04, 5→I05, 6→I06/I07, 7→I09/I11, 8→I10, 9→I03/I12 |
+
+## FV01 settlement (2026-12-07)
+
+R1–R9 are settled in `docs/contract-v0.md` §13. A4 is settled by the final parent test mapping in `docs/contract-v0.md` §14.
+
+## Assumptions added by FV01 (A10+)
+
+- **A10. Where the predicates live.** Sub-spec §5 and §10 put `invariantViolations` in `core/`. FV01 puts it, the scenario goals and the guard tables in `contract/`, because the reducer must not check itself and the oracle must not share the reducer's code. `core/`, `sim/` and `tests/oracle*` import `contract/` with `import type` only, and `sim/` and `tests/oracle*` never import `core/` (`scripts/import-scan.ts`). Ordinary tests may import the contract's runtime predicates.
+- **A11. Supporting records beyond sub-spec §4.** `Standing`, `AcceptanceBasis`, `Invalidation`, `Snapshot`, `Integration`, `Qualification`, `Revocation`, `Message`, `ReviewItem`, `DecisionQuestion`, `LogEntry` and `Author` are operational records, not new scientific primitives. Each exists because an invariant quantifies over it.
+- **A12. Induced problem cause.** `Problem.cause` is `seed`, `induced {by: Ref<IdeaId>, diagnosis}` or `motivated {by: Subject, diagnosis}`. The inducing Idea version also lists the Problem in `subproblems` (I01.2, I01.3). Verification, packaging and review problems use `motivated`.
+- **A13. No acceptance carry-over across DAG revisions.** Nodes of a new DAG revision start `proposed` and are re-verified. Acceptances on the old revision stay valid as history, and the workspace head is untouched, so evidence and code survive a replan. FV04 S06 measures the cost; a revalidation event is a v1 candidate if the cost dominates.
+- **A14. Stale-epoch returns.** A `submitReturn` carrying an older epoch is accepted as an attempt with `disposition: "observation"`. It closes that frame, is kept as evidence, and can never be integrated or accepted. The parent starts a fresh child for the changed contract. All other stale-epoch agent events are rejected `stale_epoch`.
+- **A15. Veto per contract version.** Any applicable reject or uncertain on a required slot blocks acceptance under that contract version. A strengthened contract version or a revocation of the vetoing qualification clears it. A later accept from the same key does not.
+- **A16. Charging.** `settle` charges `attempt.actual`. `fail` records an attempt charging the full `held` (conservative, usage unknown). A return with `actual > held` is rejected `overrun`.
+- **A17. Fuel charges.** Every processed event, accepted, rejected or duplicate, charges `FUEL_COST[kind] ≥ 1` until the run halts. After halt, events are logged with fuel 0 and change nothing protected.
+- **A18. Honest halt.** The reducer accepts `halt` only when its reason holds mechanically (contract §8.2). The controller cannot halt "no legal action" while legal work exists.
+- **A19. IDs.** IDs are prefixed template-literal strings (`ag:…`, `dag:…`) rather than nominal brands. They stay type-distinct and remain plain JSON, so fixtures type-check with `satisfies` and round-trip losslessly.
+- **A20. Review escrow.** A review reservation draws from the review reserve when it covers the envelope, otherwise from its parent's `held`. Refunds return to the source.
+- **A21. Current pointer.** The current version is the last element of the version array. Acceptance is recorded only in `standing`, never by moving a pointer.
+- **A22. Event vocabulary additions.** `yield` (running to waiting, releasing the slot) and `ackSteering` are added because sub-spec §4 and §6 need the transitions but name no event. `decompose` does not attach child DAGs; `proposePlan` does, because attaching one requires a parent DAG revision.
+- **A23. Statechart scope.** The `pstack:statechart` model in `evidence/FV01/statechart/` has one actor, one reservation and one subject version. It renders the lifecycle and checks four local rules. It is not the FV06 interleaving model.
+- **A24. Message delivery.** `dispatch` delivers an actor's non-steer messages (the turn reads its inbox). Steering is delivered only by the target's `ackSteering`.
+- **A25. Minted IDs and idempotency.** Reducer-created IDs derive from the causing event or the checkpoint (`rq:d@v/cp`, `m:ev/n`, `fx:ev/n`). Event IDs are idempotency keys under every disposition, so a retried rejected event needs a new ID.
+- **A26. Basis completeness.** A commit records every structural validity dependency in `basis.deps` (I06.4), so freshness (I06.1) cannot be bypassed by omission. Problem `context` is not a validity dependency.

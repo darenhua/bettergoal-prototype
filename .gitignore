@@ -2,3 +2,4 @@ node_modules/
 formal/**/states/
 formal/**/*.bin
 *.log.tmp
+.audit/

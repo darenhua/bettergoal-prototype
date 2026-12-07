@@ -7,3 +7,4 @@ Exit condition: FV09 is done, G4 has been reviewed by an independent agent, the 
 | When | Node | Event | Notes |
 |---|---|---|---|
 | 2026-12-07 | — | Sheets v1 pinned | evidence/FV0x/results-sheet.md |
+| 2026-12-07 | FV01 | dispatched | opus poteto-agent |

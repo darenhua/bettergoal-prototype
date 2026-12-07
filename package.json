@@ -3,8 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run",
+    "fixtures:witness": "tsx scripts/gen-witness.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

@@ -1,0 +1,969 @@
+[
+  {
+    "id": "ev:s01-001",
+    "at": 0,
+    "kind": "seed",
+    "actor": {
+      "kind": "root"
+    },
+    "payload": {
+      "problem": {
+        "id": "p:root",
+        "v": 1,
+        "objective": "tok:vague-intent",
+        "criteria": [
+          {
+            "id": "c:root",
+            "statement": "tok:user-is-satisfied",
+            "authority": "root"
+          }
+        ],
+        "context": [],
+        "cause": {
+          "kind": "seed"
+        },
+        "authoredBy": {
+          "kind": "seed"
+        }
+      },
+      "idea": {
+        "id": "i:root",
+        "v": 1,
+        "problem": {
+          "id": "p:root",
+          "v": 1
+        },
+        "subproblems": [],
+        "description": "tok:first-guess",
+        "deps": [],
+        "reuses": [],
+        "authoredBy": {
+          "kind": "seed"
+        }
+      },
+      "spec": {
+        "realizes": {
+          "id": "i:root",
+          "v": 1
+        },
+        "dependsOn": [],
+        "fidelity": "tok:lowest",
+        "authoredBy": {
+          "kind": "seed"
+        },
+        "id": "spec:root",
+        "v": 1,
+        "kind": "spec",
+        "represents": [
+          {
+            "kind": "problem",
+            "ref": {
+              "id": "p:root",
+              "v": 1
+            }
+          },
+          {
+            "kind": "idea",
+            "ref": {
+              "id": "i:root",
+              "v": 1
+            }
+          }
+        ],
+        "content": {
+          "root": {
+            "id": "p:root",
+            "v": 1
+          },
+          "selected": {
+            "p:root": {
+              "id": "i:root",
+              "v": 1
+            }
+          },
+          "unresolved": [],
+          "assumptions": []
+        }
+      },
+      "dag": {
+        "realizes": {
+          "id": "i:root",
+          "v": 1
+        },
+        "dependsOn": [],
+        "fidelity": "tok:lowest",
+        "authoredBy": {
+          "kind": "seed"
+        },
+        "id": "dag:root",
+        "v": 1,
+        "kind": "dag",
+        "represents": [
+          {
+            "kind": "idea",
+            "ref": {
+              "id": "i:root",
+              "v": 1
+            }
+          }
+        ],
+        "content": {
+          "targetSpec": {
+            "id": "spec:root",
+            "v": 1
+          },
+          "workspace": "ws:root",
+          "results": "sheet:root",
+          "budget": {
+            "compute": 100,
+            "deadline": 1000
+          },
+          "nodes": [
+            {
+              "id": "n:research",
+              "idea": {
+                "id": "i:root",
+                "v": 1
+              },
+              "target": {
+                "output": "artifact",
+                "allowedWrites": []
+              },
+              "prerequisites": [],
+              "results": "sheet:research",
+              "contract": {
+                "id": "sheet:research",
+                "v": 1
+              },
+              "budget": {
+                "compute": 10,
+                "deadline": 1000
+              }
+            }
+          ],
+          "checkpoints": [
+            {
+              "id": "cp:review",
+              "nodes": [
+                "n:research"
+              ],
+              "gates": [],
+              "criteria": [
+                "c:root"
+              ]
+            }
+          ]
+        }
+      },
+      "workspace": {
+        "realizes": {
+          "id": "i:root",
+          "v": 1
+        },
+        "dependsOn": [],
+        "fidelity": "tok:lowest",
+        "authoredBy": {
+          "kind": "seed"
+        },
+        "id": "ws:root",
+        "v": 1,
+        "kind": "workspace",
+        "represents": [],
+        "content": {
+          "location": "tok:ws-root",
+          "head": "ss:0"
+        }
+      },
+      "rootSnapshot": {
+        "id": "ss:0",
+        "workspace": "ws:root",
+        "parent": null,
+        "writeSet": [],
+        "fingerprint": "empty"
+      },
+      "results": [
+        {
+          "realizes": {
+            "id": "i:root",
+            "v": 1
+          },
+          "dependsOn": [],
+          "fidelity": "tok:lowest",
+          "authoredBy": {
+            "kind": "seed"
+          },
+          "id": "sheet:root",
+          "v": 1,
+          "kind": "results",
+          "represents": [],
+          "content": {
+            "scope": {
+              "dag": "dag:root"
+            },
+            "criteria": [
+              {
+                "problem": {
+                  "id": "p:root",
+                  "v": 1
+                },
+                "criterion": "c:root"
+              }
+            ],
+            "slots": [
+              {
+                "id": "slot:human",
+                "required": true,
+                "kind": "human",
+                "accepts": [
+                  {
+                    "assessor": "human:root",
+                    "version": 1,
+                    "scopeTag": "preference"
+                  }
+                ]
+              }
+            ],
+            "evidence": []
+          }
+        },
+        {
+          "realizes": {
+            "id": "i:root",
+            "v": 1
+          },
+          "dependsOn": [],
+          "fidelity": "tok:lowest",
+          "authoredBy": {
+            "kind": "seed"
+          },
+          "id": "sheet:research",
+          "v": 1,
+          "kind": "results",
+          "represents": [],
+          "content": {
+            "scope": {
+              "dag": "dag:root",
+              "node": "n:research"
+            },
+            "criteria": [],
+            "slots": [
+              {
+                "id": "slot:human",
+                "required": true,
+                "kind": "human",
+                "accepts": [
+                  {
+                    "assessor": "human:root",
+                    "version": 1,
+                    "scopeTag": "preference"
+                  }
+                ]
+              }
+            ],
+            "evidence": [
+              {
+                "id": "notes",
+                "kind": "artifact"
+              }
+            ]
+          }
+        }
+      ],
+      "trust": {
+        "realizes": {
+          "id": "i:root",
+          "v": 1
+        },
+        "dependsOn": [],
+        "fidelity": "tok:lowest",
+        "authoredBy": {
+          "kind": "seed"
+        },
+        "id": "trust:root",
+        "v": 1,
+        "kind": "trust",
+        "represents": [],
+        "content": {
+          "qualifications": [
+            "q:vitest",
+            "q:codex",
+            "q:human"
+          ],
+          "revocations": []
+        }
+      },
+      "qualifications": [
+        {
+          "id": "q:vitest",
+          "key": {
+            "assessor": "vitest",
+            "version": 1,
+            "scopeTag": "unit"
+          },
+          "evidence": [],
+          "grantedBy": {
+            "kind": "seed"
+          },
+          "judgments": []
+        },
+        {
+          "id": "q:codex",
+          "key": {
+            "assessor": "codex",
+            "version": 1,
+            "scopeTag": "review"
+          },
+          "evidence": [],
+          "grantedBy": {
+            "kind": "seed"
+          },
+          "judgments": []
+        },
+        {
+          "id": "q:human",
+          "key": {
+            "assessor": "human:root",
+            "version": 1,
+            "scopeTag": "preference"
+          },
+          "evidence": [],
+          "grantedBy": {
+            "kind": "seed"
+          },
+          "judgments": []
+        }
+      ],
+      "policy": {
+        "rules": [
+          {
+            "role": "orchestrator",
+            "command": "proposePlan",
+            "grants": "authorized"
+          },
+          {
+            "role": "orchestrator",
+            "command": "requestSpawn",
+            "grants": "authorized"
+          },
+          {
+            "role": "orchestrator",
+            "command": "proposeIdea",
+            "grants": "proposed"
+          },
+          {
+            "role": "executor",
+            "command": "submitReturn",
+            "grants": "proposed"
+          }
+        ],
+        "maxRetries": 3,
+        "maxDepth": 4,
+        "reviewReserveMin": 5
+      },
+      "budget": {
+        "initial": 100,
+        "reserve": 10
+      },
+      "fuel": 200,
+      "slots": 2,
+      "rootAgent": {
+        "id": "ag:neon",
+        "role": "orchestrator",
+        "children": [],
+        "assignment": {
+          "dag": {
+            "id": "dag:root",
+            "v": 1
+          },
+          "node": "n:research",
+          "problem": {
+            "id": "p:root",
+            "v": 1
+          },
+          "idea": {
+            "id": "i:root",
+            "v": 1
+          },
+          "contract": {
+            "id": "sheet:research",
+            "v": 1
+          }
+        },
+        "reservation": "rs:neon",
+        "epoch": 0,
+        "status": "queued",
+        "cancelRequested": false
+      },
+      "rootEnvelope": 50
+    }
+  },
+  {
+    "id": "ev:s01-002",
+    "at": 1,
+    "kind": "dispatch",
+    "actor": {
+      "kind": "controller"
+    },
+    "payload": {
+      "agent": "ag:neon"
+    }
+  },
+  {
+    "id": "ev:s01-003",
+    "at": 2,
+    "kind": "requestSpawn",
+    "actor": {
+      "kind": "agent",
+      "agent": "ag:neon",
+      "epoch": 0
+    },
+    "payload": {
+      "child": "ag:claude-research",
+      "role": "executor",
+      "assignment": {
+        "dag": {
+          "id": "dag:root",
+          "v": 1
+        },
+        "node": "n:research",
+        "problem": {
+          "id": "p:root",
+          "v": 1
+        },
+        "idea": {
+          "id": "i:root",
+          "v": 1
+        },
+        "contract": {
+          "id": "sheet:research",
+          "v": 1
+        }
+      },
+      "reservation": "rs:research",
+      "purpose": "work",
+      "envelope": 8,
+      "deadline": 900,
+      "inputRefs": [
+        {
+          "id": "p:root",
+          "v": 1
+        }
+      ],
+      "baseSnapshot": "ss:0"
+    }
+  },
+  {
+    "id": "ev:s01-004",
+    "at": 3,
+    "kind": "dispatch",
+    "actor": {
+      "kind": "controller"
+    },
+    "payload": {
+      "agent": "ag:claude-research"
+    }
+  },
+  {
+    "id": "ev:s01-005",
+    "at": 10,
+    "kind": "submitReturn",
+    "actor": {
+      "kind": "agent",
+      "agent": "ag:claude-research",
+      "epoch": 0
+    },
+    "payload": {
+      "reservation": "rs:research",
+      "attempt": "at:research",
+      "outcome": "completed",
+      "artifacts": [
+        {
+          "id": "art:research-notes",
+          "v": 1,
+          "kind": "other",
+          "realizes": {
+            "id": "i:root",
+            "v": 1
+          },
+          "represents": [
+            {
+              "kind": "problem",
+              "ref": {
+                "id": "p:root",
+                "v": 1
+              }
+            }
+          ],
+          "dependsOn": [],
+          "fidelity": "tok:notes",
+          "authoredBy": {
+            "kind": "agent",
+            "agent": "ag:claude-research",
+            "role": "executor"
+          },
+          "content": {
+            "ref": "tok:two-interpretations"
+          }
+        }
+      ],
+      "outputRefs": [
+        {
+          "id": "art:research-notes",
+          "v": 1
+        }
+      ],
+      "observations": [
+        {
+          "id": "art:research-notes",
+          "v": 1
+        }
+      ],
+      "actual": 5,
+      "judgments": []
+    }
+  },
+  {
+    "id": "ev:s01-006",
+    "at": 11,
+    "kind": "settle",
+    "actor": {
+      "kind": "controller"
+    },
+    "payload": {
+      "reservation": "rs:research"
+    }
+  },
+  {
+    "id": "ev:s01-007",
+    "at": 12,
+    "kind": "proposePlan",
+    "actor": {
+      "kind": "agent",
+      "agent": "ag:neon",
+      "epoch": 0
+    },
+    "payload": {
+      "dag": {
+        "realizes": {
+          "id": "i:root",
+          "v": 1
+        },
+        "dependsOn": [
+          {
+            "id": "art:research-notes",
+            "v": 1
+          }
+        ],
+        "fidelity": "tok:lowest",
+        "authoredBy": {
+          "kind": "agent",
+          "agent": "ag:neon",
+          "role": "orchestrator"
+        },
+        "id": "dag:root",
+        "v": 2,
+        "kind": "dag",
+        "represents": [
+          {
+            "kind": "idea",
+            "ref": {
+              "id": "i:root",
+              "v": 1
+            }
+          }
+        ],
+        "content": {
+          "targetSpec": {
+            "id": "spec:root",
+            "v": 1
+          },
+          "workspace": "ws:root",
+          "results": "sheet:root",
+          "budget": {
+            "compute": 100,
+            "deadline": 1000
+          },
+          "nodes": [
+            {
+              "id": "n:research",
+              "idea": {
+                "id": "i:root",
+                "v": 1
+              },
+              "target": {
+                "output": "artifact",
+                "allowedWrites": []
+              },
+              "prerequisites": [],
+              "results": "sheet:research",
+              "contract": {
+                "id": "sheet:research",
+                "v": 1
+              },
+              "budget": {
+                "compute": 10,
+                "deadline": 1000
+              }
+            },
+            {
+              "id": "n:spike",
+              "idea": {
+                "id": "i:root",
+                "v": 1
+              },
+              "target": {
+                "output": "experiment",
+                "allowedWrites": [
+                  "spikes/a"
+                ]
+              },
+              "prerequisites": [
+                "n:research"
+              ],
+              "results": "sheet:spike",
+              "contract": {
+                "id": "sheet:spike",
+                "v": 1
+              },
+              "budget": {
+                "compute": 10,
+                "deadline": 900
+              }
+            }
+          ],
+          "checkpoints": [
+            {
+              "id": "cp:review",
+              "nodes": [
+                "n:research"
+              ],
+              "gates": [],
+              "criteria": [
+                "c:root"
+              ]
+            },
+            {
+              "id": "cp:spike",
+              "nodes": [
+                "n:spike"
+              ],
+              "gates": [],
+              "criteria": [
+                "c:root"
+              ]
+            }
+          ]
+        },
+        "previous": {
+          "id": "dag:root",
+          "v": 1
+        }
+      },
+      "results": [
+        {
+          "id": "sheet:spike",
+          "v": 1,
+          "kind": "results",
+          "realizes": {
+            "id": "i:root",
+            "v": 1
+          },
+          "represents": [],
+          "dependsOn": [],
+          "fidelity": "tok:spike",
+          "authoredBy": {
+            "kind": "agent",
+            "agent": "ag:neon",
+            "role": "orchestrator"
+          },
+          "content": {
+            "scope": {
+              "dag": "dag:root",
+              "node": "n:spike"
+            },
+            "criteria": [],
+            "slots": [
+              {
+                "id": "slot:test",
+                "required": true,
+                "kind": "deterministic",
+                "accepts": [
+                  {
+                    "assessor": "vitest",
+                    "version": 1,
+                    "scopeTag": "unit"
+                  }
+                ]
+              },
+              {
+                "id": "slot:pref",
+                "required": true,
+                "kind": "human",
+                "accepts": [
+                  {
+                    "assessor": "human:root",
+                    "version": 1,
+                    "scopeTag": "preference"
+                  }
+                ]
+              }
+            ],
+            "evidence": [
+              {
+                "id": "spike-log",
+                "kind": "test-log"
+              }
+            ]
+          }
+        }
+      ],
+      "evidence": [
+        {
+          "id": "art:research-notes",
+          "v": 1
+        }
+      ],
+      "reason": "ambiguous_intent"
+    }
+  },
+  {
+    "id": "ev:s01-008",
+    "at": 13,
+    "kind": "requestSpawn",
+    "actor": {
+      "kind": "agent",
+      "agent": "ag:neon",
+      "epoch": 0
+    },
+    "payload": {
+      "child": "ag:claude-spike",
+      "role": "executor",
+      "assignment": {
+        "dag": {
+          "id": "dag:root",
+          "v": 2
+        },
+        "node": "n:spike",
+        "problem": {
+          "id": "p:root",
+          "v": 1
+        },
+        "idea": {
+          "id": "i:root",
+          "v": 1
+        },
+        "contract": {
+          "id": "sheet:spike",
+          "v": 1
+        }
+      },
+      "reservation": "rs:spike",
+      "purpose": "work",
+      "envelope": 10,
+      "deadline": 900,
+      "inputRefs": [
+        {
+          "id": "art:research-notes",
+          "v": 1
+        }
+      ],
+      "baseSnapshot": "ss:0"
+    }
+  },
+  {
+    "id": "ev:s01-009",
+    "at": 14,
+    "kind": "dispatch",
+    "actor": {
+      "kind": "controller"
+    },
+    "payload": {
+      "agent": "ag:claude-spike"
+    }
+  },
+  {
+    "id": "ev:s01-010",
+    "at": 20,
+    "kind": "checkpoint",
+    "actor": {
+      "kind": "agent",
+      "agent": "ag:claude-spike",
+      "epoch": 0
+    },
+    "payload": {
+      "dag": {
+        "id": "dag:root",
+        "v": 2
+      },
+      "checkpoint": "cp:spike",
+      "snapshot": {
+        "id": "ss:spike-cp",
+        "workspace": "ws:root",
+        "parent": "ss:0",
+        "writeSet": [
+          "spikes/a"
+        ],
+        "fingerprint": "f0"
+      },
+      "artifacts": [],
+      "evidence": []
+    }
+  },
+  {
+    "id": "ev:s01-011",
+    "at": 25,
+    "kind": "submitReturn",
+    "actor": {
+      "kind": "agent",
+      "agent": "ag:claude-spike",
+      "epoch": 0
+    },
+    "payload": {
+      "reservation": "rs:spike",
+      "attempt": "at:spike",
+      "outcome": "completed",
+      "artifacts": [
+        {
+          "id": "art:spike-log",
+          "v": 1,
+          "kind": "other",
+          "realizes": {
+            "id": "i:root",
+            "v": 1
+          },
+          "represents": [],
+          "dependsOn": [],
+          "fidelity": "tok:spike",
+          "authoredBy": {
+            "kind": "agent",
+            "agent": "ag:claude-spike",
+            "role": "executor"
+          },
+          "content": {
+            "ref": "tok:both-mockups-render"
+          }
+        }
+      ],
+      "outputRefs": [
+        {
+          "id": "art:spike-log",
+          "v": 1
+        }
+      ],
+      "observations": [
+        {
+          "id": "art:spike-log",
+          "v": 1
+        }
+      ],
+      "candidateSnapshot": {
+        "id": "ss:spike-1",
+        "workspace": "ws:root",
+        "parent": "ss:0",
+        "writeSet": [
+          "spikes/a"
+        ],
+        "fingerprint": "f1",
+        "attempt": "at:spike"
+      },
+      "actual": 9,
+      "judgments": []
+    }
+  },
+  {
+    "id": "ev:s01-012",
+    "at": 26,
+    "kind": "settle",
+    "actor": {
+      "kind": "controller"
+    },
+    "payload": {
+      "reservation": "rs:spike"
+    }
+  },
+  {
+    "id": "ev:s01-013",
+    "at": 27,
+    "kind": "raiseQuestion",
+    "actor": {
+      "kind": "agent",
+      "agent": "ag:neon",
+      "epoch": 0
+    },
+    "payload": {
+      "review": "rq:dag:root@2/cp:review",
+      "question": {
+        "id": "qn:interpretation",
+        "target": {
+          "kind": "problem",
+          "ref": {
+            "id": "p:root",
+            "v": 1
+          }
+        },
+        "alternatives": [
+          {
+            "id": "art:research-notes",
+            "v": 1
+          },
+          {
+            "id": "art:spike-log",
+            "v": 1
+          }
+        ],
+        "status": "open"
+      }
+    }
+  },
+  {
+    "id": "ev:s01-014",
+    "at": 28,
+    "kind": "submitReturn",
+    "actor": {
+      "kind": "agent",
+      "agent": "ag:neon",
+      "epoch": 0
+    },
+    "payload": {
+      "reservation": "rs:neon",
+      "attempt": "at:neon",
+      "outcome": "blocked",
+      "artifacts": [],
+      "outputRefs": [
+        {
+          "id": "art:research-notes",
+          "v": 1
+        },
+        {
+          "id": "art:spike-log",
+          "v": 1
+        }
+      ],
+      "observations": [],
+      "actual": 2,
+      "judgments": []
+    }
+  },
+  {
+    "id": "ev:s01-015",
+    "at": 29,
+    "kind": "settle",
+    "actor": {
+      "kind": "controller"
+    },
+    "payload": {
+      "reservation": "rs:neon"
+    }
+  },
+  {
+    "id": "ev:s01-016",
+    "at": 30,
+    "kind": "halt",
+    "actor": {
+      "kind": "controller"
+    },
+    "payload": {
+      "reason": "blocked_on_human"
+    }
+  }
+]

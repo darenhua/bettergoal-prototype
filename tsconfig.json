@@ -2,7 +2,8 @@
   "compilerOptions": {
     "target": "ES2023", "module": "NodeNext", "moduleResolution": "NodeNext",
     "strict": true, "noUncheckedIndexedAccess": true, "exactOptionalPropertyTypes": true,
+    "resolveJsonModule": true, "verbatimModuleSyntax": true,
     "noEmit": true, "skipLibCheck": true
   },
-  "include": ["core", "sim", "tests"]
+  "include": ["contract", "core", "sim", "tests", "scripts", "vitest.config.ts"]
 }

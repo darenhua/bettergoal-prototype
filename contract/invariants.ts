@@ -1,0 +1,824 @@
+// Contract v0: executable invariants I01–I13.
+//
+// - `invariantViolations(s)` checks every "state" clause over one State.
+// - `transitionViolations(prev, next)` checks every "transition" clause over one step; the step's
+//   event is the last entry of `next.log`. FV05 calls both after every accepted or rejected event.
+// - "deferred" clauses need a reducer or projection and are checked by the named later phase.
+// - "assumption" clauses are documented, not executable, with the reason.
+//
+// These predicates are the specification. core/ never imports this file (it would make the
+// reducer check itself). Ordinary tests import it at runtime; core/ and the oracle import types only.
+
+import type {
+  AgentId, DagId, JudgmentId, NodeId, QualificationId, Ref, SheetId, SlotId, SubjectKey, VersionedId,
+} from "./ids.js";
+import type {
+  AcceptanceBasis, Author, DagArtifact, Judgment, ResultsArtifact, Standing, Subject, VerifierSlot,
+} from "./records.js";
+import type { State, ProtectedState } from "./state.js";
+import { AGENT_ROLES, AUTHORS, type EventKind } from "./events.js";
+
+export type InvariantId =
+  | "I01" | "I02" | "I03" | "I04" | "I05" | "I06" | "I07" | "I08" | "I09" | "I10" | "I11" | "I12" | "I13";
+export const INVARIANT_IDS: readonly InvariantId[] = [
+  "I01", "I02", "I03", "I04", "I05", "I06", "I07", "I08", "I09", "I10", "I11", "I12", "I13",
+];
+
+export type ClauseKind = "state" | "transition" | "deferred" | "assumption";
+
+type ClauseSpec = { readonly kind: ClauseKind; readonly text: string; readonly reason?: string };
+
+/** The clause catalogue. Each I-ID is split into the clauses of its sub-spec §7 text. */
+export const CLAUSES = {
+  "I01.1": { kind: "state", text: "Every Ref and ID in state resolves to an existing record or version." },
+  "I01.2": { kind: "state", text: "Exactly one seed Problem; every other Problem's cause resolves, and an induced Problem is listed by its inducing Idea." },
+  "I01.3": { kind: "state", text: "Every Idea subproblem is a Problem induced by that Idea." },
+  "I01.4": { kind: "state", text: "Every artifact version has provenance (realizes an Idea) and Spec/DAG versions represent at least one subject." },
+  "I02.1": { kind: "state", text: "Each logical DAG has exactly one workspace and one aggregate sheet, shared with no other DAG and stable across revisions." },
+  "I02.2": { kind: "state", text: "Each node sheet belongs to exactly one (DAG, node), is not an aggregate sheet, and the node contract pins that sheet." },
+  "I02.3": { kind: "state", text: "Within each DAG revision node IDs are unique, prerequisites are local, and the prerequisite graph is acyclic." },
+  "I02.4": { kind: "state", text: "The active delegation graph (current revisions, node.childDag) is acyclic and each child DAG has one active delegating node." },
+  "I02.5": { kind: "state", text: "The actor parent graph is acyclic." },
+  "I03.1": { kind: "state", text: "At most one root actor; every other actor's parent exists and is an orchestrator." },
+  "I03.2": { kind: "state", text: "Agent.children equals the derived set of actors whose parent is that agent." },
+  "I03.3": { kind: "state", text: "Reviewers are read-only: no reviewer attempt has a candidate snapshot and no artifact is authored by a reviewer." },
+  "I03.4": { kind: "state", text: "A reviewer names its review target and is not a descendant of the reviewed actor." },
+  "I03.5": { kind: "state", text: "One reservation per actor and at most one terminal attempt per reservation." },
+  "I03.6": { kind: "state", text: "An actor is returned/closed iff its reservation has its single attempt; active actors have none." },
+  "I03.T1": { kind: "transition", text: "An accepted event's actor kind and agent role are permitted for its kind; spawn children and steering targets are the sender's children." },
+  "I04.1": { kind: "state", text: "Every valid accepted subject has a basis whose contract has at least one required slot, and the basis names a judgment for every required slot." },
+  "I04.2": { kind: "state", text: "Every basis judgment is an applicable accept: same subject, same contract version, same slot, exact qualification key, unrevoked qualification." },
+  "I04.3": { kind: "state", text: "No valid accepted subject has an applicable reject or uncertain judgment on a required slot under its basis contract; confidence is never read." },
+  "I05.1": { kind: "state", text: "A Results contract revision keeps every criterion and every required slot (same keys) unless root-authored." },
+  "I05.2": { kind: "state", text: "A Problem revision keeps every criterion unchanged unless root-authored." },
+  "I05.3": { kind: "state", text: "No subject is accepted on a judgment by its own author (artifact author or the attempt's agent)." },
+  "I05.4": { kind: "state", text: "Qualifications are granted only by seed, root or controller, never by an agent." },
+  "I06.1": { kind: "state", text: "Every dependency of a valid accepted subject is itself valid, accepted and current (not superseded by a newer version)." },
+  "I06.2": { kind: "state", text: "No valid accepted subject relies on a revoked qualification." },
+  "I06.3": { kind: "state", text: "A valid accepted subject's basis contract is the current version of its sheet." },
+  "I06.4": { kind: "state", text: "A valid accepted subject's basis lists its structural validity dependencies: an artifact's dependsOn, an Idea's problem, deps and reuses, a node's prerequisites in the same revision." },
+  "I06.T1": { kind: "transition", text: "A commit/integrate that accepts a subject was fresh in the pre-state: dependencies accepted, contract current, qualifications unrevoked, epoch current, base = head, attempt not an observation." },
+  "I07.1": { kind: "state", text: "Every stale subject's cause is in its own basis (a dependency that is invalid or superseded, a qualification it used, or its superseded contract): no over-invalidation." },
+  "I07.2": { kind: "state", text: "Every falsification names a different, accepted experiment and at least one applicable judgment on that experiment." },
+  "I07.3": { kind: "state", text: "A hypothesis tested by an experiment node is never accepted by the same event that accepted the experiment." },
+  "I07.4": { kind: "state", text: "Every rejection cites an existing reject judgment on that subject." },
+  "I08.1": { kind: "state", text: "Version arrays are contiguous (v = index + 1), keyed by their own ID, and `previous` points to v − 1." },
+  "I08.2": { kind: "state", text: "Non-duplicate log entries have unique event IDs; every duplicate entry repeats an earlier ID." },
+  "I08.3": { kind: "state", text: "Sheet ledgers list each attempt and judgment at most once." },
+  "I08.T1": { kind: "transition", text: "History is append-only: versions, judgments, attempts, snapshots, integrations, qualifications, revocations, ledgers and log keep their prefix; an invalidation is never cleared." },
+  "I08.T2": { kind: "transition", text: "A rejected or duplicate event leaves the protected state unchanged." },
+  "I08.T3": { kind: "transition", text: "An event whose ID was already processed is recorded as a duplicate." },
+  "I08.D1": { kind: "deferred", text: "Replaying the log from the seed yields the same canonical state.", reason: "Needs the reducer; checked by FV04 S10 and FV05 replay." },
+  "I09.1": { kind: "state", text: "free, reserve, spent and every held/charged amount are non-negative integers." },
+  "I09.2": { kind: "state", text: "free + reserve + Σ held(open) + Σ charged = initial." },
+  "I09.3": { kind: "state", text: "spent = Σ charged." },
+  "I09.4": { kind: "state", text: "A child reservation has an existing parent, deadline ≤ parent deadline and envelope ≤ parent envelope; source = parent iff it has a parent." },
+  "I09.5": { kind: "state", text: "Only review reservations draw from the review reserve." },
+  "I09.6": { kind: "state", text: "A settled reservation holds nothing; charged ≤ envelope; an open one has charged 0." },
+  "I09.T1": { kind: "transition", text: "Settle charges exactly once: accepting a settle of an already settled reservation is a violation." },
+  "I10.1": { kind: "state", text: "Workspace version k > 1 exists iff exactly one integration produced it, with base = head of version k − 1 and candidate = head of version k." },
+  "I10.2": { kind: "state", text: "An integration's candidate snapshot has parent = its base." },
+  "I10.3": { kind: "state", text: "An integration's candidate write-set is within its node's target.allowedWrites (R7)." },
+  "I10.4": { kind: "state", text: "An integration's node carries an acceptance basis that names this integration." },
+  "I11.1": { kind: "state", text: "0 ≤ fuel.remaining ≤ fuel.initial and remaining = initial − Σ fuel charged in the log." },
+  "I11.2": { kind: "state", text: "Work attempts per (node, contract version) ≤ policy.maxRetries." },
+  "I11.3": { kind: "state", text: "Every log entry charges ≥ 1 fuel unless the run had already halted or exhausted fuel." },
+  "I11.4": { kind: "state", text: "Zero remaining fuel implies a halt reason." },
+  "I11.5": { kind: "state", text: "Actor delegation depth ≤ policy.maxDepth." },
+  "I11.T1": { kind: "transition", text: "While not halted, each step strictly decreases remaining fuel and appends exactly one log entry." },
+  "I11.A1": { kind: "assumption", text: "Runs stop with a reason under virtual timeout/completion and finite inputs.", reason: "Follows from I11.T1 (fuel is a strictly decreasing natural) only if the driver stops at halt and the environment delivers each pending tick; that is a driver fairness assumption checked by FV04/FV06, not a State property." },
+  "I12.1": { kind: "state", text: "Worker-slot holders are exactly the running actors, without duplicates, within capacity; waiting actors hold no slot." },
+  "I12.2": { kind: "state", text: "A valid accepted node with a child DAG depends on that child DAG's valid accepted aggregate (the parent verified integration; no auto-accept)." },
+  "I12.3": { kind: "state", text: "An active actor whose assignment is obsolete (DAG revision not current, or node removed) is marked for cancellation." },
+  "I12.4": { kind: "state", text: "A waiting actor has an active child or an undelivered message, so it cannot wait forever on nothing." },
+  "I13.1": { kind: "state", text: "Every attempt in a sheet ledger pins a version of that sheet, and its reservation pins the same contract." },
+  "I13.2": { kind: "state", text: "An attempt's candidate snapshot descends from its reservation's base snapshot and links back to the attempt." },
+  "I13.3": { kind: "state", text: "Every checkpoint in a current DAG revision has a review-queue item (created at planning)." },
+  "I13.4": { kind: "state", text: "A valid accepted DAG uses its aggregate sheet and at least one basis judgment cites evidence that is not a node attempt output." },
+  "I13.5": { kind: "state", text: "Every judgment in a sheet ledger targets that sheet." },
+  "I13.D1": { kind: "deferred", text: "Projected node statuses and Results views match the log.", reason: "Needs projectResults (FV02); compared against the oracle in FV03/FV05." },
+} as const satisfies Readonly<Record<string, ClauseSpec>>;
+
+export type ClauseId = keyof typeof CLAUSES;
+
+export type Violation = { readonly invariant: InvariantId; readonly clause: ClauseId; readonly at: string };
+
+// ---------------------------------------------------------------- helpers
+
+/** Canonical JSON (sorted keys): the equality and hashing basis for replay and protection checks. */
+export function canonical(x: unknown): string {
+  if (x === null || typeof x !== "object") return JSON.stringify(x);
+  if (Array.isArray(x)) return `[${x.map(canonical).join(",")}]`;
+  const o = x as Record<string, unknown>;
+  return `{${Object.keys(o).filter((k) => o[k] !== undefined).sort().map((k) => `${JSON.stringify(k)}:${canonical(o[k])}`).join(",")}}`;
+}
+
+export function subjectKey(s: Subject): SubjectKey {
+  switch (s.kind) {
+    case "problem": case "idea": case "artifact": return `${s.kind}:${s.ref.id}@${s.ref.v}`;
+    case "node": return `node:${s.dag.id}@${s.dag.v}/${s.node}`;
+    case "judgment": return `judgment:${s.id}`;
+  }
+}
+
+export function protectedState(s: State): ProtectedState {
+  const { log: _log, fuel: _fuel, halt: _halt, ...rest } = s;
+  return rest;
+}
+
+const entries = <K extends string, V>(r: Readonly<Record<K, V>>): [K, V][] => Object.entries(r) as [K, V][];
+const has = (r: object, k: string): boolean => Object.prototype.hasOwnProperty.call(r, k);
+const sameRef = (a: Ref, b: Ref): boolean => a.id === b.id && a.v === b.v;
+const sameKey = (a: { assessor: string; version: number; scopeTag: string }, b: typeof a): boolean =>
+  a.assessor === b.assessor && a.version === b.version && a.scopeTag === b.scopeTag;
+
+function versionsOf(s: State, id: string): readonly { v: number }[] | undefined {
+  const pick = (r: object): readonly { v: number }[] | undefined =>
+    has(r, id) ? (r as Record<string, readonly { v: number }[]>)[id] : undefined;
+  if (id.startsWith("p:")) return pick(s.problems);
+  if (id.startsWith("i:")) return pick(s.ideas);
+  if (id.startsWith("spec:")) return pick(s.artifacts.spec);
+  if (id.startsWith("dag:")) return pick(s.artifacts.dag);
+  if (id.startsWith("ws:")) return pick(s.artifacts.workspace);
+  if (id.startsWith("sheet:")) return pick(s.artifacts.results);
+  if (id.startsWith("trust:")) return pick(s.artifacts.trust);
+  if (id.startsWith("art:")) return pick(s.artifacts.other);
+  return undefined;
+}
+
+const refExists = (s: State, r: Ref): boolean => {
+  const vs = versionsOf(s, r.id);
+  return vs !== undefined && Number.isInteger(r.v) && r.v >= 1 && r.v <= vs.length;
+};
+const latestV = (s: State, id: VersionedId): number => versionsOf(s, id)?.length ?? 0;
+const isLatest = (s: State, r: Ref): boolean => refExists(s, r) && r.v === latestV(s, r.id);
+
+function dagAt(s: State, r: Ref<DagId>): DagArtifact | undefined {
+  return s.artifacts.dag[r.id]?.[r.v - 1];
+}
+function sheetAt(s: State, r: Ref<SheetId>): ResultsArtifact | undefined {
+  return s.artifacts.results[r.id]?.[r.v - 1];
+}
+const currentDags = (s: State): DagArtifact[] =>
+  entries(s.artifacts.dag).flatMap(([, vs]) => (vs.length ? [vs[vs.length - 1]!] : []));
+
+function subjectExists(s: State, subj: Subject): boolean {
+  switch (subj.kind) {
+    case "problem": case "idea": case "artifact": return refExists(s, subj.ref);
+    case "node": return dagAt(s, subj.dag)?.content.nodes.some((n) => n.id === subj.node) ?? false;
+    case "judgment": return has(s.judgments, subj.id);
+  }
+}
+
+/** False when a versioned subject key names an older version than the latest (judgment keys are always current). */
+function keyIsCurrent(s: State, key: SubjectKey): boolean {
+  const m = /^(problem|idea|artifact|node):([^@]+)@(\d+)/.exec(key);
+  if (!m) return true;
+  return Number(m[3]) === latestV(s, m[2] as VersionedId);
+}
+
+function refKey(r: Ref): SubjectKey {
+  if (r.id.startsWith("p:")) return `problem:${r.id}@${r.v}`;
+  if (r.id.startsWith("i:")) return `idea:${r.id}@${r.v}`;
+  return `artifact:${r.id}@${r.v}`;
+}
+
+/** Validity dependencies derived from structure (contract §5). The child-DAG dependency is I12.2. */
+export function structuralDeps(s: State, subj: Subject): SubjectKey[] {
+  switch (subj.kind) {
+    case "artifact": {
+      const a = (versionsOf(s, subj.ref.id) as readonly { dependsOn: readonly Ref[] }[] | undefined)?.[subj.ref.v - 1];
+      return (a?.dependsOn ?? []).map(refKey);
+    }
+    case "idea": {
+      const i = s.ideas[subj.ref.id]?.[subj.ref.v - 1];
+      return i ? [i.problem, ...i.deps, ...i.reuses].map(refKey) : [];
+    }
+    case "node": {
+      const n = dagAt(s, subj.dag)?.content.nodes.find((x) => x.id === subj.node);
+      return (n?.prerequisites ?? []).map((p) => `node:${subj.dag.id}@${subj.dag.v}/${p}`);
+    }
+    default: return [];
+  }
+}
+
+const isValidAccepted = (st: Standing | undefined): boolean => st !== undefined && st.tier === "accepted" && st.invalid === undefined;
+
+function revokedSet(s: State): Set<QualificationId> {
+  return new Set(Object.values(s.revocations).map((r) => r.qualification));
+}
+
+/** Applicable = exact key listed by the slot, qualification exists with that key and is unrevoked. */
+function applicable(s: State, j: Judgment, slot: VerifierSlot, revoked: Set<QualificationId>): boolean {
+  if (!slot.accepts.some((k) => sameKey(k, j.assessorKey))) return false;
+  if (j.qualification === undefined) return false;
+  const q = s.qualifications[j.qualification];
+  return q !== undefined && sameKey(q.key, j.assessorKey) && !revoked.has(j.qualification);
+}
+
+function slotOf(sheet: ResultsArtifact | undefined, id: SlotId): VerifierSlot | undefined {
+  return sheet?.content.slots.find((x) => x.id === id);
+}
+
+function authorAgentOf(s: State, subj: Subject, basis: AcceptanceBasis): AgentId | undefined {
+  const fromAuthor = (a: Author): AgentId | undefined => (a.kind === "agent" ? a.agent : undefined);
+  switch (subj.kind) {
+    case "problem": return fromAuthor(s.problems[subj.ref.id]?.[subj.ref.v - 1]?.authoredBy ?? { kind: "seed" });
+    case "idea": return fromAuthor(s.ideas[subj.ref.id]?.[subj.ref.v - 1]?.authoredBy ?? { kind: "seed" });
+    case "artifact": {
+      const a = (versionsOf(s, subj.ref.id) as readonly { authoredBy: Author }[] | undefined)?.[subj.ref.v - 1];
+      return a ? fromAuthor(a.authoredBy) : undefined;
+    }
+    case "node": {
+      const ig = basis.integration ? s.integrations[basis.integration] : undefined;
+      return ig ? s.attempts[ig.attempt]?.agent : undefined;
+    }
+    case "judgment": {
+      const j = s.judgments[subj.id];
+      return j?.assessor.kind === "agent" ? j.assessor.agent : undefined;
+    }
+  }
+}
+
+function hasCycle(nodes: readonly string[], edges: (n: string) => readonly string[]): string | undefined {
+  const color = new Map<string, 1 | 2>();
+  const visit = (n: string): string | undefined => {
+    if (color.get(n) === 2) return undefined;
+    if (color.get(n) === 1) return n;
+    color.set(n, 1);
+    for (const m of edges(n)) {
+      const c = visit(m);
+      if (c !== undefined) return c;
+    }
+    color.set(n, 2);
+    return undefined;
+  };
+  for (const n of nodes) {
+    const c = visit(n);
+    if (c !== undefined) return c;
+  }
+  return undefined;
+}
+
+const ACTIVE = new Set(["queued", "running", "waiting"]);
+
+// ---------------------------------------------------------------- state clauses
+
+export function invariantViolations(s: State): Violation[] {
+  const out: Violation[] = [];
+  const flag = (clause: ClauseId, at: string): void => {
+    out.push({ invariant: clause.slice(0, 3) as InvariantId, clause, at });
+  };
+  const revoked = revokedSet(s);
+
+  // ---- I01 references and provenance
+  {
+    const ref = (at: string, r: Ref): void => { if (!refExists(s, r)) flag("I01.1", `${at} -> ${r.id}@${r.v}`); };
+    const id = (at: string, ok: boolean, target: string): void => { if (!ok) flag("I01.1", `${at} -> ${target}`); };
+    const subj = (at: string, x: Subject): void => { if (!subjectExists(s, x)) flag("I01.1", `${at} -> ${subjectKey(x)}`); };
+
+    for (const [pid, vs] of entries(s.problems)) for (const p of vs) p.context.forEach((r) => ref(`${pid}@${p.v}.context`, r));
+    for (const [iid, vs] of entries(s.ideas)) for (const i of vs) {
+      const at = `${iid}@${i.v}`;
+      ref(`${at}.problem`, i.problem);
+      i.deps.forEach((r) => ref(`${at}.deps`, r));
+      i.reuses.forEach((r) => ref(`${at}.reuses`, r));
+      i.subproblems.forEach((p) => id(`${at}.subproblems`, has(s.problems, p), p));
+    }
+    const allArtifacts = [
+      ...Object.values(s.artifacts.spec), ...Object.values(s.artifacts.dag), ...Object.values(s.artifacts.workspace),
+      ...Object.values(s.artifacts.results), ...Object.values(s.artifacts.trust), ...Object.values(s.artifacts.other),
+    ].flat();
+    for (const a of allArtifacts) {
+      const at = `${a.id}@${a.v}`;
+      ref(`${at}.realizes`, a.realizes);
+      a.dependsOn.forEach((r) => ref(`${at}.dependsOn`, r));
+      a.represents.forEach((x) => subj(`${at}.represents`, x));
+      if (a.previous) ref(`${at}.previous`, a.previous);
+      switch (a.kind) {
+        case "spec":
+          ref(`${at}.root`, a.content.root);
+          Object.values(a.content.selected).forEach((r) => ref(`${at}.selected`, r));
+          a.content.assumptions.forEach((r) => ref(`${at}.assumptions`, r));
+          break;
+        case "dag":
+          ref(`${at}.targetSpec`, a.content.targetSpec);
+          id(`${at}.workspace`, has(s.artifacts.workspace, a.content.workspace), a.content.workspace);
+          id(`${at}.results`, has(s.artifacts.results, a.content.results), a.content.results);
+          for (const n of a.content.nodes) {
+            ref(`${at}/${n.id}.idea`, n.idea);
+            ref(`${at}/${n.id}.contract`, n.contract);
+            id(`${at}/${n.id}.results`, has(s.artifacts.results, n.results), n.results);
+            if (n.childDag) id(`${at}/${n.id}.childDag`, has(s.artifacts.dag, n.childDag), n.childDag);
+            if (n.target.tests) subj(`${at}/${n.id}.target.tests`, n.target.tests);
+          }
+          break;
+        case "workspace":
+          id(`${at}.head`, has(s.snapshots, a.content.head), a.content.head);
+          break;
+        case "results":
+          id(`${at}.scope`, has(s.artifacts.dag, a.content.scope.dag), a.content.scope.dag);
+          a.content.criteria.forEach((c) => ref(`${at}.criteria`, c.problem));
+          break;
+        case "trust":
+          a.content.qualifications.forEach((q) => id(`${at}.qualifications`, has(s.qualifications, q), q));
+          a.content.revocations.forEach((r) => id(`${at}.revocations`, has(s.revocations, r), r));
+          break;
+        case "other": break;
+      }
+    }
+    for (const [jid, j] of entries(s.judgments)) {
+      subj(`${jid}.subject`, j.subject);
+      ref(`${jid}.contract`, j.contract);
+      j.evidence.forEach((r) => ref(`${jid}.evidence`, r));
+      if (j.qualification) id(`${jid}.qualification`, has(s.qualifications, j.qualification), j.qualification);
+      for (const f of j.findings) { subj(`${jid}/${f.id}.target`, f.target); f.evidence.forEach((r) => ref(`${jid}/${f.id}.evidence`, r)); }
+    }
+    for (const [aid, a] of entries(s.agents)) {
+      ref(`${aid}.dag`, a.assignment.dag); ref(`${aid}.problem`, a.assignment.problem);
+      ref(`${aid}.idea`, a.assignment.idea); ref(`${aid}.contract`, a.assignment.contract);
+      id(`${aid}.reservation`, has(s.reservations, a.reservation), a.reservation);
+      if (a.parent) id(`${aid}.parent`, has(s.agents, a.parent), a.parent);
+      if (a.reviews) { subj(`${aid}.reviews`, a.reviews.target); if (a.reviews.agent) id(`${aid}.reviews.agent`, has(s.agents, a.reviews.agent), a.reviews.agent); }
+    }
+    for (const [rid, r] of entries(s.reservations)) {
+      id(`${rid}.actor`, has(s.agents, r.actor), r.actor);
+      if (r.parent) id(`${rid}.parent`, has(s.reservations, r.parent), r.parent);
+      r.inputRefs.forEach((x) => ref(`${rid}.inputRefs`, x));
+      ref(`${rid}.contract`, r.contract);
+      id(`${rid}.baseSnapshot`, has(s.snapshots, r.baseSnapshot), r.baseSnapshot);
+    }
+    for (const [tid, t] of entries(s.attempts)) {
+      id(`${tid}.reservation`, has(s.reservations, t.reservation), t.reservation);
+      id(`${tid}.agent`, has(s.agents, t.agent), t.agent);
+      subj(`${tid}.node`, { kind: "node", dag: t.node.dag, node: t.node.node });
+      ref(`${tid}.contract`, t.contract);
+      t.outputRefs.forEach((x) => ref(`${tid}.outputRefs`, x));
+      t.observations.forEach((x) => ref(`${tid}.observations`, x));
+      if (t.candidateSnapshot) id(`${tid}.candidateSnapshot`, has(s.snapshots, t.candidateSnapshot), t.candidateSnapshot);
+    }
+    for (const [sid, sn] of entries(s.snapshots)) {
+      id(`${sid}.workspace`, has(s.artifacts.workspace, sn.workspace), sn.workspace);
+      if (sn.parent !== null) id(`${sid}.parent`, has(s.snapshots, sn.parent), sn.parent);
+      if (sn.attempt) id(`${sid}.attempt`, has(s.attempts, sn.attempt), sn.attempt);
+    }
+    for (const [gid, g] of entries(s.integrations)) {
+      id(`${gid}.workspace`, has(s.artifacts.workspace, g.workspace), g.workspace);
+      id(`${gid}.attempt`, has(s.attempts, g.attempt), g.attempt);
+      id(`${gid}.base`, has(s.snapshots, g.base), g.base);
+      id(`${gid}.candidate`, has(s.snapshots, g.candidate), g.candidate);
+      subj(`${gid}.node`, { kind: "node", dag: g.node.dag, node: g.node.node });
+    }
+    for (const [k, st] of entries(s.standing)) {
+      if (subjectKey(st.subject) !== k) flag("I01.1", `standing ${k} keyed under wrong subject`);
+      subj(`standing ${k}`, st.subject);
+      if (st.basis) {
+        ref(`standing ${k}.basis.contract`, st.basis.contract);
+        Object.values(st.basis.judgments).forEach((j) => id(`standing ${k}.basis.judgments`, has(s.judgments, j), j));
+        st.basis.deps.forEach((d) => id(`standing ${k}.basis.deps`, has(s.standing, d), d));
+        st.basis.qualifications.forEach((q) => id(`standing ${k}.basis.qualifications`, has(s.qualifications, q), q));
+        if (st.basis.integration) id(`standing ${k}.basis.integration`, has(s.integrations, st.basis.integration), st.basis.integration);
+      }
+    }
+    for (const [sh, l] of entries(s.sheets)) {
+      id(`ledger ${sh}`, has(s.artifacts.results, sh), sh);
+      l.attempts.forEach((t) => id(`ledger ${sh}.attempts`, has(s.attempts, t), t));
+      l.judgments.forEach((j) => id(`ledger ${sh}.judgments`, has(s.judgments, j), j));
+    }
+    for (const [qid, item] of entries(s.reviewQueue)) ref(`${qid}.dag`, item.dag);
+
+    // I01.2 / I01.3 problem causes and idea subproblems
+    let seeds = 0;
+    for (const [pid, vs] of entries(s.problems)) {
+      const cause = vs[0]?.cause;
+      if (!cause) continue;
+      if (cause.kind === "seed") { seeds++; continue; }
+      if (cause.kind === "motivated") { if (!subjectExists(s, cause.by)) flag("I01.2", `${pid} motivated by missing subject`); continue; }
+      const inducer = s.ideas[cause.by.id];
+      if (!refExists(s, cause.by) || !inducer?.some((i) => i.subproblems.includes(pid))) flag("I01.2", `${pid} induced cause not retained`);
+    }
+    if (s.seeded && seeds !== 1) flag("I01.2", `seed problems = ${seeds}`);
+    for (const [iid, vs] of entries(s.ideas)) for (const i of vs) for (const p of i.subproblems) {
+      const c = s.problems[p]?.[0]?.cause;
+      if (!c || c.kind !== "induced" || c.by.id !== iid) flag("I01.3", `${iid}@${i.v} subproblem ${p}`);
+    }
+    for (const a of allArtifacts) {
+      if (!a.realizes.id.startsWith("i:")) flag("I01.4", `${a.id}@${a.v} realizes non-idea`);
+      if ((a.kind === "spec" || a.kind === "dag") && a.represents.length === 0) flag("I01.4", `${a.id}@${a.v} represents nothing`);
+    }
+  }
+
+  // ---- I02 logical identity and acyclicity
+  {
+    const wsOwner = new Map<string, Set<string>>();
+    const aggOwner = new Map<string, Set<string>>();
+    const nodeSheetOwner = new Map<string, Set<string>>();
+    const add = (m: Map<string, Set<string>>, k: string, v: string): void => { m.set(k, (m.get(k) ?? new Set()).add(v)); };
+    for (const [did, vs] of entries(s.artifacts.dag)) {
+      for (const d of vs) {
+        add(wsOwner, d.content.workspace, did);
+        add(aggOwner, d.content.results, did);
+        if (d.content.workspace !== vs[0]!.content.workspace || d.content.results !== vs[0]!.content.results) flag("I02.1", `${did}@${d.v} changes workspace/aggregate`);
+        const ids = d.content.nodes.map((n) => n.id);
+        if (new Set(ids).size !== ids.length) flag("I02.3", `${did}@${d.v} duplicate node ids`);
+        for (const n of d.content.nodes) {
+          add(nodeSheetOwner, n.results, `${did}/${n.id}`);
+          if (n.contract.id !== n.results) flag("I02.2", `${did}@${d.v}/${n.id} contract pins another sheet`);
+          for (const p of n.prerequisites) if (!ids.includes(p)) flag("I02.3", `${did}@${d.v}/${n.id} prerequisite ${p} not local`);
+        }
+        const byId = new Map(d.content.nodes.map((n) => [n.id as string, n.prerequisites as readonly string[]]));
+        const c = hasCycle(ids, (n) => byId.get(n) ?? []);
+        if (c !== undefined) flag("I02.3", `${did}@${d.v} prerequisite cycle at ${c}`);
+      }
+    }
+    for (const [k, owners] of wsOwner) if (owners.size > 1) flag("I02.1", `workspace ${k} shared by ${[...owners].join(",")}`);
+    for (const [k, owners] of aggOwner) if (owners.size > 1) flag("I02.1", `aggregate ${k} shared by ${[...owners].join(",")}`);
+    for (const [k, owners] of nodeSheetOwner) {
+      if (owners.size > 1) flag("I02.2", `node sheet ${k} shared by ${[...owners].join(",")}`);
+      if (aggOwner.has(k)) flag("I02.2", `node sheet ${k} is also an aggregate sheet`);
+    }
+    const cur = currentDags(s);
+    const childEdges = new Map<string, string[]>();
+    const delegators = new Map<string, number>();
+    for (const d of cur) {
+      const kids = d.content.nodes.flatMap((n) => (n.childDag ? [n.childDag as string] : []));
+      childEdges.set(d.id, kids);
+      for (const k of kids) delegators.set(k, (delegators.get(k) ?? 0) + 1);
+    }
+    const dc = hasCycle(cur.map((d) => d.id), (n) => childEdges.get(n) ?? []);
+    if (dc !== undefined) flag("I02.4", `delegation cycle at ${dc}`);
+    for (const [k, n] of delegators) if (n > 1) flag("I02.4", `${k} delegated by ${n} active nodes`);
+    const ac = hasCycle(Object.keys(s.agents), (a) => { const p = s.agents[a as AgentId]?.parent; return p ? [p] : []; });
+    if (ac !== undefined) flag("I02.5", `actor parent cycle at ${ac}`);
+  }
+
+  // ---- I03 actor roles, scope, closure
+  {
+    const agents = entries(s.agents);
+    if (agents.filter(([, a]) => a.parent === undefined).length > 1) flag("I03.1", "more than one root actor");
+    const reservationOwners = new Map<string, number>();
+    const attemptsByReservation = new Map<string, number>();
+    for (const t of Object.values(s.attempts)) attemptsByReservation.set(t.reservation, (attemptsByReservation.get(t.reservation) ?? 0) + 1);
+    for (const [aid, a] of agents) {
+      if (a.parent !== undefined && s.agents[a.parent]?.role !== "orchestrator") flag("I03.1", `${aid} parent is not an orchestrator`);
+      const derived = agents.filter(([, c]) => c.parent === aid).map(([cid]) => cid).sort();
+      const listed = [...a.children].sort();
+      if (canonical(derived) !== canonical(listed)) flag("I03.2", `${aid} children mismatch`);
+      if (a.role === "reviewer") {
+        if (!a.reviews) flag("I03.4", `${aid} reviewer without review target`);
+        else if (a.reviews.agent !== undefined) {
+          let p: AgentId | undefined = a.parent;
+          const seen = new Set<string>();
+          while (p !== undefined && !seen.has(p)) { if (p === a.reviews.agent) { flag("I03.4", `${aid} descends from reviewed ${p}`); break; } seen.add(p); p = s.agents[p]?.parent; }
+        }
+      }
+      reservationOwners.set(a.reservation, (reservationOwners.get(a.reservation) ?? 0) + 1);
+      if (s.reservations[a.reservation] && s.reservations[a.reservation]!.actor !== aid) flag("I03.5", `${aid} reservation owned by another actor`);
+      const n = attemptsByReservation.get(a.reservation) ?? 0;
+      if ((a.status === "returned" || a.status === "closed") && n !== 1) flag("I03.6", `${aid} ${a.status} without its return`);
+      if (ACTIVE.has(a.status) && n !== 0) flag("I03.6", `${aid} ${a.status} but already returned`);
+    }
+    for (const [r, n] of reservationOwners) if (n > 1) flag("I03.5", `${r} shared by ${n} actors`);
+    for (const [r, n] of attemptsByReservation) if (n > 1) flag("I03.5", `${r} has ${n} attempts`);
+    for (const [tid, t] of entries(s.attempts)) if (s.agents[t.agent]?.role === "reviewer" && t.candidateSnapshot !== undefined) flag("I03.3", `${tid} reviewer wrote a snapshot`);
+    const allArtifacts = [
+      ...Object.values(s.artifacts.spec), ...Object.values(s.artifacts.dag), ...Object.values(s.artifacts.workspace),
+      ...Object.values(s.artifacts.results), ...Object.values(s.artifacts.trust), ...Object.values(s.artifacts.other),
+    ].flat();
+    for (const a of allArtifacts) if (a.authoredBy.kind === "agent" && a.authoredBy.role === "reviewer") flag("I03.3", `${a.id}@${a.v} authored by reviewer`);
+  }
+
+  // ---- I04 / I05.3 / I06 / I07.3 / I12.2 / I13.4: valid accepted subjects
+  for (const [k, st] of entries(s.standing)) {
+    if (st.tier !== "accepted" || st.invalid !== undefined) continue;
+    const b = st.basis;
+    if (!b) { flag("I04.1", `${k} accepted without basis`); continue; }
+    const sheet = sheetAt(s, b.contract);
+    const required = sheet?.content.slots.filter((x) => x.required) ?? [];
+    if (required.length === 0) flag("I04.1", `${k} accepted under empty contract`);
+    for (const slot of required) if (b.judgments[slot.id] === undefined) flag("I04.1", `${k} missing required slot ${slot.id}`);
+    const author = authorAgentOf(s, st.subject, b);
+    for (const [slotId, jid] of entries(b.judgments)) {
+      const j = s.judgments[jid];
+      const slot = slotOf(sheet, slotId);
+      if (!j || !slot || j.verdict !== "accept" || subjectKey(j.subject) !== k || !sameRef(j.contract, b.contract) || j.slot !== slotId || !applicable(s, j, slot, revoked)) {
+        flag("I04.2", `${k} slot ${slotId} judgment ${jid} not an applicable accept`);
+      }
+      if (j && author !== undefined && j.assessor.kind === "agent" && j.assessor.agent === author) flag("I05.3", `${k} judged by its own author ${author}`);
+    }
+    for (const j of Object.values(s.judgments)) {
+      if (subjectKey(j.subject) !== k || !sameRef(j.contract, b.contract) || j.verdict === "accept") continue;
+      const slot = slotOf(sheet, j.slot);
+      if (slot?.required && applicable(s, j, slot, revoked)) flag("I04.3", `${k} vetoed by ${j.id} (${j.verdict})`);
+    }
+    for (const d of b.deps) if (!isValidAccepted(s.standing[d]) || !keyIsCurrent(s, d)) flag("I06.1", `${k} depends on non-current ${d}`);
+    for (const q of b.qualifications) if (revoked.has(q)) flag("I06.2", `${k} relies on revoked ${q}`);
+    for (const jid of Object.values(b.judgments)) { const q = s.judgments[jid]?.qualification; if (q && revoked.has(q)) flag("I06.2", `${k} relies on revoked ${q} via ${jid}`); }
+    for (const d of structuralDeps(s, st.subject)) if (!b.deps.includes(d)) flag("I06.4", `${k} basis omits dependency ${d}`);
+    if (refExists(s, b.contract) && !isLatest(s, b.contract)) flag("I06.3", `${k} basis contract ${b.contract.id}@${b.contract.v} superseded`);
+
+    if (st.subject.kind === "node") {
+      const node = dagAt(s, st.subject.dag)?.content.nodes.find((n) => n.id === (st.subject as { node: NodeId }).node);
+      const tests = node?.target.tests;
+      if (tests) {
+        const h = s.standing[subjectKey(tests)];
+        if (isValidAccepted(h) && h!.basis?.event === b.event) flag("I07.3", `${subjectKey(tests)} accepted with experiment ${k}`);
+      }
+      if (node?.childDag) {
+        const childKeys = b.deps.filter((d) => d.startsWith(`artifact:${node.childDag}@`));
+        if (childKeys.length === 0 || !childKeys.some((d) => isValidAccepted(s.standing[d]))) flag("I12.2", `${k} accepted without verified child ${node.childDag}`);
+      }
+    }
+    if (st.subject.kind === "artifact" && st.subject.ref.id.startsWith("dag:")) {
+      const dag = dagAt(s, st.subject.ref as Ref<DagId>);
+      if (dag) {
+        if (b.contract.id !== dag.content.results) flag("I13.4", `${k} accepted under non-aggregate sheet`);
+        const nodeOutputs = new Set(Object.values(s.attempts)
+          .filter((t) => t.node.dag.id === dag.id)
+          .flatMap((t) => [...t.outputRefs, ...t.observations].map((r) => `${r.id}@${r.v}`)));
+        const independent = Object.values(b.judgments).some((jid) =>
+          (s.judgments[jid]?.evidence ?? []).some((r) => !nodeOutputs.has(`${r.id}@${r.v}`)));
+        if (!independent) flag("I13.4", `${k} aggregate has no independent evidence`);
+      }
+    }
+  }
+
+  // ---- I05.1 / I05.2 no weakening; I05.4 qualification grantors
+  for (const [sid, vs] of entries(s.artifacts.results)) for (let i = 1; i < vs.length; i++) {
+    const prev = vs[i - 1]!, next = vs[i]!;
+    if (next.authoredBy.kind === "root") continue;
+    const keepsCriteria = prev.content.criteria.every((c) => next.content.criteria.some((d) => d.criterion === c.criterion && sameRef(d.problem, c.problem)));
+    const keepsSlots = prev.content.slots.filter((x) => x.required).every((x) => {
+      const y = next.content.slots.find((z) => z.id === x.id);
+      return y !== undefined && y.required && y.kind === x.kind && x.accepts.every((k) => y.accepts.some((m) => sameKey(k, m))) && y.accepts.every((k) => x.accepts.some((m) => sameKey(k, m)));
+    });
+    if (!keepsCriteria || !keepsSlots) flag("I05.1", `${sid}@${next.v} weakens ${sid}@${prev.v}`);
+  }
+  for (const [pid, vs] of entries(s.problems)) for (let i = 1; i < vs.length; i++) {
+    const prev = vs[i - 1]!, next = vs[i]!;
+    if (next.authoredBy.kind === "root") continue;
+    if (!prev.criteria.every((c) => next.criteria.some((d) => d.id === c.id && d.statement === c.statement && d.authority === c.authority))) flag("I05.2", `${pid}@${next.v} weakens criteria`);
+  }
+  for (const [qid, q] of entries(s.qualifications)) if (q.grantedBy.kind === "agent") flag("I05.4", `${qid} granted by agent ${q.grantedBy.agent}`);
+
+  // ---- I07 invalidation exactness
+  for (const [k, st] of entries(s.standing)) {
+    const inv = st.invalid;
+    if (!inv) continue;
+    const c = inv.cause;
+    if (inv.kind === "stale") {
+      const b = st.basis;
+      const ok =
+        (c.kind === "dependency" && b !== undefined && b.deps.includes(c.subject) && s.standing[c.subject]?.invalid !== undefined) ||
+        (c.kind === "revocation" && b !== undefined && s.revocations[c.revocation] !== undefined &&
+          (b.qualifications.includes(s.revocations[c.revocation]!.qualification) ||
+            Object.values(b.judgments).some((jid) => s.judgments[jid]?.qualification === s.revocations[c.revocation]!.qualification))) ||
+        (c.kind === "superseded" && b !== undefined && b.deps.includes(c.subject) && !keyIsCurrent(s, c.subject)) ||
+        (c.kind === "contract_superseded" && b !== undefined && sameRef(c.contract, b.contract) && !isLatest(s, c.contract));
+      if (!ok) flag("I07.1", `${k} stale without a cause in its basis`);
+    }
+    if (inv.kind === "falsified") {
+      const exp = c.kind === "falsification" ? s.standing[c.experiment] : undefined;
+      const ok = c.kind === "falsification" && c.experiment !== k && exp !== undefined && exp.tier === "accepted" && c.authority.length > 0 &&
+        c.authority.every((jid) => {
+          const j = s.judgments[jid];
+          const slot = j ? slotOf(sheetAt(s, j.contract), j.slot) : undefined;
+          return j !== undefined && slot !== undefined && subjectKey(j.subject) === c.experiment && applicable(s, j, slot, revoked);
+        });
+      if (!ok) flag("I07.2", `${k} falsified without an authorized separate experiment`);
+    }
+    if (inv.kind === "rejected") {
+      const j = c.kind === "required_reject" ? s.judgments[c.judgment] : undefined;
+      if (!j || j.verdict !== "reject" || subjectKey(j.subject) !== k) flag("I07.4", `${k} rejected without a reject judgment`);
+    }
+  }
+
+  // ---- I08 history shape
+  {
+    const checkVersions = (label: string, r: Readonly<Record<string, readonly { id: string; v: number; previous?: Ref }[]>>): void => {
+      for (const [id, vs] of Object.entries(r)) vs.forEach((x, i) => {
+        if (x.v !== i + 1 || x.id !== id) flag("I08.1", `${label} ${id}[${i}] has ${x.id}@${x.v}`);
+        if (x.previous && (x.previous.id !== id || x.previous.v !== x.v - 1)) flag("I08.1", `${label} ${id}@${x.v} previous mismatch`);
+      });
+    };
+    checkVersions("problem", s.problems); checkVersions("idea", s.ideas);
+    for (const [kind, r] of Object.entries(s.artifacts)) checkVersions(kind, r);
+    const seen = new Set<string>();
+    for (const e of s.log) {
+      if (e.disposition.kind === "duplicate") { if (!seen.has(e.event.id)) flag("I08.2", `duplicate ${e.event.id} with no original`); continue; }
+      if (seen.has(e.event.id)) flag("I08.2", `event ${e.event.id} processed twice`);
+      seen.add(e.event.id);
+    }
+    for (const [sh, l] of entries(s.sheets)) {
+      if (new Set(l.attempts).size !== l.attempts.length || new Set(l.judgments).size !== l.judgments.length) flag("I08.3", `ledger ${sh} repeats an entry`);
+    }
+  }
+
+  // ---- I09 budget
+  {
+    const b = s.budget;
+    const rs = Object.values(s.reservations);
+    const nonNeg = (n: number): boolean => Number.isInteger(n) && n >= 0;
+    if (![b.initial, b.free, b.reserve, b.spent].every(nonNeg)) flag("I09.1", "budget bucket negative or fractional");
+    for (const r of rs) if (![r.envelope, r.held, r.charged].every(nonNeg)) flag("I09.1", `${r.id} negative amount`);
+    const held = rs.filter((r) => r.state === "open").reduce((a, r) => a + r.held, 0);
+    const charged = rs.reduce((a, r) => a + r.charged, 0);
+    if (b.free + b.reserve + held + charged !== b.initial) flag("I09.2", `free ${b.free} + reserve ${b.reserve} + held ${held} + charged ${charged} ≠ ${b.initial}`);
+    if (b.spent !== charged) flag("I09.3", `spent ${b.spent} ≠ charged ${charged}`);
+    for (const r of rs) {
+      const p = r.parent ? s.reservations[r.parent] : undefined;
+      if ((r.parent !== undefined) !== (r.source === "parent")) flag("I09.4", `${r.id} source/parent mismatch`);
+      if (r.parent !== undefined && (!p || r.deadline > p.deadline || r.envelope > p.envelope)) flag("I09.4", `${r.id} exceeds parent limits`);
+      if (r.source === "reserve" && r.purpose !== "review") flag("I09.5", `${r.id} non-review draws reserve`);
+      if (r.state === "settled" && r.held !== 0) flag("I09.6", `${r.id} settled but holds ${r.held}`);
+      if (r.state === "open" && r.charged !== 0) flag("I09.6", `${r.id} open but charged`);
+      if (r.charged > r.envelope) flag("I09.6", `${r.id} charged beyond envelope`);
+    }
+  }
+
+  // ---- I10 integration
+  {
+    const igs = Object.values(s.integrations);
+    for (const [wid, vs] of entries(s.artifacts.workspace)) {
+      for (let k = 2; k <= vs.length; k++) {
+        const made = igs.filter((g) => g.workspace === wid && g.resultVersion === k);
+        const g = made[0];
+        if (made.length !== 1 || !g || g.base !== vs[k - 2]!.content.head || g.candidate !== vs[k - 1]!.content.head) flag("I10.1", `${wid}@${k} not produced by exactly one matching integration`);
+      }
+      for (const g of igs.filter((x) => x.workspace === wid && (x.resultVersion < 2 || x.resultVersion > vs.length))) flag("I10.1", `${g.id} produced no workspace version`);
+    }
+    for (const g of igs) {
+      const cand = s.snapshots[g.candidate];
+      if (!cand || cand.parent !== g.base) flag("I10.2", `${g.id} candidate not based on ${g.base}`);
+      const node = dagAt(s, g.node.dag)?.content.nodes.find((n) => n.id === g.node.node);
+      if (!node || !cand || !cand.writeSet.every((w) => node.target.allowedWrites.includes(w))) flag("I10.3", `${g.id} writes outside target`);
+      const st = s.standing[subjectKey({ kind: "node", dag: g.node.dag, node: g.node.node })];
+      if (!st || st.tier !== "accepted" || st.basis?.integration !== g.id) flag("I10.4", `${g.id} node not accepted with this integration`);
+    }
+  }
+
+  // ---- I11 fuel and bounds
+  {
+    const f = s.fuel;
+    const used = s.log.reduce((a, e) => a + e.fuel, 0);
+    if (f.remaining < 0 || f.remaining > f.initial || f.remaining !== f.initial - used) flag("I11.1", `fuel ${f.remaining} ≠ ${f.initial} − ${used}`);
+    const counts = new Map<string, number>();
+    for (const t of Object.values(s.attempts)) {
+      if (s.reservations[t.reservation]?.purpose !== "work") continue;
+      const key = `${t.node.dag.id}/${t.node.node}@${t.contract.id}@${t.contract.v}`;
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+    for (const [k, n] of counts) if (n > s.policy.maxRetries) flag("I11.2", `${k} has ${n} attempts > ${s.policy.maxRetries}`);
+    let cum = 0;
+    let stopped = false;
+    for (const e of s.log) {
+      if (e.fuel < 1 && !stopped) flag("I11.3", `${e.event.id} charged no fuel`);
+      cum += e.fuel;
+      if (cum >= f.initial || (e.event.kind === "halt" && e.disposition.kind === "accepted") || e.effects.some((x) => x.kind === "halted")) stopped = true;
+    }
+    if (s.seeded && f.remaining === 0 && s.halt === undefined) flag("I11.4", "fuel exhausted without halt");
+    for (const aid of Object.keys(s.agents) as AgentId[]) {
+      let depth = 0;
+      let p = s.agents[aid]?.parent;
+      const seen = new Set<string>();
+      while (p !== undefined && !seen.has(p)) { seen.add(p); depth++; p = s.agents[p]?.parent; }
+      if (depth > s.policy.maxDepth) flag("I11.5", `${aid} depth ${depth} > ${s.policy.maxDepth}`);
+    }
+  }
+
+  // ---- I12 supervision
+  {
+    const running = Object.values(s.agents).filter((a) => a.status === "running").map((a) => a.id as string).sort();
+    const holders = [...s.slots.holders].sort();
+    if (canonical(running) !== canonical(holders) || holders.length > s.slots.capacity) flag("I12.1", `holders [${holders}] vs running [${running}] cap ${s.slots.capacity}`);
+    for (const a of Object.values(s.agents)) {
+      if (!ACTIVE.has(a.status)) continue;
+      const dag = s.artifacts.dag[a.assignment.dag.id];
+      const latest = dag?.[dag.length - 1];
+      const obsolete = !latest || latest.v !== a.assignment.dag.v || !latest.content.nodes.some((n) => n.id === a.assignment.node);
+      if (obsolete && !a.cancelRequested) flag("I12.3", `${a.id} obsolete assignment not marked for cancellation`);
+      if (a.status === "waiting") {
+        const activeChild = a.children.some((c) => ACTIVE.has(s.agents[c]?.status ?? "closed"));
+        const pending = (s.mailboxes[a.id] ?? []).some((m) => !m.delivered);
+        if (!activeChild && !pending) flag("I12.4", `${a.id} waits on nothing`);
+      }
+    }
+  }
+
+  // ---- I13 evidence and projection fidelity
+  {
+    for (const [sh, l] of entries(s.sheets)) {
+      for (const tid of l.attempts) {
+        const t = s.attempts[tid];
+        const r = t ? s.reservations[t.reservation] : undefined;
+        if (!t || t.contract.id !== sh || !refExists(s, t.contract) || !r || !sameRef(r.contract, t.contract)) flag("I13.1", `ledger ${sh} attempt ${tid} pins another contract`);
+      }
+      for (const jid of l.judgments) if (s.judgments[jid]?.contract.id !== sh) flag("I13.5", `ledger ${sh} judgment ${jid} targets another sheet`);
+    }
+    for (const [tid, t] of entries(s.attempts)) {
+      if (!t.candidateSnapshot) continue;
+      const sn = s.snapshots[t.candidateSnapshot];
+      const r = s.reservations[t.reservation];
+      if (!sn || !r || sn.parent !== r.baseSnapshot || sn.attempt !== tid) flag("I13.2", `${tid} candidate ${t.candidateSnapshot} not linked to base ${r?.baseSnapshot}`);
+    }
+    const items = Object.values(s.reviewQueue);
+    for (const d of currentDags(s)) for (const cp of d.content.checkpoints) {
+      if (!items.some((q) => q.dag.id === d.id && q.dag.v === d.v && q.checkpoint === cp.id)) flag("I13.3", `${d.id}@${d.v} checkpoint ${cp.id} has no review item`);
+    }
+  }
+
+  return out;
+}
+
+// ---------------------------------------------------------------- transition clauses
+
+/**
+ * Checks one step. `next.log` must extend `prev.log` by exactly one entry, whose event is the step's
+ * input. Returns violations of the "transition" clauses only; call invariantViolations(next) too.
+ */
+export function transitionViolations(prev: State, next: State): Violation[] {
+  const out: Violation[] = [];
+  const flag = (clause: ClauseId, at: string): void => { out.push({ invariant: clause.slice(0, 3) as InvariantId, clause, at }); };
+  const entry = next.log[next.log.length - 1];
+
+  // I11.T1 fuel strictly decreases while running; exactly one entry appended
+  if (next.log.length !== prev.log.length + 1 || !entry) { flag("I11.T1", `log grew by ${next.log.length - prev.log.length}`); return out; }
+  if (prev.halt === undefined && !(next.fuel.remaining < prev.fuel.remaining)) flag("I11.T1", `${entry.event.id} did not consume fuel`);
+
+  const e = entry.event;
+  const accepted = entry.disposition.kind === "accepted";
+
+  // I08.T3 duplicates
+  const seenBefore = prev.log.some((x) => x.event.id === e.id && x.disposition.kind !== "duplicate");
+  if (seenBefore && entry.disposition.kind !== "duplicate") flag("I08.T3", `${e.id} reprocessed`);
+
+  // I08.T2 protection
+  if (!accepted && canonical(protectedState(prev)) !== canonical(protectedState(next))) flag("I08.T2", `${e.id} ${entry.disposition.kind} changed protected state`);
+
+  // I08.T1 append-only
+  {
+    const prefix = (label: string, a: readonly unknown[], b: readonly unknown[] | undefined): void => {
+      if (!b || b.length < a.length || a.some((x, i) => canonical(x) !== canonical(b[i]))) flag("I08.T1", `${label} rewritten`);
+    };
+    const versionMaps: [string, Readonly<Record<string, readonly unknown[]>>, Readonly<Record<string, readonly unknown[]>>][] = [
+      ["problems", prev.problems, next.problems], ["ideas", prev.ideas, next.ideas],
+      ...(Object.keys(prev.artifacts) as (keyof State["artifacts"])[]).map((k) => [`artifacts.${k}`, prev.artifacts[k], next.artifacts[k]] as [string, Readonly<Record<string, readonly unknown[]>>, Readonly<Record<string, readonly unknown[]>>]),
+    ];
+    for (const [label, a, b] of versionMaps) for (const [id, vs] of Object.entries(a)) prefix(`${label}.${id}`, vs, b[id]);
+    const recordMaps: [string, Readonly<Record<string, unknown>>, Readonly<Record<string, unknown>>][] = [
+      ["judgments", prev.judgments, next.judgments], ["attempts", prev.attempts, next.attempts],
+      ["snapshots", prev.snapshots, next.snapshots], ["integrations", prev.integrations, next.integrations],
+      ["qualifications", prev.qualifications, next.qualifications], ["revocations", prev.revocations, next.revocations],
+    ];
+    for (const [label, a, b] of recordMaps) for (const [id, x] of Object.entries(a)) if (!has(b, id) || canonical(x) !== canonical(b[id])) flag("I08.T1", `${label}.${id} rewritten`);
+    for (const [sh, l] of entries(prev.sheets)) { prefix(`sheets.${sh}.attempts`, l.attempts, next.sheets[sh]?.attempts); prefix(`sheets.${sh}.judgments`, l.judgments, next.sheets[sh]?.judgments); }
+    prefix("log", prev.log, next.log);
+    for (const [k, st] of entries(prev.standing)) if (st.invalid && canonical(st.invalid) !== canonical(next.standing[k]?.invalid)) flag("I08.T1", `standing ${k} invalidation cleared`);
+  }
+
+  if (!accepted) return out;
+
+  // I03.T1 role gating
+  {
+    const kinds = AUTHORS[e.kind] as readonly string[];
+    if (!kinds.includes(e.actor.kind)) flag("I03.T1", `${e.id} ${e.kind} by ${e.actor.kind}`);
+    if (e.actor.kind === "agent") {
+      const sender = prev.agents[e.actor.agent];
+      const roles = (AGENT_ROLES as Partial<Record<EventKind, readonly string[]>>)[e.kind];
+      if (!sender || !roles || !roles.includes(sender.role)) flag("I03.T1", `${e.id} ${e.kind} by role ${sender?.role ?? "unknown"}`);
+      if (e.kind === "requestSpawn" && next.agents[e.payload.child]?.parent !== e.actor.agent) flag("I03.T1", `${e.id} spawned child not parented by sender`);
+      if (e.kind === "proposeSteering" && prev.agents[e.payload.target]?.parent !== e.actor.agent) flag("I03.T1", `${e.id} steers a non-child`);
+    }
+  }
+
+  // I06.T1 freshness at commit
+  if (e.kind === "commit" || e.kind === "integrate") {
+    const revoked = revokedSet(prev);
+    for (const [k, st] of entries(next.standing)) {
+      const b = st.basis;
+      if (st.tier !== "accepted" || !b || b.event !== e.id) continue;
+      const stale =
+        b.deps.some((d) => !isValidAccepted(prev.standing[d]) || !keyIsCurrent(prev, d)) ||
+        !isLatest(prev, b.contract) ||
+        b.qualifications.some((q) => revoked.has(q)) ||
+        Object.values(b.judgments).some((jid) => { const q = next.judgments[jid]?.qualification; return q !== undefined && revoked.has(q); });
+      let integrationStale = false;
+      if (e.kind === "integrate") {
+        const t = prev.attempts[e.payload.attempt];
+        const agent = t ? prev.agents[t.agent] : undefined;
+        const ws = prev.artifacts.workspace[e.payload.workspace];
+        const head = ws?.[ws.length - 1]?.content.head;
+        const cand = t?.candidateSnapshot ? (next.snapshots[t.candidateSnapshot] ?? prev.snapshots[t.candidateSnapshot]) : undefined;
+        integrationStale = !t || t.disposition !== "work" || !agent || agent.epoch !== t.epoch || !cand || cand.parent !== head || (b.base !== undefined && b.base !== head);
+      }
+      if (stale || integrationStale) flag("I06.T1", `${e.id} accepted ${k} from a stale pre-state`);
+    }
+  }
+
+  // I09.T1 settle once
+  if (e.kind === "settle" && prev.reservations[e.payload.reservation]?.state === "settled") flag("I09.T1", `${e.id} settled ${e.payload.reservation} twice`);
+
+  return out;
+}
+
+export type { JudgmentId };

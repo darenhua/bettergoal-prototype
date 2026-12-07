@@ -1,0 +1,53 @@
+---
+title: "Contract v0 lifecycle: actor, reservation, subject version"
+---
+stateDiagram-v2
+  direction LR
+  state "At the same time" as all {
+    state "Actor" as r0 {
+      s0: Queued
+      s1: Cancelled
+      s2: Running (holds slot)
+      s3: Cancel requested
+      s4: Returned
+      s5: Waiting (slot released)
+      s6: Closed
+      [*] --> s0
+      s0 --> s1: cancel
+      s0 --> s2: dispatch
+      s2 --> s3: cancel or tick past deadline
+      s2 --> s4: fail (attempt failed) or submitReturn
+      s2 --> s5: yield (waits on child or message)
+      s3 --> s1: submitReturn (outcome cancelled)
+      s3 --> s4: fail (attempt failed)
+      s4 --> s6: settle (charge once, refund rest)
+      s5 --> s2: dispatch
+      s5 --> s4: fail (attempt failed)
+      s5 --> s3: cancel or tick past deadline
+    }
+    --
+    state "Reservation" as r1 {
+      s7: Escrow open
+      s8: Settled
+      [*] --> s7
+      s7 --> s8: settle (charge once, refund rest) [when Actor is one of Cancelled, Returned]
+    }
+    --
+    state "Subject" as r2 {
+      s9: Proposed
+      s10: Authorized (reversible)
+      s11: Falsified
+      s12: Rejected
+      s13: Accepted
+      s14: Stale
+      [*] --> s9
+      s9 --> s10: policy-granted proposal
+      s9 --> s11: falsify
+      s9 --> s12: required reject
+      s10 --> s11: falsify
+      s10 --> s12: required reject
+      s10 --> s13: commit / integrate [all required applicable accepts]
+      s13 --> s11: falsify
+      s13 --> s14: revoke, dependency invalid or superseded, contract superseded
+    }
+  }
