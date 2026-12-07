@@ -118,6 +118,7 @@ Scripted synthetic worlds (required)
 8. S08 Races: two branches same base, one commits, other must integrate; mid-flight contract/plan revision and cancellation; old return, duplicate result and double settle all rejected/no-op.
 9. S09 Limits: deep nesting, repeated invalid proposals, impossible objective, tiny budget, deadline and review reserve, no worker slots. No deadlock due solely to waiting parents; halt with explicit reason and evidence.
 10. S10 Replay and scale: event trace replay produces same canonical graph, artifact views, actor tree and accounting; restart simulated by folding log and resuming pending effect tokens; run ≥1,000 logical frames with bounded runnable slots. This is synthetic logical scale, not model throughput.
+11. S11 Long trajectory (FV09): one synthetic project, a small team-scheduling app, runs from vague intent through research, planning, nested delegation, checkpoint review and steering, a falsifying spike, extraction and reuse, reviewer revocation, a branch race, review deadline and honest halt or acceptance. Target 300–800 events on the final reducer with scripted mocks and per-chapter captions. It is exported as the static replay for the FV09 viewer. The mocks make every semantic choice; the trajectory shows what the core permits and preserves, not what real models would choose.
 7. Verification obligations (the properties to actually test)
 IDs remain stable across prototype revisions. Tests should run after every accepted or rejected event, not only at end.
 ID	Invariant / measurable goal	Required counterexample mutant
@@ -159,6 +160,7 @@ The final research Results Sheet must include:
 - Every S01–S10 outcome with event trace link; every I01–I13/G01–G03 status with evidence and mutant results; mapping to parent spec T01–T19 (T20 UI/live integration excluded). Trace the S03 checkpoint → review → steering → child return path and S05 falsification → reuse path.
 - Actual generated sequence counts, maximum length, branch coverage, stress size, elapsed/compute and failing seeds; independent oracle checks. Formal result separately marked bounded checked, proved within stated abstraction, counterexample, or not run/blocked, including assumptions and correspondence gaps.
 - A defect ledger: minimized trace, violated invariant, expected/actual state, root cause, proposed Spec/DAG/contract change, fix version, recheck result. Open issues grouped by safety, bounded progress, semantic effectiveness and external adapter risk.
+- The FV09 viewer: an S11 replay whose frames agree with the event log, and a Results tab with the findings, each linked to evidence, plus a brainstorm prompt that questions the parent spec and thesis.
 - A single plain-language verdict: GO only if scoped safety obligations pass fixtures/PBT, mutants expose violations, one relevant formal check is completed with no unresolved in-scope counterexamples, and feasible/blocked scenarios behave distinctly. REVISE if a structural flaw appears; BLOCKED/PARTIAL if tool access, assumptions or scope prevent evidence. Thresholds are proposed gates, not results. No automatic claim of production readiness or superiority over bare Claude Code.
 10. Deliverable layout and dependency on companion DAG
 fv-prototype/
@@ -168,4 +170,5 @@ fv-prototype/
   formal/         # TLA+ config/model, Lean experiment, source mapping
   .claude/skills/ # project-local formal verification skill(s), if generated
   evidence/       # run manifests, minimized JSON traces, charts, results.md
+  viewer/         # static D3 replay viewer: Replay tab (search graph, agent tree, ledger) + Results tab with brainstorm prompt; replay.js exported from S11
 Companion DAG IDs FV01–FV09 define procedures and evidence checkpoints. Begin FV01 when parent kernel contract snapshot is available. FV02–FV04 may overlap with independent adapter/dashboard research; FV05 and FV06 run in parallel once their respective inputs are ready. The final parent integrated prototype consumes the FV09 review packet. If the core changes after this experiment, rerun the mapped verification against the new version before relying on it. The prototype is an experiment to learn what must be true, not a commitment to preserve every line of code.
