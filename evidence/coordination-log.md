@@ -16,3 +16,4 @@ Exit condition: FV09 is done, G4 has been reviewed by an independent agent, the 
 | 2026-12-07 | FV01r2 | verified (tsc 0, 267/267, weaken all killed), committed d0e96a5; G0 r3 dispatched | |
 | 2026-12-07 | G0r3 | REVISE B1 (sheet for output artifacts) B2 (integrate invalid subject); committed 5262470; FV01 rev3 dispatched | |
 | 2026-12-07 | FV01r3 | verified (tsc 0, 284/284, weaken 139/139), committed f6b879f; G0 r4 dispatched | |
+| 2026-12-07 | G0r4 | REVISE 1 blocking (integrate lacks current-contract-version check); committed 33e59ac. Coordinator decision: r5 review scoped to the r4 fix diff; any remaining reducer/oracle disagreements are caught empirically by FV03 oracle vs FV02 differential checks | |

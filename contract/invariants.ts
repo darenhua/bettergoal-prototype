@@ -1203,6 +1203,8 @@ export function transitionViolations(prev: State, next: State): Violation[] {
         const head = ws?.[ws.length - 1]?.content.head;
         const cand = t?.candidateSnapshot ? (next.snapshots[t.candidateSnapshot] ?? prev.snapshots[t.candidateSnapshot]) : undefined;
         integrationStale = !t || t.disposition !== "work" || !agent || agent.epoch !== t.epoch || !cand || cand.parent !== head || (b.base !== undefined && b.base !== head);
+        // The attempt is under the judged contract, which `stale` already requires to be current (contract v3.1, D039)
+        if (t && !sameRef(t.contract, b.contract)) integrationStale = true;
       }
       if (stale || integrationStale) flag("I06.T1", `${e.id} accepted ${k} from a stale pre-state`);
     }

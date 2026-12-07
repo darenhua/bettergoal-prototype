@@ -5,7 +5,7 @@
 // byte-identical except R10 and R14. Contract v2 rewrote R14's line (D020), and v2's cited-finding
 // rule (D015) made R10's conjunct redundant, so it was deleted. Each carries the same weakening
 // ("a non-halted stop is honest", "the authority may be empty") on the line that now holds the
-// rule. V01+ cover the code contract v2 added, X01+ the code contract v3 added.
+// rule. V01+ cover the code contract v2 added, X01+ the code contract v3 added, Y01+ contract v3.1.
 // Files are restored from memory after every mutant and in `finally`, never with git, so
 // uncommitted work survives. Exit 1 if a pattern is missing or a mutant survives.
 // It rewrites contract files in place while it runs: never run it while another agent or a
@@ -173,6 +173,9 @@ const muts = [
   [I, "X09 I10.5 dropped", "if (node && node.target.allowedWrites.length > 0 && b.integration === undefined) flag(", "if (false) flag("],
   [I, "X10 frontier: artifacts never counted", "if (vs.length > 0 && sheet !== undefined && ready(subj, latestSheet(sheet))) out.push(", "if (false) out.push("],
   [I, "X11 frontier: a DAG commit needs no independent evidence", "if (ready(dagSubj, agg) && citesIndependentEvidence(s, d, accepts)) out.push(", "if (ready(dagSubj, agg)) out.push("],
+  // contract v3.1 (D039): the integrated attempt is under the sheet's current contract version
+  [I, "Y01 I06.T1 integrate attempt contract unchecked", "if (t && !sameRef(t.contract, b.contract)) integrationStale = true;", ""],
+  [I, "Y02 I06.T1 integrate attempt contract compares the sheet id only", "if (t && !sameRef(t.contract, b.contract)) integrationStale = true;", "if (t && t.contract.id !== b.contract.id) integrationStale = true;"],
 ];
 const args = process.argv.slice(2);
 const check = args.includes("--check");

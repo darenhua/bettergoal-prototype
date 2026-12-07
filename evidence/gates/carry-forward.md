@@ -65,3 +65,17 @@ Labels:
 |---|---|---|
 | A mutant that disables `sheet-scope` (`makeStep(new Set(["sheet-scope"]))`) and is killed by I06.3 | r3 B1 (D036) | v3 guard; mutant run is open |
 | `stale-commit-recheck` now also covers `integrate`'s invalidity and currency checks. Its mutant must be killed through I06.T1 on an `integrate` step | r3 B2 (D031) | v3 text; mutant run is open |
+
+## Additions from G0 round 4 (contract v3.1, D039–D042)
+
+From "Additions to the carry-forward list" in `evidence/gates/G0-review-r4.md`, after FV01 revision 4. The rows above stay as written. Where a row above and a row here disagree, the row here wins. The S05 row above about "an orchestrator's assumption" now reads "an artifact whose author has no completed work attempt listing it" (D041).
+
+| Phase | Item | Source | Status |
+|---|---|---|---|
+| Contract | Pick the attempt-contract rule and write it. Chosen: fix 1, the row matches the frontier. `integrate` requires the attempt's contract to be the sheet's current version (`stale_contract`); N-C and N-B are regressions. The N1 bullet and the N2 rewording are in §6.1 and §18 | r4 B1, N1, N2 (D039–D041) | Done in v3.1; I06.T1 predicate; `tests/fv01-g0r4-regressions.test.ts` |
+| FV02 | `isLegal(integrate)` must equal membership in `haltFrontier` on N-B and N-C. Under v3.1 both are illegal (`stale_contract`) and absent from the frontier | r4 B1 (D039) | v3.1 text; I06.T1 predicate |
+| FV03 | The `commit` and `integrate` precondition orders stay distinct in general, but since v3.1 both check "not invalid, not already valid accepted" before currency, so the same invalid node gets `invalid_lifecycle` from both. Do not share one helper unless it keeps each row's full order | r4 N3 (D042) | v3.1 text |
+| FV03 | Generate the sheet-refine-after-work path (N-B, N-C) as a frontier and halt case: empty frontier, `blocked_on_human` holds, `integrate` rejected `stale_contract` | r4 B1 (D039) | v3.1 text; `haltFrontier` covers it |
+| FV04 | S04: when a sheet is strengthened after a workspace node's work completed, the expected outcome is a replan (a new spawn pins `node.contract`), not an `integrate` with the old attempt | r4 B1 (D039), contract §4, §6, A15 | Open |
+| FV04 | S05: report artifacts made uncommittable by an orchestrator `refine` of an executor's output | r4 N1 (D040), contract §6.1 | Open |
+| FV07 | The `stale-commit-recheck` mutant must be killed on an `integrate` whose attempt is under an old contract version (I06.T1) | r4 B1 (D039) | v3.1 predicate; mutant run is open |
