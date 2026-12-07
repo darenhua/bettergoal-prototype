@@ -1,5 +1,7 @@
 Functional core verification — research sub-spec
 FV / v0.1 · Disposable prototype · Proposed, not executed
+> Status 2026-12-07: the parent spec is in the repo at `docs/parent-spec-v0.2.md`. The parent DAG, audit and companion docx don't exist; see `docs/assumptions.md` (A1–A9, R1–R9).
+
 Parent: recursive_scientific_engineering_spec_v0.2.md, §§2–11; research DAG v0.2, kernel / orchestration / evidence branches. Engineering audit: Pasted markdown(6).md, especially the acceptance deadlock, versioning, semantic/deterministic boundary, budget and interleaving findings. Companion: functional_core_verification_research_dag.docx.
 1. Problem, hypothesis and deliverable
 Problem. The four scientific primitives, five artifact types and supervised recursive search may sound coherent while allowing illegal acceptance, runaway recursion, incorrect replan/invalidation, lost evidence or deadlocks. We need to expose these failures before integrating Neon, Claude Code, Codex, Git or a dashboard.

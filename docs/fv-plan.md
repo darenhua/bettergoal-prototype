@@ -5,6 +5,38 @@ A disposable, executable model of the whole scientific-engineering controller. W
 
 Parent: v0.2 functional spec and research DAG. Parallel branch after the kernel contract snapshot; feeds the final integrated prototype. No live models, Jev, UI or actual Git. Use the node links below to jump to each procedure.
 
+## Status and changes (2026-12-07)
+
+- **Inputs.** The parent spec v0.2 is supplied at `docs/parent-spec-v0.2.md`. The parent DAG isn't needed, and the audit, companion docx and source essay don't exist. These gaps are filled by assumptions A1–A9 in `docs/assumptions.md`, and the parent-vs-sub-spec schema differences are tracked as R1–R9 for FV01 to settle.
+- **Tools (FV06 unblocked).** TLC and Lean 4.36.0 are installed and each passed a smoke test. TypeScript, fast-check and vitest are dev dependencies. pstack 0.9.178 provides the three formal skills. Pins are in `TOOLCHAIN.md`.
+- **Gates.** G0–G4 are reviewed by a fresh subagent given only the artifacts, and reported as agent review, not human review (A5).
+- **Repo.** `coding-agent/fv-prototype/` is a local git repo with no remote.
+
+## Parent test mapping (draft; finalised in FV01)
+
+| Parent test | FV scenario(s) | Invariants / goals | Coverage note |
+|---|---|---|---|
+| T01 Seed | S01 | I01, I05, G02 | |
+| T02 Direct resolution | S02 | G01 | |
+| T03 Decompose | S03 | I09, G03 | |
+| T04 Fidelity | S04 | I04, G03 | |
+| T05 Falsification | S05 | I07 | |
+| T06 Replan | S06 | I02, I08, G03 | |
+| T07 Extract/reuse | S05 | G03, I01 | |
+| T08 Aggregate | S06 | I13 | |
+| T09 Trust | S07 | I07, I04 | |
+| T10 Review | S01, S09 | I13 | Structural only (A9) |
+| T11 Recursion | S03, S04 | G03 | Nested plan/test production goes through a child DAG |
+| T12 Integrity | S04, PBT hostile events | I05, I08 | |
+| T13 Limits | S09 | I09, I11 | |
+| T14 Concurrency | S08 | I06, I10 | |
+| T15 Restart | S10 | I08 | Log-fold restart only; crash durability excluded (A8) |
+| T16 Uniform agents | S03 | I03 | |
+| T17 Active steering | S03 | I03, I06 | |
+| T18 Nested supervision | S03, S09 | I12 | |
+| T19 Review integrity | S04 | I04 | |
+| T20 Observable demo | — | — | Excluded (UI/live integration) |
+
 <a id="research-dag"></a>
 Research DAG
 ```mermaid
@@ -44,7 +76,7 @@ The real code under test is a pure reducer. Only semantic intelligence, virtual 
 
 <a id="fv01"></a>
 FV01 — Freeze claims and transition contract
-Depends on: Parent kernel contract snapshot
+Depends on: Parent kernel contract snapshot = `docs/parent-spec-v0.2.md` + sub-spec §§4–5 (A1); reconcile R1–R9 in `docs/assumptions.md`
 
 Procedure. Read the v0.2 spec, audit and companion FV sub-spec. Pin assumptions, IDs, version semantics, authority tiers, contract aggregation, finite fuel, actor epoch, budget accounting and I01–I13 / G01–G03. Define all event payloads and explicit failure classes; resolve ambiguities as experiment assumptions.
 
