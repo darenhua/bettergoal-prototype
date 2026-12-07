@@ -1,37 +1,11 @@
-// FV01 stub with the sub-spec §5 signatures; the reducer type lives in contract/step.ts. FV02 implements it.
-// Mutation mechanism: every safety guard is consulted through `on(guard)`; FV07 builds a mutant
-// with makeStep(new Set(["stale-commit-recheck"])) instead of copying the reducer.
+// The pure functional core's public surface (contract §2). `makeStep(disabled)` is the reducer with the named
+// guards removed; `step = makeStep(new Set())`. Nothing here performs an effect: effects are returned as intents.
 
-import type {
-  Candidate, GuardId, MakeStep, RecordedScores, ResultsView, Scope, State, Step,
-} from "../contract/index.js";
-
-const notImplemented = (what: string): never => {
-  throw new Error(`not implemented: ${what} (FV02)`);
-};
-
-export const makeStep: MakeStep = (disabled: ReadonlySet<GuardId>): Step => {
-  const on = (g: GuardId): boolean => !disabled.has(g);
-  return (_s, _e) => {
-    void on;
-    return notImplemented("step");
-  };
-};
-
-export const step: Step = makeStep(new Set());
-
-export function deriveFrontier(_s: State): Candidate[] {
-  return notImplemented("deriveFrontier");
-}
-
-export function isLegal(_s: State, _c: Candidate): boolean {
-  return notImplemented("isLegal");
-}
-
-export function select(_s: State, _scores: RecordedScores): Candidate | undefined {
-  return notImplemented("select");
-}
-
-export function projectResults(_s: State, _scope: Scope): ResultsView {
-  return notImplemented("projectResults");
-}
+export { makeStep, makeStepWith, step, initialState } from "./engine.js";
+export { deriveFrontier, isLegal, select } from "./frontier.js";
+export { haltFrontier, haltPreHolds } from "./halt.js";
+export { projectResults, nodeStatus } from "./project.js";
+export { fold, eventsOf, replay, parseEvents, serializeEvents, serializeState, stateHash, protectedHash, protectedOf } from "./replay.js";
+export { canonical, hashOf, hashText } from "./canonical.js";
+export { eventParses } from "./schema.js";
+export { sheetOf, subjectKey, structuralDeps, premises } from "./model.js";

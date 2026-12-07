@@ -6,7 +6,11 @@
     "typecheck": "tsc --noEmit -p .",
     "test": "vitest run",
     "fixtures:witness": "tsx scripts/gen-witness.ts",
-    "weaken": "node scripts/weaken.mjs"
+    "weaken": "node scripts/weaken.mjs",
+    "core:matrix": "tsx scripts/core-matrix.ts",
+    "core:guards": "tsx scripts/core-guard-sites.ts",
+    "fv03:evidence": "tsx scripts/fv03-evidence.ts",
+    "fv03:diff": "tsx scripts/fv03-differential.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

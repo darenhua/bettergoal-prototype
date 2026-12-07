@@ -148,13 +148,10 @@ describe("contract tables", () => {
   });
 });
 
-describe("core stub", () => {
-  it("importing core is safe; every entry point throws not implemented", () => {
+describe("core entry points (FV02 implements them; tests/core-*.test.ts exercise them)", () => {
+  it("importing core is safe and every entry point is a function", () => {
     expect(typeof makeStep(new Set(["fuel"]))).toBe("function");
-    expect(() => step(seedState, seedEvent)).toThrow(/not implemented/);
-    expect(() => deriveFrontier(seedState)).toThrow(/not implemented/);
-    expect(() => select(seedState, { by: "ev:x", scores: {} })).toThrow(/not implemented/);
-    expect(() => projectResults(seedState, { kind: "sheet", sheet: "sheet:root" })).toThrow(/not implemented/);
-    expect(() => isLegal(seedState, { id: "cand:x", op: "plan", target: { kind: "problem", ref: { id: "p:root", v: 1 } }, motivating: { id: "p:root", v: 1 }, requires: { slots: [], tier: "proposed" }, costBound: 1, deps: [], reviewDue: false, unblocks: 0 })).toThrow(/not implemented/);
+    for (const f of [step, deriveFrontier, isLegal, select, projectResults]) expect(typeof f).toBe("function");
+    expect(step(seedState, seedEvent).state.log.at(-1)!.disposition.kind).toBe("duplicate"); // the FV01 seed fixture already logged this seed event
   });
 });

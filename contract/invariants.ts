@@ -314,7 +314,7 @@ const ACTIVE = new Set(["queued", "running", "waiting"]);
 
 /** The root DAG is the one the seed event installed. */
 function rootDagId(s: State): DagId | undefined {
-  const e = s.log[0]?.event;
+  const e = s.log.find((x) => x.event.kind === "seed" && x.disposition.kind === "accepted")?.event;
   return e?.kind === "seed" ? e.payload.dag.id : undefined;
 }
 
@@ -946,7 +946,7 @@ export function invariantViolations(s: State): Violation[] {
       if (r.charged > r.envelope) flag("I09.6", `${r.id} charged beyond envelope`);
       if (r.state === "settled" && ACTIVE.has(s.agents[r.actor]?.status ?? "closed")) flag("I09.8", `${r.id} settled while ${r.actor} is active`);
     }
-    const seed = s.log[0]?.event;
+    const seed = s.log.find((x) => x.event.kind === "seed" && x.disposition.kind === "accepted")?.event;
     if (seed?.kind === "seed") {
       const fromReserve = rs.filter((r) => r.source === "reserve").reduce((a, r) => a + (r.state === "open" ? r.held : 0) + r.charged, 0);
       if (b.reserve + fromReserve !== seed.payload.budget.reserve) flag("I09.7", `reserve ${b.reserve} + reserve-sourced ${fromReserve} ≠ seeded ${seed.payload.budget.reserve}`);

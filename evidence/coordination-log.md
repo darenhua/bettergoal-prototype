@@ -19,3 +19,4 @@ Exit condition: FV09 is done, G4 has been reviewed by an independent agent, the 
 | 2026-12-07 | G0r4 | REVISE 1 blocking (integrate lacks current-contract-version check); committed 33e59ac. Coordinator decision: r5 review scoped to the r4 fix diff; any remaining reducer/oracle disagreements are caught empirically by FV03 oracle vs FV02 differential checks | |
 | 2026-12-07 | FV01r4 | verified (tsc 0, 286/286, weaken 141/141), committed d395c5f; G0 r5 (diff-scoped) dispatched | |
 | 2026-12-07 | G0 | PASS (r5) at 6650f72; FV02 + FV03 dispatched in parallel | |
+| 2026-12-07 | FV03 | returned; own lane 67/67 verified; committed 550292e (lane files only). Early differential vs core: 0 disagree, 1 probable core bug D-FV03-18 | |
