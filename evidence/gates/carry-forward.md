@@ -79,3 +79,15 @@ From "Additions to the carry-forward list" in `evidence/gates/G0-review-r4.md`, 
 | FV04 | S04: when a sheet is strengthened after a workspace node's work completed, the expected outcome is a replan (a new spawn pins `node.contract`), not an `integrate` with the old attempt | r4 B1 (D039), contract §4, §6, A15 | Open |
 | FV04 | S05: report artifacts made uncommittable by an orchestrator `refine` of an executor's output | r4 N1 (D040), contract §6.1 | Open |
 | FV07 | The `stale-commit-recheck` mutant must be killed on an `integrate` whose attempt is under an old contract version (I06.T1) | r4 B1 (D039) | v3.1 predicate; mutant run is open |
+
+## Additions from G0 round 5 (independent review of the v3.1 diff)
+
+From `evidence/gates/G0-review-r5.md` (verdict PASS). None of these blocks G0.
+
+| Phase | Item | Source | Status |
+|---|---|---|---|
+| Contract | Correct the trigger of the v3.1 replan rule. In §4, §6, A15, §18 and the D039 changelog row, replace "once a workspace-writing node's work has completed" with "once a workspace-writing node's sheet is refined", and drop "steering reaches only an active actor". `node.contract` is pinned in the DAG revision, `requestSpawn` pins it, `refine` cancels superseded actors, and no event changes an actor's contract | r5 F1 | Open (text) |
+| FV04 | S04: expect a replan after any strengthening of a workspace node's sheet, including one made before work starts. Count spawns made between the refine and the replan, because their attempts can never integrate | r5 F1 | Open |
+| FV05 | Property or clause: an agent spawned in a DAG revision has `assignment.contract = node.contract`. No predicate checks it today (r5 V1b is clean), and since v3.1 it decides whether a refined workspace node can integrate | r5 F2 | Open |
+| FV03 | Generate a `requestSpawn` whose assignment contract is not `node.contract` (expected `stale_contract`) | r5 F2 | Open |
+| FV05 | I06.T1 `integrate`: add conjuncts for attempt `completed`, attempt for the payload's node, and reservation purpose `work`, which the row or `haltFrontier`'s `workAttempts` require. Each needs a violating example | r5 F3 | Open |
