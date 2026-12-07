@@ -1,4 +1,4 @@
-// Independent reference oracle: the accept/reject prediction, from contract v3.1 §8.1 and §8.2.
+// Independent reference oracle: the accept/reject prediction, from contract v3.2 §8.1 and §8.2 (v3.3 adds text only).
 //
 // `predict(model, event)` walks the common preconditions in §8.1 order, then the kind's own list in
 // §8.2 column order. Every kind lists ALL its checks in order. A check the oracle does not model is an
@@ -143,7 +143,8 @@ function judgmentStampBad(m: M, e: any, j: any): boolean {
   const k = { assessor: String(key.assessor), version: Number(key.version), scopeTag: String(key.scopeTag) };
   if (e.actor.kind === "agent") {
     const ag = m.agents.get(e.actor.agent);
-    if (ag === undefined || ag.reviews === undefined) return false; // a non-reviewer's judgments: see rowRole in submitReturn (U)
+    if (ag === undefined) return false; // unknown sender: rule 7 decides
+    if (ag.reviews === undefined) return true; // D074: a non-reviewer has no stamped key, so any judgment it sends mismatches (rule 5)
     return !(j.assessor.kind === "agent" && j.assessor.agent === ag.id && stable(k) === stable(ag.reviews.key));
   }
   if (e.actor.kind === "verifier") {
@@ -212,6 +213,17 @@ const COMMON: Check[] = [
 
 // ---------- helpers for the per-kind lists ----------
 
+/** D075: one key may not sit under two assessor classes. */
+function classesOverlap(k: { reviewer: readonly any[]; verifier: readonly any[]; human: readonly any[] }): boolean {
+  const seen = new Set<string>();
+  for (const cls of [k.reviewer, k.verifier, k.human]) {
+    const mine = new Set<string>(cls.map((x: any) => `${x.assessor}/${x.version}/${x.scopeTag}`));
+    for (const key of mine) { if (seen.has(key)) return true; }
+    for (const key of mine) seen.add(key);
+  }
+  return false;
+}
+
 const bad = (cond: boolean, r: Reason): Reason | undefined => (cond ? r : undefined);
 const subj = (p: A) => p.subject;
 
@@ -234,11 +246,11 @@ function scopeDags(m: M, dagId: string): Set<string> {
 }
 
 function workAttempts(m: M, dag: A, node: string, contract: A): number {
-  const mine = [...m.attempts.values()].filter((t) => t.node.node === node && refKey(t.node.dag) === refKey(dag) && refKey(t.contract) === refKey(contract) && m.res.get(t.reservation)?.purpose === "work");
+  const mine = [...m.attempts.values()].filter((t) => t.node.node === node && t.node.dag.id === dag.id && refKey(t.contract) === refKey(contract) && m.res.get(t.reservation)?.purpose === "work");
   const open = [...m.res.values()].filter((r) => {
     if (r.purpose !== "work" || r.state !== "open") return false;
     const a = m.agents.get(r.actor);
-    return a !== undefined && a.assignment.node === node && refKey(a.assignment.dag) === refKey(dag) && refKey(a.assignment.contract) === refKey(contract) && ![...m.attempts.values()].some((t) => t.reservation === r.id);
+    return a !== undefined && a.assignment.node === node && a.assignment.dag.id === dag.id && refKey(a.assignment.contract) === refKey(contract) && ![...m.attempts.values()].some((t) => t.reservation === r.id);
   });
   return mine.length + open.length;
 }
@@ -302,10 +314,7 @@ export const commitChecks: Check[] = [
   },
   (m, e: A) => bad(!isCurrent(m, subj(e.payload)), "stale_version"),
   (m, e: A) => sheetChecksFor(m, subj(e.payload), e.payload.sheet, "commit"),
-  (m, e: A) => {
-    const pin = contractPin(m, subj(e.payload));
-    return bad(pin !== undefined && pin.v !== latestV(m, pin.id), "stale_contract");
-  },
+  // The judged contract is the sheet's current version by construction (§6.1, D060): the check cannot fail, so it is not modelled.
   (m, e: A) => bad(aggregate(m, subj(e.payload), e.payload.sheet).kind === "empty", "empty_contract"),
   (m, e: A) => depsFail(m, subj(e.payload)),
   (m, e: A) => {
@@ -353,10 +362,7 @@ export const integrateChecks: Check[] = [
   },
   (m, e: A) => bad(dagAt(m, e.payload.node.dag)?.content.workspace !== e.payload.workspace, "malformed_payload"),
   (m, e: A) => sheetChecksFor(m, nodeSubj(e), e.payload.sheet, "integrate"),
-  (m, e: A) => {
-    const pin = contractPin(m, nodeSubj(e));
-    return bad(pin !== undefined && pin.v !== latestV(m, pin.id), "stale_contract");
-  },
+  // (the judged-contract check is vacuous, D060; the attempt's contract being the sheet's current version is the real one, D039)
   (m, e: A) => {
     const a = attemptOf(m, e.payload);
     return bad(a !== undefined && a.contract.v !== latestV(m, a.contract.id), "stale_contract");
@@ -377,9 +383,93 @@ export const headOf = (m: M, ws: string): string | undefined => {
 const budgetOkForSpawn = (m: M, p: A, parentHeld: number): boolean =>
   p.purpose === "review" ? m.budget.reserve >= p.envelope || p.envelope <= parentHeld : p.envelope <= parentHeld;
 
+
+// ---------- the structural checks of a DAG revision (§8.2 `proposePlan`; the DAG branch of `refine`, D051) ----------
+
+function planOrder(_m: M, dag: A): Reason | undefined {
+  const nodes = dag.content.nodes;
+  const ids = new Set(nodes.map((n: A) => n.id));
+  if (ids.size !== nodes.length) return "malformed_payload";
+  if (nodes.some((n: A) => n.prerequisites.some((p: string) => !ids.has(p)))) return "prerequisite_cycle";
+  const state = new Map<string, number>();
+  const visit = (id: string): boolean => {
+    if (state.get(id) === 1) return true;
+    if (state.get(id) === 2) return false;
+    state.set(id, 1);
+    const n = nodes.find((x: A) => x.id === id);
+    const cyc = n.prerequisites.some((p: string) => visit(p));
+    state.set(id, 2);
+    return cyc;
+  };
+  return bad(nodes.some((n: A) => visit(n.id)), "prerequisite_cycle");
+}
+
+function planDelegation(m: M, e: A): Reason | undefined {
+  const dag = e.payload.dag ?? e.payload.next;
+  const a = agentOf(m, e);
+  if (dag.content.nodes.some((n: A) => n.childDag === dag.id || (a !== undefined && n.childDag === a.assignment.dag.id && dag.id !== a.assignment.dag.id))) return "delegation_cycle";
+  // §8.2 "no delegation cycle" over the current revisions, and "a second delegating node for one child DAG is delegation_cycle" (v3.2 choices)
+  const cur = new Map<string, string[]>();
+  for (const [id, vs] of m.art) { const last = vs[vs.length - 1]; if (id.startsWith("dag:") && last?.kind === "dag" && id !== dag.id) cur.set(id, last.content.nodes.flatMap((n) => (n.childDag !== undefined ? [n.childDag as string] : []))); }
+  cur.set(dag.id, dag.content.nodes.flatMap((n: A) => (n.childDag !== undefined ? [n.childDag as string] : [])));
+  const delegators = new Map<string, number>();
+  for (const kids of cur.values()) for (const k of kids) delegators.set(k, (delegators.get(k) ?? 0) + 1);
+  if ([...delegators.values()].some((n) => n > 1)) return "delegation_cycle";
+  const color = new Map<string, number>();
+  const visit = (id: string): boolean => {
+    if (color.get(id) === 2) return false;
+    if (color.get(id) === 1) return true;
+    color.set(id, 1);
+    const cyc = (cur.get(id) ?? []).some(visit);
+    color.set(id, 2);
+    return cyc;
+  };
+  return bad([...cur.keys()].some(visit), "delegation_cycle");
+}
+
+/** "workspace and aggregate sheet unique to this DAG, node sheets unique" and "a proposePlan sheet must be new (v1, unused ID)", "every node sheet of a new logical DAG must be new" (v3.2). */
+function planIdentity(m: M, dag: A, results: readonly A[], workspace: A): Reason | undefined {
+  const ids = results.map((r) => r.id);
+  if (new Set(ids).size !== ids.length) return "malformed_payload";
+  if (results.some((r) => r.v !== 1 || m.art.has(r.id))) return "malformed_payload";
+  const nodeSheets: string[] = dag.content.nodes.map((n: A) => n.results);
+  if (new Set(nodeSheets).size !== nodeSheets.length || nodeSheets.includes(dag.content.results)) return "malformed_payload";
+  const isNew = !m.art.has(dag.id);
+  if (isNew) {
+    if (workspace === undefined || workspace.id !== dag.content.workspace || workspace.v !== 1 || m.art.has(workspace.id)) return "malformed_payload";
+    const used = [...m.art.entries()].some(([id, vs]) => id.startsWith("dag:") && vs[0]?.kind === "dag" && (vs[0].content.workspace === workspace.id || vs[0].content.results === dag.content.results));
+    if (used) return "malformed_payload";
+    if (!ids.includes(dag.content.results) || nodeSheets.some((x) => !ids.includes(x))) return "malformed_payload";
+    if (!m.snapshots.has(workspace.content.head)) return "unknown_ref"; // D053: the head is an existing snapshot
+  } else {
+    if (workspace !== undefined) return "malformed_payload";
+    const first = m.art.get(dag.id)![0]!;
+    if (first.kind !== "dag" || dag.content.workspace !== first.content.workspace || dag.content.results !== first.content.results) return "malformed_payload";
+  }
+  return undefined;
+}
+
+/** D077: a node of the previous revision keeps its `results` sheet in the next one. */
+function planKeepsSheets(m: M, dag: A): Reason | undefined {
+  const vs = m.art.get(dag.id);
+  const prev = vs?.[vs.length - 1];
+  if (prev === undefined || prev.kind !== "dag") return undefined;
+  return bad(dag.content.nodes.some((n: A) => prev.content.nodes.some((o) => o.id === n.id && o.results !== n.results)), "weakens_criteria");
+}
+
+function planBudget(m: M, e: A, dag: A): Reason | undefined {
+  if (dag.content.nodes.reduce((sum: number, n: A) => sum + n.budget.compute, 0) > dag.content.budget.compute) return "budget_exceeded";
+  const a = agentOf(m, e);
+  const r = a === undefined ? undefined : m.res.get(a.reservation);
+  return bad(r !== undefined && dag.content.budget.deadline > r.deadline, "deadline_exceeds_parent");
+}
+
 const KIND: Record<string, Check[]> = {
   seed: [
-    (_m, e: A) => bad(e.payload.rootAgent.status !== "queued" || [e.payload.problem, e.payload.idea, e.payload.spec, e.payload.dag, e.payload.workspace, e.payload.trust].some((r: A) => r.v !== 1) || e.payload.results.some((r: A) => r.v !== 1), "malformed_payload"),
+    (m, e: A) => bad(e.payload.rootAgent.status !== "queued" || [e.payload.problem, e.payload.idea, e.payload.spec, e.payload.dag, e.payload.workspace, e.payload.trust].some((r: A) => r.v !== 1) || e.payload.results.some((r: A) => r.v !== 1)
+      || e.payload.policy.maxRetries < 1 // D065
+      || e.payload.fuel < m.used + (FUEL.seed) // D044: the seed's fuel is not below what the log charged, this event included
+      || classesOverlap(e.payload.policy.assessorKeys), "malformed_payload"), // D075
     // "consistent IDs" (§8.2 seed): the IDs the records use to name one another agree
     (_m, e: A) => {
       const p = e.payload;
@@ -396,6 +486,7 @@ const KIND: Record<string, Check[]> = {
   proposeProblem: [
     (m, e: A) => bad(e.payload.problem.cause?.kind === "motivated" && !subjectExists(m, e.payload.problem.cause.by), "unknown_ref"),
     (m, e: A) => bad(e.payload.problem.v !== latestV(m, e.payload.problem.id) + 1, "stale_version"),
+    (m, e: A) => bad(latestV(m, e.payload.problem.id) === 0 && e.payload.problem.cause?.kind !== "motivated", "malformed_payload"), // D050
     (m, e: A) => {
       const old = m.problems.get(e.payload.problem.id);
       const prev = old?.[old.length - 1];
@@ -432,8 +523,10 @@ const KIND: Record<string, Check[]> = {
         const old = sheetAt(m, t);
         const nx = e.payload.next;
         if (old === undefined || nx.kind !== "results") return undefined;
+        // D081: "keeps required slots" is the I05.1 definition: the same slot ID, kind, `required` and exactly the same key list, both ways
+        const sameKeys = (a: readonly A[], b: readonly A[]): boolean => a.every((k) => b.some((m) => stable(k) === stable(m))) && b.every((k) => a.some((m) => stable(k) === stable(m)));
         const lost = old.content.criteria.some((c) => !nx.content.criteria.some((n: A) => stable(n) === stable(c)))
-          || old.content.slots.some((s) => s.required && !nx.content.slots.some((n: A) => n.id === s.id && n.required));
+          || old.content.slots.some((s) => s.required && !nx.content.slots.some((n: A) => n.id === s.id && n.required && n.kind === s.kind && sameKeys(n.accepts, s.accepts)));
         return bad(lost, "weakens_criteria");
       }
       if (t.id.startsWith("p:")) {
@@ -445,63 +538,50 @@ const KIND: Record<string, Check[]> = {
     (m, e: A) => {
       const t = e.payload.target;
       const a = agentOf(m, e);
-      if (t.id.startsWith("trust:")) return "role_not_permitted"; // only root refines a Trust Log
+      if (t.id.startsWith("trust:")) return bad(e.actor.kind !== "root", "role_not_permitted"); // only root refines a Trust Log
+      if (t.id.startsWith("ws:")) return "role_not_permitted"; // nobody refines a Workspace: only `integrate` mints one (D051)
       if (a?.role === "executor") {
         const old = m.art.get(t.id)?.[t.v - 1];
         return bad(!(old?.kind === "other" && old.authoredBy.kind === "agent" && old.authoredBy.agent === a.id), "role_not_permitted");
       }
       return undefined;
     },
+    // D051: a DAG revision made by `refine` passes proposePlan's structural checks
+    (m, e: A) => (e.payload.next.kind === "dag" ? planOrder(m, e.payload.next) : undefined),
+    (m, e: A) => (e.payload.next.kind === "dag" ? planDelegation(m, e) : undefined),
+    (m, e: A) => (e.payload.next.kind === "dag" ? planIdentity(m, e.payload.next, [], undefined) : undefined),
+    (m, e: A) => (e.payload.next.kind === "dag" ? planKeepsSheets(m, e.payload.next) : undefined),
+    (m, e: A) => (e.payload.next.kind === "dag" ? planBudget(m, e, e.payload.next) : undefined),
     U("stale_dependency"),
   ],
   proposePlan: [
     (m, e: A) => bad(evidenceMissing(m, e.payload.evidence), "unknown_ref"),
     (m, e: A) => {
       const a = agentOf(m, e);
-      const dag = e.payload.dag;
-      if (a === undefined) return undefined;
-      const exists = m.art.has(dag.id);
-      if (!exists) return undefined; // a new logical DAG is permitted
-      return bad(!scopeDags(m, a.assignment.dag.id).has(dag.id), "role_not_permitted");
+      if (a === undefined || !m.art.has(e.payload.dag.id)) return undefined; // a new logical DAG is permitted
+      return bad(!scopeDags(m, a.assignment.dag.id).has(e.payload.dag.id), "role_not_permitted");
     },
     (m, e: A) => bad(e.payload.dag.v !== latestV(m, e.payload.dag.id) + 1, "stale_version"),
-    (_m, e: A) => {
-      const nodes = e.payload.dag.content.nodes;
-      const ids = new Set(nodes.map((n: A) => n.id));
-      if (ids.size !== nodes.length) return "malformed_payload";
-      if (nodes.some((n: A) => n.prerequisites.some((p: string) => !ids.has(p)))) return "prerequisite_cycle";
-      const state = new Map<string, number>();
-      const visit = (id: string): boolean => {
-        if (state.get(id) === 1) return true;
-        if (state.get(id) === 2) return false;
-        state.set(id, 1);
-        const n = nodes.find((x: A) => x.id === id);
-        const cyc = n.prerequisites.some((p: string) => visit(p));
-        state.set(id, 2);
-        return cyc;
-      };
-      return bad(nodes.some((n: A) => visit(n.id)), "prerequisite_cycle");
-    },
-    (m, e: A) => {
-      const a = agentOf(m, e);
-      const dag = e.payload.dag;
-      return bad(dag.content.nodes.some((n: A) => n.childDag === dag.id || (a !== undefined && n.childDag === a.assignment.dag.id && dag.id !== a.assignment.dag.id)), "delegation_cycle");
-    },
-    U("malformed_payload"),
-    (_m, e: A) => bad(e.payload.dag.content.nodes.reduce((s: number, n: A) => s + n.budget.compute, 0) > e.payload.dag.content.budget.compute, "budget_exceeded"),
-    (m, e: A) => {
-      const a = agentOf(m, e);
-      const r = a === undefined ? undefined : m.res.get(a.reservation);
-      return bad(r !== undefined && e.payload.dag.content.budget.deadline > r.deadline, "deadline_exceeds_parent");
-    },
+    (m, e: A) => planOrder(m, e.payload.dag),
+    (m, e: A) => planDelegation(m, e),
+    (m, e: A) => planIdentity(m, e.payload.dag, e.payload.results, e.payload.workspace),
+    (m, e: A) => planKeepsSheets(m, e.payload.dag), // D077
+    U("malformed_payload"), // identity details the contract writes only as "unique": node/sheet scope and pin agreement (the parser, §18)
+    (m, e: A) => planBudget(m, e, e.payload.dag),
     U("stale_dependency"),
   ],
   requestSpawn: [
+    // Refs are existence-checked; the assignment's node is scope-checked (D056, D069), so an unknown node is not `unknown_ref`
     (m, e: A) => {
       const p = e.payload;
-      return bad(!refExists(m, p.assignment.dag) || nodeAt(m, p.assignment.dag, p.assignment.node) === undefined || !refExists(m, p.assignment.contract) || !refExists(m, p.assignment.problem) || !refExists(m, p.assignment.idea) || !m.snapshots.has(p.baseSnapshot) || p.inputRefs.some((r: A) => !refExists(m, r)) || (p.reviews !== undefined && p.reviews.agent !== undefined && !m.agents.has(p.reviews.agent)), "unknown_ref");
+      return bad(!refExists(m, p.assignment.dag) || !refExists(m, p.assignment.contract) || !refExists(m, p.assignment.problem) || !refExists(m, p.assignment.idea) || !m.snapshots.has(p.baseSnapshot) || p.inputRefs.some((r: A) => !refExists(m, r)) || (p.reviews !== undefined && p.reviews.agent !== undefined && !m.agents.has(p.reviews.agent)), "unknown_ref");
     },
-    (m, e: A) => bad(!scopeDags(m, agentOf(m, e)!.assignment.dag.id).has(e.payload.assignment.dag.id), "role_not_permitted"),
+    // D056: the node belongs to the current revision of a DAG in the sender's scope
+    (m, e: A) => {
+      const p = e.payload;
+      const inScope = scopeDags(m, agentOf(m, e)!.assignment.dag.id).has(p.assignment.dag.id) && p.assignment.dag.v === latestV(m, p.assignment.dag.id) && nodeAt(m, p.assignment.dag, p.assignment.node) !== undefined;
+      return bad(!inScope, "role_not_permitted");
+    },
     (m, e: A) => {
       const n = nodeAt(m, e.payload.assignment.dag, e.payload.assignment.node);
       return bad(n !== undefined && refKey(n.contract) !== refKey(e.payload.assignment.contract), "stale_contract");
@@ -570,6 +650,7 @@ const KIND: Record<string, Check[]> = {
       const r = m.res.get(a.reservation);
       return bad(dag === undefined || s.workspace !== dag.content.workspace || r === undefined || s.parent !== r.baseSnapshot, "snapshot_lineage");
     },
+    (m, e: A) => artifactsBad(m, e.payload.artifacts), // D052
     U("stale_dependency"),
   ],
   reportDivergence: [(m, e: A) => bad(agentOf(m, e)!.parent === undefined, "invalid_lifecycle")],
@@ -587,6 +668,14 @@ const KIND: Record<string, Check[]> = {
   ackSteering: [
     (m, e: A) => bad(![...m.mail.values()].flat().some((x) => x.id === e.payload.message), "unknown_ref"),
     (m, e: A) => bad(!(m.mail.get(agentOf(m, e)!.id) ?? []).some((x) => x.id === e.payload.message && x.kind === "steer" && !x.delivered), "invalid_lifecycle"),
+    // D064: a waiting sender keeps an active child or another undelivered message
+    (m, e: A) => {
+      const a = agentOf(m, e)!;
+      if (a.status !== "waiting") return undefined;
+      const kids = a.children.some((c) => { const x = m.agents.get(c); return x !== undefined && isActive(x); });
+      const others = (m.mail.get(a.id) ?? []).some((x) => !x.delivered && x.id !== e.payload.message);
+      return bad(!(kids || others), "invalid_lifecycle");
+    },
   ],
   submitReturn: [
     (m, e: A) => bad(!m.res.has(e.payload.reservation) || (e.payload.judgments as A[]).some((j) => evidenceMissing(m, j.evidence ?? [])), "unknown_ref"),
@@ -601,26 +690,41 @@ const KIND: Record<string, Check[]> = {
       if (a.role !== "reviewer" || a.reviews === undefined) return "role_not_permitted";
       return bad(js.some((j) => stable(j.subject) !== stable(a.reviews!.target) || refKey(j.contract) !== refKey(a.assignment.contract)), "role_not_permitted");
     },
+    (m, e: A) => bad((e.payload.judgments as any[]).length > 0 && (e.payload.judgments as any[]).some((j) => vetoOnAccepted(m, j)), "invalid_lifecycle"), // D080
     (m, e: A) => {
       const a = agentOf(m, e)!;
       const js = e.payload.judgments as any[];
       return bad(js.some((j) => j.assessor.kind !== "agent" || j.assessor.agent !== a.id || (a.reviews !== undefined && stable(j.assessorKey) !== stable(a.reviews.key))), "self_judgment");
     },
+    // v3.2 choices: a candidate snapshot's `attempt` is the return's attempt (`malformed_payload`) and it names the DAG's workspace and the reservation's base (`snapshot_lineage`)
+    (_m, e: A) => bad(e.payload.candidateSnapshot !== undefined && e.payload.candidateSnapshot.attempt !== e.payload.attempt, "malformed_payload"),
     (m, e: A) => {
       const s = e.payload.candidateSnapshot;
       const r = m.res.get(e.payload.reservation)!;
-      return bad(s !== undefined && s.parent !== r.baseSnapshot, "snapshot_lineage");
+      const ws = dagAt(m, agentOf(m, e)!.assignment.dag)?.content.workspace;
+      return bad(s !== undefined && (s.parent !== r.baseSnapshot || s.workspace !== ws), "snapshot_lineage");
     },
+    (m, e: A) => artifactsBad(m, e.payload.artifacts), // D052
   ],
   recordJudgment: [
     (m, e: A) => bad(!subjectExists(m, e.payload.judgment.subject) || evidenceMissing(m, e.payload.judgment.evidence), "unknown_ref"),
     (m, e: A) => bad(sheetOf(m, e.payload.judgment.subject) !== e.payload.judgment.contract.id, "malformed_payload"),
+    // D061: an applicable reject or uncertain on a required slot of a valid accepted subject, under its basis contract
+    (m, e: A) => {
+      const j = e.payload.judgment;
+      if (j.verdict === "accept") return undefined;
+      const st = standingOf(m, j.subject);
+      if (st === undefined || st.tier !== "accepted" || st.invalid !== undefined || st.basis === undefined) return undefined;
+      if (refKey(st.basis.contract) !== refKey(j.contract)) return undefined;
+      const slot = sheetAt(m, j.contract)?.content.slots.find((x) => x.id === j.slot);
+      return bad(slot !== undefined && slot.required && applicable(m, j, slot, j.subject), "invalid_lifecycle");
+    },
   ],
   commit: commitChecks,
   integrate: integrateChecks,
   falsify: [
     (m, e: A) => bad(!subjectExists(m, e.payload.subject) || !subjectExists(m, e.payload.experiment), "unknown_ref"),
-    (m, e: A) => bad(standingOf(m, e.payload.subject)?.invalid?.kind === "falsified", "invalid_lifecycle"),
+    (m, e: A) => bad(isInvalid(m, e.payload.subject), "invalid_lifecycle"), // D048: an invalidation is never overwritten
     (m, e: A) => bad(!validAccepted(m, e.payload.experiment) || keyOf(e.payload.experiment) === keyOf(e.payload.subject), "stale_dependency"),
     (m, e: A) => {
       const auth = e.payload.authority as string[];
@@ -675,12 +779,30 @@ const KIND: Record<string, Check[]> = {
       const it = m.items.get(e.payload.review)!;
       return bad(e.payload.answers.some((a: A) => !it.questions.some((q) => q.id === a.question && q.status === "open")), "invalid_lifecycle");
     },
+    (m, e: A) => bad(e.payload.answers.some((a: A) => vetoOnAccepted(m, a.judgment)), "invalid_lifecycle"), // D080
   ],
   halt: [
     (_m, e: A) => bad(e.payload.reason === "fuel_exhausted", "malformed_payload"),
     (m, e) => bad(!haltBefore(m, e), "invalid_lifecycle"),
   ],
 };
+
+/** D061, D080: the judgment is an applicable reject or uncertain on a required slot of a valid accepted subject, under its basis contract (I04.3). */
+function vetoOnAccepted(m: M, j: A): boolean {
+  if (j.verdict === "accept") return false;
+  const st = standingOf(m, j.subject);
+  if (st === undefined || st.tier !== "accepted" || st.invalid !== undefined || st.basis === undefined) return false;
+  if (refKey(st.basis.contract) !== refKey(j.contract)) return false;
+  const slot = sheetAt(m, j.contract)?.content.slots.find((x) => x.id === j.slot);
+  return slot !== undefined && slot.required && applicable(m, j, slot, j.subject);
+}
+
+/** D052 and §5: executor and orchestrator artifacts are kind `other`, each a new version (`latest + 1`, `previous` naming v − 1). */
+function artifactsBad(m: M, arts: readonly A[]): Reason | undefined {
+  for (const a of arts) if (a.kind !== "other") return "malformed_payload";
+  for (const a of arts) if (a.v !== latestV(m, a.id) + 1 || (a.previous !== undefined && !(a.v > 1 && a.previous.id === a.id && a.previous.v === a.v - 1))) return "stale_version";
+  return undefined;
+}
 
 const evidenceMissing = (m: M, refs: readonly A[]): boolean => refs.some((r) => !isRef(r) || !refExists(m, r));
 function subjectOfR(r: A): any { return r.id.startsWith("p:") ? { kind: "problem", ref: r } : r.id.startsWith("i:") ? { kind: "idea", ref: r } : { kind: "artifact", ref: r }; }
@@ -728,13 +850,7 @@ export function predict(m: M, e: Event): Prediction {
   const kindChecks = KIND[e.kind] ?? [];
   // Step 8 (refs) and step 9 (stale_dependency of appended records) live inside each kind's list.
   const k = walk(kindChecks, m, e);
-  // ReviewItem.due has no source in the contract (defect D051): after a tick the reducer may hold a requestReview the oracle does not know of.
-  if (!("reason" in k) && e.kind === "halt" && (m.tickSeen || m.wakeToInactive) && (e.payload as A).reason !== "root_accepted" && (e.payload as A).reason !== "cancelled" && (e.payload as A).reason !== "deadline" && (e.payload as A).reason !== "budget_exhausted") k.partial.push("invalid_lifecycle");
-  if ("reason" in k) {
-    // A non-reviewer's judgments: §8.1 step 5 (stamp) and the submitReturn row both apply; the text orders them but names no stamp for a non-reviewer (defect D046).
-    const nonReviewer = e.kind === "submitReturn" && agentOf(m, e)?.reviews === undefined && (e.payload as A).judgments.length > 0;
-    return { verdict: "reject", reason: k.reason, orEarlier: nonReviewer && k.reason === "role_not_permitted" ? [...k.orEarlier, "self_judgment"] : k.orEarlier, fuel: cost };
-  }
+  if ("reason" in k) return { verdict: "reject", reason: k.reason, orEarlier: k.orEarlier, fuel: cost };
   return { verdict: "accept", fuel: cost, partial: k.partial };
 }
 

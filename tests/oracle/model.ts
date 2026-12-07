@@ -39,20 +39,19 @@ export type M = {
   /** Effects emitted by the last applied event, in order (the toy step renders them). */
   emitted: PE[];
   revocations: Map<string, unknown>;
-  tickSeen: boolean;
-  /** A wake was emitted to an actor that was already inactive: §10 does not say whether it stays pending (D052). */
-  wakeToInactive: boolean;
+  /** Σ of the fuel every processed event charged so far (§7, §8.6: the seed's `remaining` is its `fuel` minus this). */
+  used: number;
 };
 
 export function emptyModel(): M {
   return {
-    seeded: false, clock: 0, fuel: { initial: 0, remaining: 0 },
+    seeded: false, clock: 0, fuel: { initial: Number.MAX_SAFE_INTEGER, remaining: Number.MAX_SAFE_INTEGER },
     budget: { initial: 0, free: 0, reserve: 0, spent: 0, reserveSeed: 0 }, slots: { capacity: 0, holders: [] },
     policy: { rules: [], maxRetries: 0, maxDepth: 0, reviewReserveMin: 0, assessorKeys: { reviewer: [], verifier: [], human: [] } },
     logIds: new Set(), usedIds: new Set(), rootDag: "",
     problems: new Map(), ideas: new Map(), art: new Map(), judgments: new Map(), standing: new Map(),
     snapshots: new Map(), integrations: new Map(), quals: new Map(), revoked: new Set(),
-    agents: new Map(), mail: new Map(), res: new Map(), attempts: new Map(), items: new Map(), pending: [], emitted: [], revocations: new Map(), tickSeen: false, wakeToInactive: false,
+    agents: new Map(), mail: new Map(), res: new Map(), attempts: new Map(), items: new Map(), pending: [], emitted: [], revocations: new Map(), used: 0,
   };
 }
 

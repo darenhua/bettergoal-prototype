@@ -28,12 +28,12 @@ Labels: reject = the first failing precondition names a reason; duplicate = a re
 | `dag_no_independent` | carry-forward r3 N5 | 100 | 200 | 100 | 0 | 100 | 0 | 200/200 | `####` |
 | `reviewer_impersonation` | carry-forward r3 | 300 | 300 | 300 | 0 | 0 | 0 | 300/300 | `###########` |
 | `falsify_uncertainty` | carry-forward r3 | 100 | 200 | 100 | 0 | 100 | 0 | 200/200 | `####` |
-| `seed_two_class` | carry-forward r3 N6 P5 | 100 | 100 | 0 | 0 | 0 | 100 | 100/100 | `####` |
+| `seed_two_class` | carry-forward r3 N6 P5 | 100 | 100 | 100 | 0 | 0 | 0 | 100/100 | `####` |
 | `free_identity` | carry-forward r3 N6 P7 | 200 | 200 | 200 | 0 | 0 | 0 | 200/200 | `########` |
 | `spawn_contract_mismatch` | carry-forward r5 F2 | 200 | 300 | 200 | 0 | 100 | 0 | 300/300 | `########` |
 | `refine_after_work` | carry-forward r4 B1 | 100 | 200 | 100 | 0 | 100 | 0 | 200/200 | `####` |
 | `resource_exhaustion` | extra | 500 | 3313 | 600 | 0 | 2713 | 0 | 3313/3313 | `###################` |
-| `weakening` | extra | 200 | 300 | 200 | 0 | 100 | 0 | 300/300 | `########` |
+| `weakening` | extra | 400 | 700 | 400 | 0 | 200 | 100 | 700/700 | `###############` |
 | `plan_cycle` | extra | 100 | 100 | 100 | 0 | 0 | 0 | 100/100 | `####` |
 | `snapshot_lineage` | extra | 100 | 100 | 100 | 0 | 0 | 0 | 100/100 | `####` |
 | `race` | extra (S08) | 200 | 800 | 200 | 0 | 600 | 0 | 800/800 | `########` |
@@ -44,7 +44,7 @@ Labels: reject = the first failing precondition names a reason; duplicate = a re
 | `seed_abuse` | extra | 400 | 400 | 400 | 0 | 0 | 0 | 400/400 | `###############` |
 | `stale_pin` | extra | 200 | 300 | 200 | 0 | 100 | 0 | 300/300 | `########` |
 
-Total: 8308 instances, 13221 labelled steps, 13221 agreed, 0 mismatched.
+Total: 8508 instances, 13621 labelled steps, 13621 agreed, 0 mismatched.
 
 ## What each class generates
 
@@ -68,12 +68,12 @@ Total: 8308 instances, 13221 labelled steps, 13221 agreed, 0 mismatched.
 - `dag_no_independent` (DAG commit without independent evidence): an aggregate accept whose only evidence is a node's own output
 - `reviewer_impersonation` (a reviewer judging under another key, assessor or target): a reviewer judging under the test runner's key; a reviewer judging as another agent; a reviewer judging a subject other than its review target
 - `falsify_uncertainty` (falsify citing an uncertainty finding): a falsification citing an uncertainty finding
-- `seed_two_class` (a seed whose policy lists one key under two assessor classes): one key listed under two assessor classes
+- `seed_two_class` (a seed whose policy lists one key under two assessor classes): one key listed under two assessor classes (D075: contract v3.3 requires disjoint classes)
 - `free_identity` (a verifier or human judgment under a free identity string): a test-runner judgment under another verifier id; a human judgment under the id mallory
 - `spawn_contract_mismatch` (requestSpawn whose assignment contract is not node.contract): an assignment pinning a contract that is not the node's; r5 F2: a spawn pinning the refined sheet version while the node still carries v1
 - `refine_after_work` (a sheet refined after work completed, then integrate): N-B/N-C: a sheet refined after work completed; integrate must say stale_contract
 - `resource_exhaustion` (budget, deadline, retry, depth, worker-slot and fuel limits): a child deadline past its parent's; the retry bound; the worker slot bound; the depth bound; fuel runs out, then the run is halted
-- `weakening` (an orchestrator refine that drops a required slot): an orchestrator drops a required slot; a replan that pins a sheet with no required slot, then a spawn that must refuse
+- `weakening` (an orchestrator refine that drops a required slot): an orchestrator drops a required slot; a replan that re-points a node at a sheet with no required slot (D077: refused), then a spawn on the revision that does not exist; a replan that adds a node whose new sheet has no required slot, then a spawn that must refuse; root strengthens a sheet, then a replan re-pins the node to the old version
 - `plan_cycle` (prerequisite cycle in a replan): two nodes that need each other
 - `snapshot_lineage` (a snapshot whose parent is not the reservation base): a checkpoint snapshot that does not descend from the reservation base
 - `race` (an integrate on a moved head, or outside the allowed writes): a second branch on the same base after the first integrated; a candidate that writes outside its node's allowed writes
@@ -88,11 +88,11 @@ Total: 8308 instances, 13221 labelled steps, 13221 agreed, 0 mismatched.
 
 | Reason | Class | Labelled rejections |
 |---|---|---:|
-| `malformed_payload` | malformed | 1100 |
+| `malformed_payload` | malformed | 1200 |
 | `wrong_actor_kind` | malformed | 100 |
 | `already_seeded` | precondition | 100 |
 | `not_seeded` | precondition | 100 |
-| `unknown_ref` | unknown_ref | 800 |
+| `unknown_ref` | unknown_ref | 900 |
 | `role_not_permitted` | unauthorized | 460 |
 | `not_parent` | unauthorized | 200 |
 | `reviewer_write` | unauthorized | 300 |
@@ -116,7 +116,7 @@ Total: 8308 instances, 13221 labelled steps, 13221 agreed, 0 mismatched.
 | `retry_limit` | resource | 100 |
 | `depth_limit` | resource | 100 |
 | `fuel_exhausted` | resource | 100 |
-| `weakens_criteria` | integrity | 100 |
+| `weakens_criteria` | integrity | 200 |
 | `prerequisite_cycle` | integrity | 100 |
 | `delegation_cycle` | integrity | 100 |
 | `write_outside_target` | integrity | 100 |

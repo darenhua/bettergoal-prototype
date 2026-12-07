@@ -1,0 +1,159 @@
+{
+ "report": {
+  "shape": {
+   "depth": 5,
+   "fanout": 3,
+   "leaves": 2,
+   "expectedFrames": 1092
+  },
+  "frames": 1092,
+  "orchestrators": 364,
+  "executors": 728,
+  "maxDelegationDepth": 6,
+  "slotCapacity": 4,
+  "peakRunnable": 4,
+  "slotDeferrals": 1445,
+  "peakWaiting": 364,
+  "peakQueued": 485,
+  "dagsCreated": 363,
+  "dagRevisions": 121,
+  "events": 5581,
+  "accepted": 5581,
+  "rejected": 0,
+  "duplicates": 0,
+  "effectsEmitted": {
+   "dispatchTurn": 1456,
+   "wake": 1091,
+   "halted": 1
+  },
+  "finalPendingEffects": [
+   "halted"
+  ],
+  "fuelUsed": 6065,
+  "fuelInitial": 1000000000,
+  "computeSpent": 1092,
+  "endReason": "no_legal_action",
+  "elapsedMs": 99469.67559500001,
+  "msPerEvent": 17.822912667084754,
+  "stepMs": 6442.37348600031,
+  "clauses": {
+   "cadence": "state clauses on every event for the first 300 events, then on every 10-th event (index ≡ 0 mod 10), and on the final state; transition clauses on the same events",
+   "checkFirst": 300,
+   "checkEvery": 10,
+   "stateChecks": 829,
+   "transitionChecks": 829,
+   "transitionChecksByKind": {
+    "seed": 1,
+    "dispatch": 159,
+    "proposePlan": 135,
+    "requestSpawn": 209,
+    "yield": 81,
+    "submitReturn": 122,
+    "settle": 121,
+    "halt": 1
+   },
+   "finalStateChecked": true,
+   "violations": [],
+   "ms": 85931.20941700015
+  },
+  "cost": [
+   {
+    "fromEvent": 0,
+    "toEvent": 697,
+    "agents": 270,
+    "stepMsPerEvent": 0.6606416532951626,
+    "checks": 340,
+    "stateMsPerCheck": 2.3984769823528254,
+    "transitionMsPerCheck": 17.82265291176477
+   },
+   {
+    "fromEvent": 698,
+    "toEvent": 1395,
+    "agents": 536,
+    "stepMsPerEvent": 1.441459979942667,
+    "checks": 70,
+    "stateMsPerCheck": 14.110380299999868,
+    "transitionMsPerCheck": 79.6203959857143
+   },
+   {
+    "fromEvent": 1396,
+    "toEvent": 2093,
+    "agents": 780,
+    "stepMsPerEvent": 0.9429498051576487,
+    "checks": 70,
+    "stateMsPerCheck": 23.467675399999955,
+    "transitionMsPerCheck": 111.82581075714276
+   },
+   {
+    "fromEvent": 2094,
+    "toEvent": 2791,
+    "agents": 1014,
+    "stepMsPerEvent": 0.8654535042980757,
+    "checks": 70,
+    "stateMsPerCheck": 29.245812614286322,
+    "transitionMsPerCheck": 122.37182662857158
+   },
+   {
+    "fromEvent": 2792,
+    "toEvent": 3489,
+    "agents": 1092,
+    "stepMsPerEvent": 0.9925152392550126,
+    "checks": 69,
+    "stateMsPerCheck": 37.870956347826315,
+    "transitionMsPerCheck": 132.17550510144983
+   },
+   {
+    "fromEvent": 3490,
+    "toEvent": 4187,
+    "agents": 1092,
+    "stepMsPerEvent": 1.0737803896846374,
+    "checks": 70,
+    "stateMsPerCheck": 38.185435857142146,
+    "transitionMsPerCheck": 141.8943657285716
+   },
+   {
+    "fromEvent": 4188,
+    "toEvent": 4885,
+    "agents": 1092,
+    "stepMsPerEvent": 1.1753823022924728,
+    "checks": 70,
+    "stateMsPerCheck": 37.349773528571575,
+    "transitionMsPerCheck": 149.1033719428576
+   },
+   {
+    "fromEvent": 4886,
+    "toEvent": 5580,
+    "agents": 1092,
+    "stepMsPerEvent": 2.08654653237437,
+    "checks": 70,
+    "stateMsPerCheck": 46.9369682714289,
+    "transitionMsPerCheck": 167.64274602857228
+   }
+  ],
+  "oracle": {
+   "run": true,
+   "ok": true,
+   "eventsCompared": 5581,
+   "counts": {
+    "agree": 5581,
+    "abstained": 0,
+    "class_only": 0,
+    "disagree": 0,
+    "projection": 0,
+    "threw": 0,
+    "protocol": 0
+   },
+   "ms": 6114.236055999994,
+   "compared": "every event's disposition (accept, or reject with the exact reason, or duplicate) and its fuel charge, then after the last event the six projections (control, budget with conservation, ownership, actor tree, authority, workspace heads)"
+  },
+  "findings": []
+ },
+ "finalStateSha256": "b345eea223c570c8c5d1ddc59b2b35bebf19ba8021c17e646b00f3e5d2c88d14",
+ "replayHashOk": true,
+ "restartCutsOk": true,
+ "cuts": [
+  558,
+  2790,
+  5022
+ ]
+}

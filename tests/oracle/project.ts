@@ -26,7 +26,7 @@ type At = { id: string; agent: string; reservation: string; node: { dag: { id: s
 type Msg = { id: string; kind: string; delivered: boolean };
 type St = { tier: string; invalid?: { kind: string } };
 type Ws = { content: { head: string } };
-type It = { status: string; questions: readonly { id: string; status: string }[] };
+type It = { status: string; due: number; questions: readonly { id: string; status: string }[] };
 
 type Raw = {
   clock: number; fuel: number; halt: string | null; initial: number; free: number; reserve: number; spent: number;
@@ -42,7 +42,7 @@ function shape(r: Raw): Projection {
   return {
     control: {
       clock: r.clock, fuel: r.fuel, halt: r.halt,
-      reviewItems: Object.fromEntries(r.items.map(([id, it]) => [id, `${it.status === "decided" || it.status === "blocked" ? it.status : "open"}/${sorted(it.questions.filter((q) => q.status === "open").map((q) => q.id)).join(",")}`])),
+      reviewItems: Object.fromEntries(r.items.map(([id, it]) => [id, `${it.status}@${it.due}/${sorted(it.questions.filter((q) => q.status === "open").map((q) => q.id)).join(",")}`])),
       effects: sorted(r.effects),
     },
     budget: {
@@ -52,8 +52,8 @@ function shape(r: Raw): Projection {
     },
     ownership: {
       reservationOwner: Object.fromEntries(r.res.map((x) => [x.id, `${x.actor}<-${x.source === "parent" ? (x.parent ?? "") : ""}`])),
-      // keyed by reservation: an actor has one attempt, and `fail` mints no attempt ID in the contract (defect D048)
-      attemptOwner: Object.fromEntries(r.attempts.map((x) => [x.reservation, `${x.agent}/${x.reservation}/${rk(x.node.dag)}:${x.node.node}/${x.outcome}/${x.actual}/${x.disposition}`])),
+      // keyed by reservation (an actor has one attempt); the attempt ID is part of the value, so `fail`'s minted `at:ev:x` (D047) is compared
+      attemptOwner: Object.fromEntries(r.attempts.map((x) => [x.reservation, `${x.id}/${x.agent}/${x.reservation}/${rk(x.node.dag)}:${x.node.node}/${x.outcome}/${x.actual}/${x.disposition}`])),
       slotHolders: sorted(r.holders),
       mailboxes: Object.fromEntries(r.mail.filter(([, l]) => l.length > 0).map(([a, l]) => [a, sorted(l.map((x) => `${x.id}:${x.kind}:${x.delivered}`)).join(",")])),
     },
@@ -70,7 +70,6 @@ const maybe = <T>(x: T | undefined): T[] => (x === undefined ? [] : [x]);
 
 export function projectModel(m: M): Projection {
   const peStr = (p: PE): string => peKey(p);
-  const live = (id: string | undefined): boolean => { const a = m.agents.get(id ?? ""); return a !== undefined && ["queued", "running", "waiting"].includes(a.status); };
   return shape({
     clock: m.clock, fuel: m.fuel.remaining, halt: m.halt ?? null, initial: m.budget.initial, free: m.budget.free, reserve: m.budget.reserve, spent: m.budget.spent,
     res: [...m.res.values()] as unknown as Res[], agents: [...m.agents.values()] as unknown as Ag[], holders: m.slots.holders,
@@ -78,14 +77,12 @@ export function projectModel(m: M): Projection {
     mail: [...m.mail.entries()] as unknown as [string, Msg[]][], standing: [...m.standing.entries()] as unknown as [string, St][],
     workspaces: [...m.art.entries()].filter(([id]) => id.startsWith("ws:")) as unknown as [string, Ws[]][],
     integrations: [...m.integrations.values()] as unknown as { id: string; base: string; candidate: string }[],
-    items: [...m.items.entries()] as unknown as [string, It][], effects: m.pending.filter((p) => p.kind !== "wake" || live(p.agent)).map(peStr),
+    items: [...m.items.entries()] as unknown as [string, It][], effects: m.pending.map(peStr),
   });
 }
 
 export function projectState(s: State): Projection {
-  const liveWake = (e: { agent?: string }): boolean => { const a = (s.agents as Record<string, { status: string } | undefined>)[e.agent ?? ""]; return a !== undefined && ["queued", "running", "waiting"].includes(a.status); };
-  const tickCaused = (cause: string): boolean => s.log.some((l) => l.event.id === cause && l.event.kind === "tick");
-  const effects = s.pendingEffects.filter((e) => !(e.kind === "requestReview" && tickCaused(e.cause)) && !(e.kind === "wake" && !liveWake(e))).map((e) => {
+  const effects = s.pendingEffects.map((e) => {
     const x = e as unknown as Record<string, unknown>;
     switch (e.kind) {
       case "dispatchTurn": return peKey({ kind: "dispatchTurn", agent: String(x.agent) });

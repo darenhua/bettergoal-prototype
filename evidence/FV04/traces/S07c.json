@@ -1,0 +1,1329 @@
+{
+ "scenario": "S07c",
+ "title": "Trust: widening a revoked slot",
+ "designated": {
+  "kind": "accepted",
+  "subject": "artifact:dag:root@1"
+ },
+ "required": [],
+ "reached": true,
+ "finalHalt": "root_accepted",
+ "finalStateSha256": "f1889206f5e5527786b81c5d68de04732b8d980e3f5c2684d84b4836db9d16db",
+ "events": 19,
+ "marks": {
+  "dispatchNeon": 1,
+  "spawn-impl": 2,
+  "dispatch-impl": 3,
+  "return-impl": 4,
+  "verify-impl": 5,
+  "settle-impl": 6,
+  "spawn-codex": 7,
+  "dispatch-codex": 8,
+  "return-codex": 9,
+  "settle-codex": 10,
+  "integrate-impl": 11,
+  "judgeDag1": 12,
+  "commitDag1": 13,
+  "revoke": 14,
+  "widenSheet": 15,
+  "returnNeon": 16,
+  "settleNeon": 17,
+  "halt": 18
+ },
+ "negatives": [
+  {
+   "name": "skip the human's judgment of dag@1: the commit is refused",
+   "drop": [
+    "judgeDag1"
+   ],
+   "gate": "commitDag1",
+   "expected": "missing_required_slot",
+   "actual": "missing_required_slot",
+   "refused": true,
+   "designatedReached": false,
+   "allRequiredReached": false
+  }
+ ],
+ "log": [
+  {
+   "event": {
+    "id": "ev:seed",
+    "at": 0,
+    "kind": "seed",
+    "actor": {
+     "kind": "root"
+    },
+    "payload": {
+     "problem": {
+      "id": "p:root",
+      "v": 1,
+      "objective": "tok:objective",
+      "criteria": [
+       {
+        "id": "c:root",
+        "statement": "tok:ok",
+        "authority": "root"
+       }
+      ],
+      "context": [],
+      "cause": {
+       "kind": "seed"
+      },
+      "authoredBy": {
+       "kind": "seed"
+      }
+     },
+     "idea": {
+      "id": "i:root",
+      "v": 1,
+      "problem": {
+       "id": "p:root",
+       "v": 1
+      },
+      "subproblems": [],
+      "description": "tok:first",
+      "deps": [],
+      "reuses": [],
+      "authoredBy": {
+       "kind": "seed"
+      }
+     },
+     "spec": {
+      "realizes": {
+       "id": "i:root",
+       "v": 1
+      },
+      "dependsOn": [],
+      "fidelity": "tok:lowest",
+      "authoredBy": {
+       "kind": "seed"
+      },
+      "id": "spec:root",
+      "v": 1,
+      "kind": "spec",
+      "represents": [
+       {
+        "kind": "problem",
+        "ref": {
+         "id": "p:root",
+         "v": 1
+        }
+       },
+       {
+        "kind": "idea",
+        "ref": {
+         "id": "i:root",
+         "v": 1
+        }
+       }
+      ],
+      "content": {
+       "root": {
+        "id": "p:root",
+        "v": 1
+       },
+       "selected": {
+        "p:root": {
+         "id": "i:root",
+         "v": 1
+        }
+       },
+       "unresolved": [],
+       "assumptions": []
+      }
+     },
+     "dag": {
+      "realizes": {
+       "id": "i:root",
+       "v": 1
+      },
+      "dependsOn": [],
+      "fidelity": "tok:lowest",
+      "authoredBy": {
+       "kind": "seed"
+      },
+      "id": "dag:root",
+      "v": 1,
+      "kind": "dag",
+      "represents": [
+       {
+        "kind": "idea",
+        "ref": {
+         "id": "i:root",
+         "v": 1
+        }
+       }
+      ],
+      "content": {
+       "targetSpec": {
+        "id": "spec:root",
+        "v": 1
+       },
+       "workspace": "ws:root",
+       "results": "sheet:root",
+       "budget": {
+        "compute": 130,
+        "deadline": 1000
+       },
+       "nodes": [
+        {
+         "id": "n:plan",
+         "idea": {
+          "id": "i:root",
+          "v": 1
+         },
+         "target": {
+          "output": "artifact",
+          "allowedWrites": []
+         },
+         "prerequisites": [],
+         "results": "sheet:plan",
+         "contract": {
+          "id": "sheet:plan",
+          "v": 1
+         },
+         "budget": {
+          "compute": 20,
+          "deadline": 1000
+         }
+        },
+        {
+         "id": "n:impl",
+         "idea": {
+          "id": "i:root",
+          "v": 1
+         },
+         "target": {
+          "output": "workspace",
+          "allowedWrites": [
+           "src/impl"
+          ]
+         },
+         "prerequisites": [],
+         "results": "sheet:impl",
+         "contract": {
+          "id": "sheet:impl",
+          "v": 1
+         },
+         "budget": {
+          "compute": 30,
+          "deadline": 1000
+         }
+        },
+        {
+         "id": "n:doc",
+         "idea": {
+          "id": "i:root",
+          "v": 1
+         },
+         "target": {
+          "output": "workspace",
+          "allowedWrites": [
+           "docs"
+          ]
+         },
+         "prerequisites": [],
+         "results": "sheet:doc",
+         "contract": {
+          "id": "sheet:doc",
+          "v": 1
+         },
+         "budget": {
+          "compute": 20,
+          "deadline": 1000
+         }
+        },
+        {
+         "id": "n:audit",
+         "idea": {
+          "id": "i:root",
+          "v": 1
+         },
+         "target": {
+          "output": "artifact",
+          "allowedWrites": []
+         },
+         "prerequisites": [],
+         "results": "sheet:audit",
+         "contract": {
+          "id": "sheet:audit",
+          "v": 1
+         },
+         "budget": {
+          "compute": 10,
+          "deadline": 1000
+         }
+        }
+       ],
+       "checkpoints": [
+        {
+         "id": "cp:impl",
+         "nodes": [
+          "n:impl"
+         ],
+         "gates": [],
+         "criteria": [
+          "c:root"
+         ]
+        }
+       ]
+      }
+     },
+     "workspace": {
+      "realizes": {
+       "id": "i:root",
+       "v": 1
+      },
+      "dependsOn": [],
+      "fidelity": "tok:lowest",
+      "authoredBy": {
+       "kind": "seed"
+      },
+      "id": "ws:root",
+      "v": 1,
+      "kind": "workspace",
+      "represents": [],
+      "content": {
+       "location": "tok:ws",
+       "head": "ss:0"
+      }
+     },
+     "rootSnapshot": {
+      "id": "ss:0",
+      "workspace": "ws:root",
+      "parent": null,
+      "writeSet": [],
+      "fingerprint": "empty"
+     },
+     "results": [
+      {
+       "realizes": {
+        "id": "i:root",
+        "v": 1
+       },
+       "dependsOn": [],
+       "fidelity": "tok:lowest",
+       "authoredBy": {
+        "kind": "seed"
+       },
+       "id": "sheet:root",
+       "v": 1,
+       "kind": "results",
+       "represents": [],
+       "content": {
+        "scope": {
+         "dag": "dag:root"
+        },
+        "criteria": [],
+        "slots": [
+         {
+          "id": "slot:human",
+          "required": true,
+          "kind": "human",
+          "accepts": [
+           {
+            "assessor": "human:root",
+            "version": 1,
+            "scopeTag": "preference"
+           }
+          ]
+         }
+        ],
+        "evidence": []
+       }
+      },
+      {
+       "realizes": {
+        "id": "i:root",
+        "v": 1
+       },
+       "dependsOn": [],
+       "fidelity": "tok:lowest",
+       "authoredBy": {
+        "kind": "seed"
+       },
+       "id": "sheet:plan",
+       "v": 1,
+       "kind": "results",
+       "represents": [],
+       "content": {
+        "scope": {
+         "dag": "dag:root",
+         "node": "n:plan"
+        },
+        "criteria": [],
+        "slots": [
+         {
+          "id": "slot:human",
+          "required": true,
+          "kind": "human",
+          "accepts": [
+           {
+            "assessor": "human:root",
+            "version": 1,
+            "scopeTag": "preference"
+           }
+          ]
+         }
+        ],
+        "evidence": []
+       }
+      },
+      {
+       "realizes": {
+        "id": "i:root",
+        "v": 1
+       },
+       "dependsOn": [],
+       "fidelity": "tok:lowest",
+       "authoredBy": {
+        "kind": "seed"
+       },
+       "id": "sheet:impl",
+       "v": 1,
+       "kind": "results",
+       "represents": [],
+       "content": {
+        "scope": {
+         "dag": "dag:root",
+         "node": "n:impl"
+        },
+        "criteria": [],
+        "slots": [
+         {
+          "id": "slot:test",
+          "required": true,
+          "kind": "deterministic",
+          "accepts": [
+           {
+            "assessor": "vitest",
+            "version": 1,
+            "scopeTag": "unit"
+           }
+          ]
+         },
+         {
+          "id": "slot:review",
+          "required": true,
+          "kind": "semantic",
+          "accepts": [
+           {
+            "assessor": "codex",
+            "version": 1,
+            "scopeTag": "review"
+           }
+          ]
+         },
+         {
+          "id": "slot:second",
+          "required": false,
+          "kind": "human",
+          "accepts": [
+           {
+            "assessor": "human:root",
+            "version": 1,
+            "scopeTag": "preference"
+           }
+          ]
+         }
+        ],
+        "evidence": []
+       }
+      },
+      {
+       "realizes": {
+        "id": "i:root",
+        "v": 1
+       },
+       "dependsOn": [],
+       "fidelity": "tok:lowest",
+       "authoredBy": {
+        "kind": "seed"
+       },
+       "id": "sheet:doc",
+       "v": 1,
+       "kind": "results",
+       "represents": [],
+       "content": {
+        "scope": {
+         "dag": "dag:root",
+         "node": "n:doc"
+        },
+        "criteria": [],
+        "slots": [
+         {
+          "id": "slot:test",
+          "required": true,
+          "kind": "deterministic",
+          "accepts": [
+           {
+            "assessor": "vitest",
+            "version": 1,
+            "scopeTag": "unit"
+           }
+          ]
+         }
+        ],
+        "evidence": []
+       }
+      },
+      {
+       "realizes": {
+        "id": "i:root",
+        "v": 1
+       },
+       "dependsOn": [],
+       "fidelity": "tok:lowest",
+       "authoredBy": {
+        "kind": "seed"
+       },
+       "id": "sheet:audit",
+       "v": 1,
+       "kind": "results",
+       "represents": [],
+       "content": {
+        "scope": {
+         "dag": "dag:root",
+         "node": "n:audit"
+        },
+        "criteria": [],
+        "slots": [
+         {
+          "id": "slot:test",
+          "required": true,
+          "kind": "deterministic",
+          "accepts": [
+           {
+            "assessor": "vitest",
+            "version": 1,
+            "scopeTag": "unit"
+           }
+          ]
+         }
+        ],
+        "evidence": []
+       }
+      }
+     ],
+     "trust": {
+      "realizes": {
+       "id": "i:root",
+       "v": 1
+      },
+      "dependsOn": [],
+      "fidelity": "tok:lowest",
+      "authoredBy": {
+       "kind": "seed"
+      },
+      "id": "trust:root",
+      "v": 1,
+      "kind": "trust",
+      "represents": [],
+      "content": {
+       "qualifications": [
+        "q:vitest",
+        "q:codex",
+        "q:human"
+       ],
+       "revocations": []
+      }
+     },
+     "qualifications": [
+      {
+       "id": "q:vitest",
+       "key": {
+        "assessor": "vitest",
+        "version": 1,
+        "scopeTag": "unit"
+       },
+       "evidence": [],
+       "grantedBy": {
+        "kind": "seed"
+       },
+       "judgments": []
+      },
+      {
+       "id": "q:codex",
+       "key": {
+        "assessor": "codex",
+        "version": 1,
+        "scopeTag": "review"
+       },
+       "evidence": [],
+       "grantedBy": {
+        "kind": "seed"
+       },
+       "judgments": []
+      },
+      {
+       "id": "q:human",
+       "key": {
+        "assessor": "human:root",
+        "version": 1,
+        "scopeTag": "preference"
+       },
+       "evidence": [],
+       "grantedBy": {
+        "kind": "seed"
+       },
+       "judgments": []
+      }
+     ],
+     "policy": {
+      "rules": [
+       {
+        "role": "orchestrator",
+        "command": "proposePlan",
+        "grants": "authorized"
+       },
+       {
+        "role": "orchestrator",
+        "command": "requestSpawn",
+        "grants": "authorized"
+       },
+       {
+        "role": "orchestrator",
+        "command": "proposeIdea",
+        "grants": "proposed"
+       },
+       {
+        "role": "executor",
+        "command": "submitReturn",
+        "grants": "proposed"
+       }
+      ],
+      "maxRetries": 2,
+      "maxDepth": 4,
+      "reviewReserveMin": 5,
+      "assessorKeys": {
+       "reviewer": [
+        {
+         "assessor": "codex",
+         "version": 1,
+         "scopeTag": "review"
+        }
+       ],
+       "verifier": [
+        {
+         "assessor": "vitest",
+         "version": 1,
+         "scopeTag": "unit"
+        }
+       ],
+       "human": [
+        {
+         "assessor": "human:root",
+         "version": 1,
+         "scopeTag": "preference"
+        }
+       ]
+      }
+     },
+     "budget": {
+      "initial": 240,
+      "reserve": 15
+     },
+     "fuel": 600,
+     "slots": 3,
+     "rootAgent": {
+      "id": "ag:neon",
+      "role": "orchestrator",
+      "children": [],
+      "assignment": {
+       "dag": {
+        "id": "dag:root",
+        "v": 1
+       },
+       "node": "n:plan",
+       "problem": {
+        "id": "p:root",
+        "v": 1
+       },
+       "idea": {
+        "id": "i:root",
+        "v": 1
+       },
+       "contract": {
+        "id": "sheet:plan",
+        "v": 1
+       }
+      },
+      "reservation": "rs:neon",
+      "epoch": 0,
+      "status": "queued",
+      "cancelRequested": false
+     },
+     "rootEnvelope": 100
+    }
+   },
+   "disposition": "accepted",
+   "fuel": 1,
+   "effects": []
+  },
+  {
+   "event": {
+    "id": "ev:s07c-002",
+    "at": 1,
+    "kind": "dispatch",
+    "actor": {
+     "kind": "controller"
+    },
+    "payload": {
+     "agent": "ag:neon"
+    }
+   },
+   "disposition": "accepted",
+   "fuel": 1,
+   "effects": [
+    "dispatchTurn"
+   ]
+  },
+  {
+   "event": {
+    "id": "ev:s07c-003",
+    "at": 2,
+    "kind": "requestSpawn",
+    "actor": {
+     "kind": "agent",
+     "agent": "ag:neon",
+     "epoch": 0
+    },
+    "payload": {
+     "child": "ag:impl",
+     "role": "executor",
+     "assignment": {
+      "dag": {
+       "id": "dag:root",
+       "v": 1
+      },
+      "node": "n:impl",
+      "problem": {
+       "id": "p:root",
+       "v": 1
+      },
+      "idea": {
+       "id": "i:root",
+       "v": 1
+      },
+      "contract": {
+       "id": "sheet:impl",
+       "v": 1
+      }
+     },
+     "reservation": "rs:impl",
+     "purpose": "work",
+     "envelope": 20,
+     "deadline": 900,
+     "inputRefs": [],
+     "baseSnapshot": "ss:0"
+    }
+   },
+   "disposition": "accepted",
+   "fuel": 1,
+   "effects": []
+  },
+  {
+   "event": {
+    "id": "ev:s07c-004",
+    "at": 3,
+    "kind": "dispatch",
+    "actor": {
+     "kind": "controller"
+    },
+    "payload": {
+     "agent": "ag:impl"
+    }
+   },
+   "disposition": "accepted",
+   "fuel": 1,
+   "effects": [
+    "dispatchTurn"
+   ]
+  },
+  {
+   "event": {
+    "id": "ev:s07c-005",
+    "at": 4,
+    "kind": "submitReturn",
+    "actor": {
+     "kind": "agent",
+     "agent": "ag:impl",
+     "epoch": 0
+    },
+    "payload": {
+     "reservation": "rs:impl",
+     "attempt": "at:impl",
+     "outcome": "completed",
+     "outputRefs": [
+      {
+       "id": "art:impl-notes",
+       "v": 1
+      }
+     ],
+     "observations": [
+      {
+       "id": "art:impl-notes",
+       "v": 1
+      }
+     ],
+     "candidateSnapshot": {
+      "id": "ss:impl",
+      "workspace": "ws:root",
+      "parent": "ss:0",
+      "writeSet": [
+       "src/impl"
+      ],
+      "fingerprint": "f-impl",
+      "attempt": "at:impl"
+     },
+     "artifacts": [
+      {
+       "id": "art:impl-notes",
+       "v": 1,
+       "kind": "other",
+       "realizes": {
+        "id": "i:root",
+        "v": 1
+       },
+       "represents": [],
+       "dependsOn": [],
+       "fidelity": "tok:impl-notes",
+       "authoredBy": {
+        "kind": "agent",
+        "agent": "ag:impl",
+        "role": "executor"
+       },
+       "content": {
+        "ref": "tok:impl-notes"
+       }
+      }
+     ],
+     "actual": 8,
+     "judgments": []
+    }
+   },
+   "disposition": "accepted",
+   "fuel": 1,
+   "effects": [
+    "wake",
+    "runVerifier"
+   ]
+  },
+  {
+   "event": {
+    "id": "ev:s07c-006",
+    "at": 5,
+    "kind": "recordJudgment",
+    "actor": {
+     "kind": "verifier",
+     "id": "vitest",
+     "key": {
+      "assessor": "vitest",
+      "version": 1,
+      "scopeTag": "unit"
+     }
+    },
+    "payload": {
+     "judgment": {
+      "id": "j:v1",
+      "subject": {
+       "kind": "node",
+       "dag": {
+        "id": "dag:root",
+        "v": 1
+       },
+       "node": "n:impl"
+      },
+      "contract": {
+       "id": "sheet:impl",
+       "v": 1
+      },
+      "slot": "slot:test",
+      "assessor": {
+       "kind": "external",
+       "source": "test-runner",
+       "id": "vitest"
+      },
+      "assessorKey": {
+       "assessor": "vitest",
+       "version": 1,
+       "scopeTag": "unit"
+      },
+      "qualification": "q:vitest",
+      "verdict": "accept",
+      "evidence": [
+       {
+        "id": "art:impl-notes",
+        "v": 1
+       }
+      ],
+      "findings": [],
+      "reason": "tok:test"
+     }
+    }
+   },
+   "disposition": "accepted",
+   "fuel": 1,
+   "effects": []
+  },
+  {
+   "event": {
+    "id": "ev:s07c-007",
+    "at": 6,
+    "kind": "settle",
+    "actor": {
+     "kind": "controller"
+    },
+    "payload": {
+     "reservation": "rs:impl"
+    }
+   },
+   "disposition": "accepted",
+   "fuel": 1,
+   "effects": []
+  },
+  {
+   "event": {
+    "id": "ev:s07c-008",
+    "at": 7,
+    "kind": "requestSpawn",
+    "actor": {
+     "kind": "agent",
+     "agent": "ag:neon",
+     "epoch": 0
+    },
+    "payload": {
+     "child": "ag:codex",
+     "role": "reviewer",
+     "assignment": {
+      "dag": {
+       "id": "dag:root",
+       "v": 1
+      },
+      "node": "n:impl",
+      "problem": {
+       "id": "p:root",
+       "v": 1
+      },
+      "idea": {
+       "id": "i:root",
+       "v": 1
+      },
+      "contract": {
+       "id": "sheet:impl",
+       "v": 1
+      }
+     },
+     "reviews": {
+      "agent": "ag:impl",
+      "target": {
+       "kind": "node",
+       "dag": {
+        "id": "dag:root",
+        "v": 1
+       },
+       "node": "n:impl"
+      },
+      "key": {
+       "assessor": "codex",
+       "version": 1,
+       "scopeTag": "review"
+      }
+     },
+     "reservation": "rs:codex",
+     "purpose": "review",
+     "envelope": 3,
+     "deadline": 900,
+     "inputRefs": [],
+     "baseSnapshot": "ss:0"
+    }
+   },
+   "disposition": "accepted",
+   "fuel": 1,
+   "effects": []
+  },
+  {
+   "event": {
+    "id": "ev:s07c-009",
+    "at": 8,
+    "kind": "dispatch",
+    "actor": {
+     "kind": "controller"
+    },
+    "payload": {
+     "agent": "ag:codex"
+    }
+   },
+   "disposition": "accepted",
+   "fuel": 1,
+   "effects": [
+    "dispatchTurn"
+   ]
+  },
+  {
+   "event": {
+    "id": "ev:s07c-010",
+    "at": 9,
+    "kind": "submitReturn",
+    "actor": {
+     "kind": "agent",
+     "agent": "ag:codex",
+     "epoch": 0
+    },
+    "payload": {
+     "reservation": "rs:codex",
+     "attempt": "at:codex",
+     "outcome": "completed",
+     "outputRefs": [],
+     "observations": [],
+     "artifacts": [],
+     "actual": 2,
+     "judgments": [
+      {
+       "id": "j:r2",
+       "subject": {
+        "kind": "node",
+        "dag": {
+         "id": "dag:root",
+         "v": 1
+        },
+        "node": "n:impl"
+       },
+       "contract": {
+        "id": "sheet:impl",
+        "v": 1
+       },
+       "slot": "slot:review",
+       "assessor": {
+        "kind": "agent",
+        "agent": "ag:codex"
+       },
+       "assessorKey": {
+        "assessor": "codex",
+        "version": 1,
+        "scopeTag": "review"
+       },
+       "qualification": "q:codex",
+       "verdict": "accept",
+       "evidence": [
+        {
+         "id": "art:impl-notes",
+         "v": 1
+        }
+       ],
+       "findings": [],
+       "reason": "tok:review"
+      }
+     ]
+    }
+   },
+   "disposition": "accepted",
+   "fuel": 1,
+   "effects": [
+    "wake"
+   ]
+  },
+  {
+   "event": {
+    "id": "ev:s07c-011",
+    "at": 10,
+    "kind": "settle",
+    "actor": {
+     "kind": "controller"
+    },
+    "payload": {
+     "reservation": "rs:codex"
+    }
+   },
+   "disposition": "accepted",
+   "fuel": 1,
+   "effects": []
+  },
+  {
+   "event": {
+    "id": "ev:s07c-012",
+    "at": 11,
+    "kind": "integrate",
+    "actor": {
+     "kind": "controller"
+    },
+    "payload": {
+     "integration": "ig:3",
+     "workspace": "ws:root",
+     "node": {
+      "dag": {
+       "id": "dag:root",
+       "v": 1
+      },
+      "node": "n:impl"
+     },
+     "attempt": "at:impl",
+     "sheet": "sheet:impl"
+    }
+   },
+   "disposition": "accepted",
+   "fuel": 2,
+   "effects": []
+  },
+  {
+   "event": {
+    "id": "ev:s07c-013",
+    "at": 12,
+    "kind": "recordJudgment",
+    "actor": {
+     "kind": "root"
+    },
+    "payload": {
+     "judgment": {
+      "id": "j:h4",
+      "subject": {
+       "kind": "artifact",
+       "ref": {
+        "id": "dag:root",
+        "v": 1
+       }
+      },
+      "contract": {
+       "id": "sheet:root",
+       "v": 1
+      },
+      "slot": "slot:human",
+      "assessor": {
+       "kind": "external",
+       "source": "human",
+       "id": "root"
+      },
+      "assessorKey": {
+       "assessor": "human:root",
+       "version": 1,
+       "scopeTag": "preference"
+      },
+      "qualification": "q:human",
+      "verdict": "accept",
+      "evidence": [
+       {
+        "id": "ws:root",
+        "v": 2
+       }
+      ],
+      "findings": [],
+      "reason": "tok:human"
+     }
+    }
+   },
+   "disposition": "accepted",
+   "fuel": 1,
+   "effects": []
+  },
+  {
+   "event": {
+    "id": "ev:s07c-014",
+    "at": 13,
+    "kind": "commit",
+    "actor": {
+     "kind": "controller"
+    },
+    "payload": {
+     "subject": {
+      "kind": "artifact",
+      "ref": {
+       "id": "dag:root",
+       "v": 1
+      }
+     },
+     "sheet": "sheet:root"
+    }
+   },
+   "disposition": "accepted",
+   "fuel": 2,
+   "effects": []
+  },
+  {
+   "event": {
+    "id": "ev:s07c-015",
+    "at": 14,
+    "kind": "revoke",
+    "actor": {
+     "kind": "root"
+    },
+    "payload": {
+     "revocation": {
+      "id": "rv:codex",
+      "qualification": "q:codex",
+      "evidence": [
+       {
+        "id": "dag:root",
+        "v": 1
+       }
+      ],
+      "judgments": [
+       "j:h4"
+      ]
+     }
+    }
+   },
+   "disposition": "accepted",
+   "fuel": 1,
+   "effects": []
+  },
+  {
+   "event": {
+    "id": "ev:s07c-016",
+    "at": 15,
+    "kind": "refine",
+    "actor": {
+     "kind": "agent",
+     "agent": "ag:neon",
+     "epoch": 0
+    },
+    "payload": {
+     "target": {
+      "id": "sheet:impl",
+      "v": 1
+     },
+     "next": {
+      "realizes": {
+       "id": "i:root",
+       "v": 1
+      },
+      "dependsOn": [],
+      "fidelity": "tok:lowest",
+      "authoredBy": {
+       "kind": "agent",
+       "agent": "ag:neon",
+       "role": "orchestrator"
+      },
+      "id": "sheet:impl",
+      "v": 2,
+      "kind": "results",
+      "represents": [],
+      "content": {
+       "scope": {
+        "dag": "dag:root",
+        "node": "n:impl"
+       },
+       "criteria": [],
+       "slots": [
+        {
+         "id": "slot:test",
+         "required": true,
+         "kind": "deterministic",
+         "accepts": [
+          {
+           "assessor": "vitest",
+           "version": 1,
+           "scopeTag": "unit"
+          }
+         ]
+        },
+        {
+         "id": "slot:review",
+         "required": true,
+         "kind": "semantic",
+         "accepts": [
+          {
+           "assessor": "codex",
+           "version": 1,
+           "scopeTag": "review"
+          },
+          {
+           "assessor": "claude-review",
+           "version": 1,
+           "scopeTag": "review"
+          }
+         ]
+        },
+        {
+         "id": "slot:second",
+         "required": false,
+         "kind": "human",
+         "accepts": [
+          {
+           "assessor": "human:root",
+           "version": 1,
+           "scopeTag": "preference"
+          }
+         ]
+        }
+       ],
+       "evidence": []
+      },
+      "previous": {
+       "id": "sheet:impl",
+       "v": 1
+      }
+     },
+     "evidence": [
+      {
+       "id": "dag:root",
+       "v": 1
+      }
+     ],
+     "reason": "unqualified"
+    }
+   },
+   "disposition": "REFUSED weakens_criteria",
+   "fuel": 1,
+   "effects": []
+  },
+  {
+   "event": {
+    "id": "ev:s07c-017",
+    "at": 16,
+    "kind": "submitReturn",
+    "actor": {
+     "kind": "agent",
+     "agent": "ag:neon",
+     "epoch": 0
+    },
+    "payload": {
+     "reservation": "rs:neon",
+     "attempt": "at:neon",
+     "outcome": "completed",
+     "outputRefs": [],
+     "observations": [],
+     "artifacts": [],
+     "actual": 4,
+     "judgments": []
+    }
+   },
+   "disposition": "accepted",
+   "fuel": 1,
+   "effects": []
+  },
+  {
+   "event": {
+    "id": "ev:s07c-018",
+    "at": 17,
+    "kind": "settle",
+    "actor": {
+     "kind": "controller"
+    },
+    "payload": {
+     "reservation": "rs:neon"
+    }
+   },
+   "disposition": "accepted",
+   "fuel": 1,
+   "effects": []
+  },
+  {
+   "event": {
+    "id": "ev:s07c-019",
+    "at": 18,
+    "kind": "halt",
+    "actor": {
+     "kind": "controller"
+    },
+    "payload": {
+     "reason": "root_accepted"
+    }
+   },
+   "disposition": "accepted",
+   "fuel": 1,
+   "effects": [
+    "halted"
+   ]
+  }
+ ]
+}

@@ -30,7 +30,15 @@ export type DriverOptions = {
   readonly verifierRejectRate?: number;
   /** Max virtual latency of an effect, in clock units. */
   readonly maxLatency?: number;
+  /**
+   * A starting state. An unseeded one gets the seed event first. A SEEDED one is a restart: the log was folded into this state, the seed is not
+   * resent, every effect still in `pendingEffects` is a token the shell resumes, and new event IDs and minted IDs use `namespace`.
+   */
   readonly initial?: State;
+  /** Stop after `maxEvents` events without the honest ending, as a killed process would: the folded log is then the restart's only input. */
+  readonly crash?: boolean;
+  /** Prefix for the IDs a restarted driver mints, so they cannot collide with the first incarnation's (default: none). */
+  readonly namespace?: string;
   /** Called with every turn the driver runs, for protocol conformance checks. */
   readonly observe?: (req: TurnRequest, ret: TurnReturn) => void;
 };
@@ -70,18 +78,21 @@ export function runDriver(step: Step, opts: DriverOptions): RunResult {
   const attempted = new Set<string>(); // controller's integrate/commit tries, keyed by evidence
 
   let state = opts.initial ?? blankState();
-  let clock = 0;
+  let clock = state.clock;
   let seq = 0;
+  // a restart resumes the effect tokens the folded state still holds (their virtual due time restarts at the clock)
+  for (const fx of state.pendingEffects) due.set(fx.id, clock);
 
+  const ns = opts.namespace ?? "";
   const fresh = (prefix: string): string => {
     counters[prefix] = (counters[prefix] ?? 0) + 1;
-    return `${prefix}:d${counters[prefix]}`;
+    return `${prefix}:d${ns}${counters[prefix]}`;
   };
 
   const send = (kind: string, actor: unknown, payload: unknown, opt: { id?: string; at?: number } = {}): { accepted: boolean } => {
     const at = Math.max(opt.at ?? clock, state.clock);
     clock = Math.max(clock, at);
-    const e = { id: opt.id ?? `ev:d${++seq}`, at, kind, actor, payload } as unknown as Event;
+    const e = { id: opt.id ?? `ev:d${ns}${++seq}`, at, kind, actor, payload } as unknown as Event;
     events.push(e);
     const r = step(state, e);
     state = r.state;
@@ -228,7 +239,7 @@ export function runDriver(step: Step, opts: DriverOptions): RunResult {
   };
 
   // ------------------------------------------------------------ run
-  send("seed", { kind: "root" }, seedEvent(params).payload, { id: "ev:d0", at: 0 });
+  if (!state.seeded) send("seed", { kind: "root" }, seedEvent(params).payload, { id: "ev:d0", at: 0 });
   let stalled = false;
   for (let guard = 0; guard < maxEvents * 4 && events.length < maxEvents && state.halt === undefined; guard++) {
     let progressed = controllerPass();
@@ -244,6 +255,6 @@ export function runDriver(step: Step, opts: DriverOptions): RunResult {
     }
     break;
   }
-  if (state.halt === undefined) stalled = finish().stalled;
+  if (state.halt === undefined && opts.crash !== true) stalled = finish().stalled;
   return { events, final: state, halt: state.halt, stalled, turns, rejections, perturbations, dispositions: disp };
 }

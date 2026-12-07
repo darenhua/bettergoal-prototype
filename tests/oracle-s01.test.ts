@@ -31,7 +31,7 @@ describe("oracle on the S01 witness", () => {
     expect(p.workspace["ws:root"]).toBe("v1 head=ss:0");
     expect(p.authority).toEqual({});
     expect(p.control).toMatchObject({ clock: 31, fuel: 182, halt: "blocked_on_human", effects: ["halted|||||||blocked_on_human"] });
-    expect(p.control.reviewItems["rq:dag:root@2/cp:spike"]).toBe("blocked/qn:interpretation");
+    expect(p.control.reviewItems["rq:dag:root@2/cp:spike"]).toBe("blocked@900/qn:interpretation");
   });
 
   it("refuses the v1 witness's dishonesty: an unanswered runVerifier leaves the verify row open", () => {

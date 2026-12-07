@@ -10,6 +10,7 @@ import {
   scopeDags, sheetAt, subjectKey, 
 } from "./model.js";
 import { previousOk } from "./plan.js";
+import { vetoesAccepted } from "./h-verify.js";
 
 type R = RejectionReason | undefined;
 
@@ -218,6 +219,7 @@ export function submitReturn(c: Ctx<EventOf<"submitReturn">>): R {
     const tk = subjectKey(sender.reviews.target);
     if (p.judgments.some((j) => subjectKey(j.subject) !== tk || !sameRef(j.contract, sender.assignment.contract) || ownWork(c, j.subject, sender.id))) return "role_not_permitted";
   }
+  if (p.judgments.some((j) => vetoesAccepted(c, j))) return "invalid_lifecycle"; // D080: a late veto by a reviewer
   const dag = dagAt(s, sender.assignment.dag);
   if (p.candidateSnapshot) {
     const sn = p.candidateSnapshot;
@@ -369,6 +371,7 @@ export function submitFeedback(c: Ctx<EventOf<"submitFeedback">>): R {
   const qs = p.answers.map((a) => a.question);
   if (new Set(qs).size !== qs.length) return "malformed_payload";
   if (qs.some((q) => !item.questions.some((x) => x.id === q && x.status === "open"))) return "invalid_lifecycle";
+  if (p.answers.some((a) => vetoesAccepted(c, a.judgment))) return "invalid_lifecycle"; // D080: a late veto in the human's answer
   for (const { judgment: j } of p.answers) {
     c.d.judgments = put(c.d.judgments, j.id, j);
     const led = c.d.sheets[j.contract.id] ?? { attempts: [], judgments: [] };

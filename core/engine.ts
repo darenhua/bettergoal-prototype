@@ -97,9 +97,10 @@ function drained(s: State, c: Ctx, post: State): readonly Effect[] {
   const failedAgent = e.kind === "fail" ? s.reservations[e.payload.reservation]?.actor : undefined;
   return s.pendingEffects.filter((x) => {
     if (x.kind === "wake") return isActive(post.agents[x.agent]) && !(e.kind === "dispatch" && e.payload.agent === x.agent);
-    if (x.kind === "dispatchTurn") return !((e.kind === "yield" || e.kind === "submitReturn") && x.agent === agentOf) && !(failedAgent !== undefined && x.agent === failedAgent);
-    if (x.kind === "cancelActor") return !(e.kind === "submitReturn" && x.agent === agentOf) && !(failedAgent !== undefined && x.agent === failedAgent);
-    if (x.kind === "deliver") return !(e.kind === "ackSteering" && x.message === e.payload.message);
+    // D082 (v3.3): an effect addressed to an actor that is no longer active can never be answered, so it is drained at once, like a `wake`
+    if (x.kind === "dispatchTurn") return isActive(post.agents[x.agent]) && !((e.kind === "yield" || e.kind === "submitReturn") && x.agent === agentOf) && !(failedAgent !== undefined && x.agent === failedAgent);
+    if (x.kind === "cancelActor") return isActive(post.agents[x.agent]) && !(e.kind === "submitReturn" && x.agent === agentOf) && !(failedAgent !== undefined && x.agent === failedAgent);
+    if (x.kind === "deliver") return isActive(post.agents[x.agent]) && !(e.kind === "ackSteering" && x.message === e.payload.message);
     if (x.kind === "runVerifier") {
       return !(e.kind === "recordJudgment" && subjectKey(e.payload.judgment.subject) === subjectKey(x.subject) &&
         e.payload.judgment.contract.id === x.contract.id && e.payload.judgment.contract.v === x.contract.v && e.payload.judgment.slot === x.slot);
@@ -140,8 +141,8 @@ function run(s: State, e: Event, on: (g: GuardId) => boolean, tolerant: boolean)
     c.fx.push({ id: `fx:${e.id}/${c.fx.length}`, cause: e.id, kind: "halted", reason: "fuel_exhausted" });
   }
   const post = { ...d } as State;
-  // A wake for an actor that is not active is drained at once (§10), so a `wake` is pending only while its actor is active.
-  d.pendingEffects = [...drained(s, c, post), ...c.fx.filter((x) => x.kind !== "wake" || isActive(post.agents[x.agent]))];
+  // An effect for an actor that is not active is drained at once (§10, D082), so one is pending only while its actor is active.
+  d.pendingEffects = [...drained(s, c, post), ...c.fx.filter((x) => !("agent" in x) || isActive(post.agents[x.agent]))];
   const entry: LogEntry = { event: e, disposition: { kind: "accepted" }, fuel: price, effects: c.fx };
   d.log = [...s.log, entry];
   return { state: d as State, effects: c.fx };

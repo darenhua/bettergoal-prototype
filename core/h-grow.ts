@@ -79,8 +79,15 @@ function seedConsistent(c: Ctx<EventOf<"seed">>): boolean {
   if (a.status !== "queued" || a.parent !== undefined || a.children.length > 0 || a.epoch !== 0 || a.cancelRequested || a.reviews !== undefined || a.role !== "orchestrator") return false;
   if (!rootNode || !refEq(a.assignment.dag, { id: p.dag.id, v: 1 }) || !refEq(a.assignment.problem, pr) || !refEq(a.assignment.idea, ir) || !refEq(a.assignment.contract, rootNode.contract)) return false;
   const used = c.s.log.reduce((n, x) => n + x.fuel, 0) + FUEL_COST.seed;
-  return p.fuel >= used && p.policy.maxRetries >= 1; // the root's own work reservation counts toward maxRetries (D065)
+  return p.fuel >= used && p.policy.maxRetries >= 1 && assessorClassesDisjoint(p.policy.assessorKeys); // the root's own work reservation counts toward maxRetries (D065)
 }
+
+/** D075: no key sits under two assessor classes, so a reviewer cannot hold a verifier's or the human's key. */
+function assessorClassesDisjoint(k: { reviewer: readonly Key[]; verifier: readonly Key[]; human: readonly Key[] }): boolean {
+  const classes = [k.reviewer, k.verifier, k.human].map((cls) => new Set(cls.map((x) => `${x.assessor}/${x.version}/${x.scopeTag}`)));
+  return classes.reduce((n, c) => n + c.size, 0) === new Set(classes.flatMap((c) => [...c])).size;
+}
+type Key = { assessor: string; version: number; scopeTag: string };
 
 export function seed(c: Ctx<EventOf<"seed">>): R {
   const p = c.e.payload, d = c.d;

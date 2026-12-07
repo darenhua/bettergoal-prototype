@@ -14,7 +14,7 @@ const ROWS: Readonly<Record<EventKind, readonly RejectionReason[]>> = {
   selectIdea: ["stale_version", "malformed_payload"],
   decompose: ["stale_version", "malformed_payload"],
   refine: ["stale_version", "weakens_criteria", "role_not_permitted"],
-  proposePlan: ["role_not_permitted", "stale_version", "prerequisite_cycle", "delegation_cycle", "malformed_payload", "budget_exceeded", "deadline_exceeds_parent"],
+  proposePlan: ["role_not_permitted", "stale_version", "prerequisite_cycle", "delegation_cycle", "malformed_payload", "weakens_criteria", "budget_exceeded", "deadline_exceeds_parent"], // weakens_criteria: v3.3, D077
   requestSpawn: ["malformed_payload", "role_not_permitted", "stale_contract", "reviewer_write", "unqualified_authority", "budget_exceeded", "deadline_exceeds_parent", "depth_limit", "retry_limit", "stale_dependency", "empty_contract"],
   dispatch: ["invalid_lifecycle", "no_worker_slot", "deadline_passed"],
   yield: ["invalid_lifecycle"],

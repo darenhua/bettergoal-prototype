@@ -29,12 +29,13 @@ export function foldLog(events: readonly Event[]): { oracle: Oracle; predictions
 }
 
 /**
- * The state a reducer starts from before `seed`. The contract does not define it (defect D044). Fuel is
- * large so the common fuel check of §8.1 step 3 cannot fire before the seed installs the real fuel.
+ * The unseeded state of contract §8.6 (v3.2, D044), written again from that text: fuel is a placeholder of
+ * MAX_SAFE_INTEGER, so the fuel check of §8.1 step 3 cannot fire before the seed replaces it.
+ * `tests/initial-state.test.ts` pins this to the reducer's `initialState()` by canonical hash.
  */
 export function blankState(): State {
   return {
-    contract: "v3", seeded: false, clock: 0, fuel: { initial: 1_000_000, remaining: 1_000_000 },
+    contract: "v3", seeded: false, clock: 0, fuel: { initial: Number.MAX_SAFE_INTEGER, remaining: Number.MAX_SAFE_INTEGER },
     budget: { initial: 0, free: 0, reserve: 0, spent: 0 }, slots: { capacity: 0, holders: [] },
     policy: { rules: [], maxRetries: 0, maxDepth: 0, reviewReserveMin: 0, assessorKeys: { reviewer: [], verifier: [], human: [] } },
     problems: {}, ideas: {}, judgments: {},
@@ -68,6 +69,12 @@ export type CompareOptions = {
   /** Keep going after a divergence, adopting the reducer's disposition (default: stop at the first). */
   readonly keepGoing?: boolean;
   readonly sections?: readonly Section[];
+  /**
+   * "strict" (default): a reducer `malformed_payload` the oracle did not predict is a disagreement. "tolerate" is for the
+   * hostile instance corpus, which malforms nested records (snapshots, artifacts, judgments, DAGs) on purpose and
+   * whose inner schema the oracle does not model: such an event is `abstained`, with that reason (D070).
+   */
+  readonly nestedSchema?: "strict" | "tolerate";
 };
 
 const show = (p: Prediction): string => (p.verdict === "reject" ? `reject:${p.reason}${p.orEarlier.length > 0 ? `|${p.orEarlier.join("|")}` : ""}` : p.verdict === "accept" ? `accept${p.partial.length > 0 ? `~${[...new Set(p.partial)].join("|")}` : ""}` : "duplicate");
@@ -118,11 +125,11 @@ export function compareWithOracle(step: Step, events: readonly Event[], opts: Co
     } else if (d.kind === "accepted") outcome = "agree";
     else if (observedReason !== undefined && pred.partial.includes(observedReason)) outcome = "abstained";
     else outcome = "disagree";
-    // The reducer's schema parser is not written (contract §18): a malformed_payload on an event with nested records is tolerated, and counted.
-    if ((outcome === "disagree" || outcome === "class_only") && observedReason === "malformed_payload" && hasNested(e) && pred.verdict !== "duplicate") outcome = "abstained";
+    // D070: the oracle models only the top-level shape of a payload. Strict by default; the hostile corpus opts into tolerance, and the abstention is counted.
+    if (opts.nestedSchema === "tolerate" && (outcome === "disagree" || outcome === "class_only") && observedReason === "malformed_payload" && hasNested(e) && pred.verdict !== "duplicate") outcome = "abstained";
     if (outcome === "disagree" || outcome === "class_only") detail = `oracle ${base.predicted}, reducer ${observed}`;
     const wantFuel = pred.fuel;
-    if (outcome !== "disagree" && outcome !== "class_only" && oracle.m.seeded && entry.fuel !== wantFuel && !(e.kind === "seed")) {
+    if (outcome !== "disagree" && outcome !== "class_only" && entry.fuel !== wantFuel) {
       outcome = "projection";
       detail = `fuel charged ${entry.fuel}, oracle ${wantFuel}`;
     }

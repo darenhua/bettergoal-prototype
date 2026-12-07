@@ -15,16 +15,22 @@ type R = RejectionReason | undefined;
 
 const flagsOf = (c: Ctx): AggFlags => ({ veto: c.on("veto"), noSelf: c.on("no-self-acceptance"), requiredVerifier: c.on("required-verifier") });
 
+/**
+ * D061, D080: an applicable reject or uncertain on a required slot cannot be recorded against a subject accepted under that contract.
+ * Every channel that records a judgment asks this: `recordJudgment`, a reviewer's `submitReturn`, a `submitFeedback` answer.
+ */
+export function vetoesAccepted(c: Ctx, j: Judgment): boolean {
+  if (!c.on("veto") || j.verdict === "accept") return false;
+  const b = c.s.standing[subjectKey(j.subject)];
+  const slot = slotById(sheetAt(c.s, j.contract), j.slot);
+  return isValidAccepted(b) && b!.basis !== undefined && sameRef(b!.basis.contract, j.contract) && slot?.required === true && applicable(c.s, j, slot, revokedSet(c.s));
+}
+
 export function recordJudgment(c: Ctx<EventOf<"recordJudgment">>): R {
   const j = c.e.payload.judgment;
   const sheet = sheetOf(c.s, j.subject);
   if (c.on("sheet-scope") && (sheet === undefined || j.contract.id !== sheet)) return "malformed_payload";
-  if (c.on("veto") && j.verdict !== "accept") {
-    // D061: an applicable reject or uncertain on a required slot cannot be recorded against a subject accepted under that contract.
-    const b = c.s.standing[subjectKey(j.subject)];
-    const slot = slotById(sheetAt(c.s, j.contract), j.slot);
-    if (isValidAccepted(b) && b!.basis && sameRef(b!.basis.contract, j.contract) && slot?.required && applicable(c.s, j, slot, revokedSet(c.s))) return "invalid_lifecycle";
-  }
+  if (vetoesAccepted(c, j)) return "invalid_lifecycle";
   c.d.judgments = put(c.d.judgments, j.id, j);
   const led = c.d.sheets[j.contract.id] ?? { attempts: [], judgments: [] };
   c.d.sheets = put(c.d.sheets, j.contract.id, { ...led, judgments: [...led.judgments, j.id] });

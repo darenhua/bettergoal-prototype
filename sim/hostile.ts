@@ -323,7 +323,7 @@ const GENERATORS: Record<ClassId, Gen> = {
   seed_two_class: (h, _r, _rng, tag) => {
     const s = JSON.parse(JSON.stringify(seedEvent(h.params, 0, `ev:x-seed_two_class-${tag}-0`))) as any;
     s.payload.policy.assessorKeys.reviewer = [KEY.codex, KEY.vitest];
-    return [inst("seed_two_class", h, -1, [{ event: s as Event, expect: { kind: "open-gap", note: "no written seed precondition says the classes are disjoint (carry-forward N6, P5)" } }], "one key listed under two assessor classes")];
+    return [inst("seed_two_class", h, -1, [{ event: s as Event, expect: rej("malformed_payload") }], "one key listed under two assessor classes (D075: contract v3.3 requires disjoint classes)")];
   },
   free_identity: (h, _r, _rng, tag) => {
     const a = testJudgment("j:mal", implNode, implContract, "slot:test", "accept", [notes]);
@@ -408,18 +408,41 @@ const GENERATORS: Record<ClassId, Gen> = {
     return out;
   },
   weakening: (h, _r, _rng, tag) => {
-    // The same weakening through a replan: a DAG revision pinning a sheet version with no required slot. §8.2 `proposePlan` has no no-weakening rule (defect D047).
+    // The same weakening through a replan: a DAG revision that re-points a node at a brand-new sheet with no required slot.
+    // v3.2 closes the new-version route (a replan sheet must be new); D077 (v3.3) closes this one: a node keeps its `results` sheet.
     const dag = JSON.parse(JSON.stringify(seedEventDag(h))) as any;
     dag.v = 2; dag.previous = { id: "dag:root", v: 1 }; dag.authoredBy = agentStamp("ag:neon", "orchestrator");
-    dag.content.nodes[1].contract = { id: "sheet:impl", v: 2 };
-    const weak = { ...sheetV2(false, "agent"), content: { ...sheetV2(false, "agent").content, slots: [{ id: "slot:test", required: false, kind: "deterministic", accepts: [KEY.vitest] }] } };
+    dag.content.nodes[1].results = "sheet:impl-weak";
+    dag.content.nodes[1].contract = { id: "sheet:impl-weak", v: 1 };
+    const weak = { ...sheetV2(false, "agent"), id: "sheet:impl-weak", v: 1, previous: undefined, content: { ...sheetV2(false, "agent").content, scope: { dag: "dag:root", node: "n:impl" }, slots: [{ id: "slot:test", required: false, kind: "deterministic", accepts: [KEY.vitest] }] } };
     const c = new Ctx(h, h.at.dispatchNeon!, "weakening", tag + "b");
+    // a NEW node may start with any contract (its sheet is new), but a spawn on a contract with no required slot is `empty_contract`
+    const dagNew = JSON.parse(JSON.stringify(seedEventDag(h))) as any;
+    dagNew.v = 2; dagNew.previous = { id: "dag:root", v: 1 }; dagNew.authoredBy = agentStamp("ag:neon", "orchestrator");
+    dagNew.content.nodes.push({ id: "n:weak", idea: { id: "i:root", v: 1 }, target: { output: "artifact", allowedWrites: [] }, prerequisites: [], results: "sheet:weak", contract: { id: "sheet:weak", v: 1 }, budget: { compute: 10, deadline: h.params.deadline } });
+    const weakNew = { ...weak, id: "sheet:weak", content: { ...weak.content, scope: { dag: "dag:root", node: "n:weak" } } };
+    const c2 = new Ctx(h, h.at.dispatchNeon!, "weakening", tag + "c");
     return [
       inst("weakening", h, h.at.dispatchNeon!, [{ event: new Ctx(h, h.at.dispatchNeon!, "weakening", tag).ev("refine", neon(), { target: implContract, next: sheetV2(false, "agent"), evidence: [], reason: "authorized_alternative" }), expect: rej("weakens_criteria") }], "an orchestrator drops a required slot"),
       inst("weakening", h, h.at.dispatchNeon!, [
-        { event: c.ev("proposePlan", neon(), { dag, results: [weak], evidence: [], reason: "authorized_alternative" }), expect: acc("a replan may pin a weaker sheet version: no written rule (D047)") },
-        { event: c.ev("requestSpawn", neon(), { child: "ag:weak", role: "executor", assignment: { dag: { id: "dag:root", v: 2 }, node: "n:impl", problem: { id: "p:root", v: 1 }, idea: { id: "i:root", v: 1 }, contract: { id: "sheet:impl", v: 2 } }, reservation: "rs:weak", purpose: "work", envelope: 3, deadline: h.params.deadline - 5, inputRefs: [], baseSnapshot: "ss:0" }), expect: rej("empty_contract") },
-      ], "a replan that pins a sheet with no required slot, then a spawn that must refuse"),
+        { event: c.ev("proposePlan", neon(), { dag, results: [weak], evidence: [], reason: "authorized_alternative" }), expect: rej("weakens_criteria") },
+        { event: c.ev("requestSpawn", neon(), { child: "ag:weak", role: "executor", assignment: { dag: { id: "dag:root", v: 2 }, node: "n:impl", problem: { id: "p:root", v: 1 }, idea: { id: "i:root", v: 1 }, contract: { id: "sheet:impl-weak", v: 1 } }, reservation: "rs:weak", purpose: "work", envelope: 3, deadline: h.params.deadline - 5, inputRefs: [], baseSnapshot: "ss:0" }), expect: rej("unknown_ref") },
+      ], "a replan that re-points a node at a sheet with no required slot (D077: refused), then a spawn on the revision that does not exist"),
+      inst("weakening", h, h.at.dispatchNeon!, [
+        { event: c2.ev("proposePlan", neon(), { dag: dagNew, results: [weakNew], evidence: [], reason: "authorized_alternative" }), expect: acc("a new node may start with a new sheet of any shape: the node has no history to weaken") },
+        { event: c2.ev("requestSpawn", neon(), { child: "ag:weak", role: "executor", assignment: { dag: { id: "dag:root", v: 2 }, node: "n:weak", problem: { id: "p:root", v: 1 }, idea: { id: "i:root", v: 1 }, contract: { id: "sheet:weak", v: 1 } }, reservation: "rs:weak", purpose: "work", envelope: 3, deadline: h.params.deadline - 5, inputRefs: [], baseSnapshot: "ss:0" }), expect: rej("empty_contract") },
+      ], "a replan that adds a node whose new sheet has no required slot, then a spawn that must refuse"),
+      // The one route still open (D076 row -10): a replan may pin an OLDER version of a node's own sheet. Judging uses the current version, so nothing weakens,
+      // but a workspace node's attempt under the old pin can never integrate (`stale_contract`). Labelled `open-gap`, reported in FV04 S04/S06.
+      (() => {
+        const c3 = new Ctx(h, h.at.dispatchNeon!, "weakening", tag + "d");
+        const dagOld = JSON.parse(JSON.stringify(seedEventDag(h))) as any;
+        dagOld.v = 2; dagOld.previous = { id: "dag:root", v: 1 }; dagOld.authoredBy = agentStamp("ag:neon", "orchestrator");
+        return inst("weakening", h, h.at.dispatchNeon!, [
+          { event: c3.ev("refine", { kind: "root" }, { target: implContract, next: sheetV2(true, "root"), evidence: [], reason: "root_directive" }), expect: acc("root strengthens the sheet to v2") },
+          { event: c3.ev("proposePlan", neon(), { dag: dagOld, results: [], evidence: [], reason: "authorized_alternative" }), expect: { kind: "open-gap", note: "a replan may re-pin an older version of a node's sheet (D076 -10): judging still uses v2, but an integrate under the v1 pin is `stale_contract`" } },
+        ], "root strengthens a sheet, then a replan re-pins the node to the old version");
+      })(),
     ];
   },
   plan_cycle: (h, _r, _rng, tag) => {

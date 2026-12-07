@@ -89,6 +89,8 @@ export const casesA: Case[] = [
   { name: "a root actor that is not queued", kind: "seed", reason: "malformed_payload", family: FAMILY.seed, pre: () => unseeded(), event: () => seedWith({ rootAgent: { ...seedEvent.payload.rootAgent, status: "running" } }) },
   { name: "reserve plus the root envelope exceed the budget", kind: "seed", reason: "budget_exceeded", family: FAMILY.seed, pre: () => unseeded(), event: () => seedWith({ budget: { initial: 40, reserve: 10 } }) },
   { name: "a policy whose maxRetries is 0 (the root's own work reservation already counts one, D065)", kind: "seed", reason: "malformed_payload", family: FAMILY.seed, pre: () => unseeded(), event: () => seedWith({ policy: { ...seedEvent.payload.policy, maxRetries: 0 } }) },
+  { name: "a policy that lists one key under two assessor classes (D075)", kind: "seed", reason: "malformed_payload", family: FAMILY.seed, pre: () => unseeded(),
+    event: () => seedWith({ policy: { ...seedEvent.payload.policy, assessorKeys: { ...seedEvent.payload.policy.assessorKeys, reviewer: [KEY.codex, KEY.vitest] } } }) },
   { name: "a seeded reserve below the policy floor", kind: "seed", reason: "reserve_protected", family: FAMILY.seed, pre: () => unseeded(), event: () => seedWith({ budget: { initial: 100, reserve: 2 } }) },
 
   // ---------------------------------------------------------------- proposeProblem
@@ -167,6 +169,10 @@ export const casesA: Case[] = [
     event: (s) => ev(s, "proposePlan", neon, { dag: { ...rootDag, v: 2, authoredBy: byNeon, content: { ...rootDag.content, nodes: [{ ...rootDag.content.nodes[0]!, childDag: "dag:root" }] } }, results: [], evidence: [], reason: "new_evidence" }) },
   { name: "a revision that moves the DAG to another workspace", kind: "proposePlan", reason: "malformed_payload", family: FAMILY.iterate, pre: () => altProposed(),
     event: (s) => ev(s, "proposePlan", neon, { dag: { ...rootDag, v: 2, authoredBy: byNeon, content: { ...rootDag.content, workspace: "ws:alt" } }, results: [], evidence: [], reason: "new_evidence" }) },
+  { name: "a revision that re-points a node of the previous revision at another sheet (D077)", kind: "proposePlan", reason: "weakens_criteria", family: FAMILY.iterate, pre: () => prefix(6),
+    event: (s) => ev(s, "proposePlan", neon, { dag: { ...dagWithNodes("dag:root", 2, [["n:research", []]]), content: { ...dagWithNodes("dag:root", 2, [["n:research", []]]).content, nodes: [{ ...rootDag.content.nodes[0]!, results: "sheet:swap", contract: { id: "sheet:swap", v: 1 } }] } }, results: [{ ...sheetFor("n:research"), id: "sheet:swap" }], evidence: [], reason: "new_evidence" }) },
+  { name: "a revision that adds a node with a brand-new sheet (no history to weaken)", kind: "proposePlan", reason: "accepted", family: FAMILY.iterate, pre: () => prefix(6),
+    event: (s) => ev(s, "proposePlan", neon, { dag: dagWithNodes("dag:root", 2, [["n:research", []], ["n:extra", []]]), results: [sheetFor("n:extra")], evidence: [], reason: "new_evidence" }) },
   { name: "node compute above the DAG budget", kind: "proposePlan", reason: "budget_exceeded", family: FAMILY.iterate, pre: () => prefix(6),
     event: (s) => planEv(s, altPlan({ dag: { budget: { compute: 5, deadline: 900 } } })) },
   { name: "a DAG deadline past the sender's deadline", kind: "proposePlan", reason: "deadline_exceeds_parent", family: FAMILY.iterate, pre: () => prefix(6),

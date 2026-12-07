@@ -60,10 +60,31 @@ function rejectNode(m: M, s: A, sheet: string, e: A): void {
 
 function reviewKey(dag: A, cp: string): string { return `rq:${dag.id}@${dag.v}/${cp}`; }
 
+/** §8.6: the least `budget.deadline` among the checkpoint's covered nodes in that revision; the DAG's own deadline when it covers none. */
+function dueOf(dag: A, cp: A): number {
+  const ds: number[] = [];
+  for (const id of cp.nodes) { const n = dag.content.nodes.find((x: A) => x.id === id); if (n !== undefined) ds.push(n.budget.deadline); }
+  return ds.length > 0 ? Math.min(...ds) : dag.content.budget.deadline;
+}
+
 function addReviewItems(m: M, dag: A, e: A): void {
   for (const cp of dag.content.checkpoints) {
     const id = reviewKey(dag, cp.id);
-    m.items.set(id, { id, dag: { id: dag.id, v: dag.v }, checkpoint: cp.id, createdBy: e.id, status: "planned", evidence: [], questions: [], due: 0 } as A);
+    m.items.set(id, { id, dag: { id: dag.id, v: dag.v }, checkpoint: cp.id, createdBy: e.id, status: "planned", evidence: [], questions: [], due: dueOf(dag, cp) } as A);
+  }
+}
+
+/** A new DAG revision (proposePlan or a refine of a DAG): plan its reviews; re-pin canonical-equal actors, cancel the rest. */
+function afterDagRevision(m: M, dag: A, e: A, out: PE[]): void {
+  addReviewItems(m, dag, e);
+  const prevV = dag.v - 1;
+  if (prevV < 1) return;
+  for (const a of [...m.agents.values()]) {
+    if (!isActive(a) || a.assignment.dag.id !== dag.id || a.assignment.dag.v >= dag.v) continue;
+    const old = nodeAt(m, a.assignment.dag, a.assignment.node);
+    const nw = dag.content.nodes.find((n: A) => n.id === a.assignment.node);
+    if (old !== undefined && nw !== undefined && stable(old) === stable(nw)) m.agents.set(a.id, { ...a, assignment: { ...a.assignment, dag: { id: dag.id, v: dag.v } } });
+    else cancelAgent(m, a.id, out);
   }
 }
 
@@ -97,18 +118,20 @@ export function apply(m: M, e: Event, accepted: boolean, pred: Prediction): void
   const ev = e as A;
   m.logIds.add(ev.id);
   m.emitted = [];
+  const wasSeeded = m.seeded;
+  m.used += pred.fuel;
   if (accepted) applyAccepted(m, ev);
-  // fuel (§7): the seed installs it, so only seeded runs charge. `pred.fuel` is already what §7 charges.
-  if (m.seeded) {
-    m.fuel.remaining -= pred.fuel;
-    if (m.fuel.remaining === 0 && m.halt === undefined) {
-      m.halt = "fuel_exhausted";
-      const fx: PE = { id: `fx:${ev.id}/${m.emitted.length}`, cause: ev.id, kind: "halted", reason: "fuel_exhausted" };
-      m.emitted.push(fx);
-      m.pending.push(fx);
-    }
-    drain(m, (p) => p.kind === "wake" && !(m.agents.get(p.agent ?? "") !== undefined && isActive(m.agents.get(p.agent ?? "")!)));
+  // fuel (§7, §8.6): the unseeded placeholder is charged like any fuel; the seed replaces it with `fuel − Σ charged`.
+  if (!(m.seeded && !wasSeeded)) m.fuel.remaining -= pred.fuel;
+  if (m.seeded && m.fuel.remaining === 0 && m.halt === undefined) {
+    m.halt = "fuel_exhausted";
+    const fx: PE = { id: `fx:${ev.id}/${m.emitted.length}`, cause: ev.id, kind: "halted", reason: "fuel_exhausted" };
+    m.emitted.push(fx);
+    // §10 and I08.T2: a rejected or duplicate event leaves `pendingEffects` as it was (D068), so only an accepted step pends it.
+    if (accepted) m.pending.push(fx);
   }
+  // §10 (D-FV03-06, D082): an effect addressed to an actor that is no longer active can never be answered, so it is drained at once
+  if (m.seeded) drain(m, (p) => p.agent !== undefined && !(m.agents.get(p.agent) !== undefined && isActive(m.agents.get(p.agent)!)));
 }
 
 function applyAccepted(m: M, e: A): void {
@@ -128,7 +151,7 @@ function applyAccepted(m: M, e: A): void {
       for (const q of p.qualifications) m.quals.set(q.id, q);
       m.policy = p.policy;
       m.budget = { initial: p.budget.initial, reserve: p.budget.reserve, free: p.budget.initial - p.budget.reserve - p.rootEnvelope, spent: 0, reserveSeed: p.budget.reserve };
-      m.fuel = { initial: p.fuel, remaining: p.fuel };
+      m.fuel = { initial: p.fuel, remaining: p.fuel - m.used };
       m.slots = { capacity: p.slots, holders: [] };
       m.agents.set(p.rootAgent.id, p.rootAgent);
       m.res.set(p.rootAgent.reservation, { id: p.rootAgent.reservation, actor: p.rootAgent.id, purpose: "work", source: "free", envelope: p.rootEnvelope, held: p.rootEnvelope, charged: 0, deadline: p.dag.content.budget.deadline, inputRefs: [], baseSnapshot: p.workspace.content.head, contract: p.rootAgent.assignment.contract, epoch: 0, state: "open" } as A);
@@ -166,6 +189,7 @@ function applyAccepted(m: M, e: A): void {
         addStanding(m, { kind: "problem", ref: { id: t.id, v: t.v + 1 } }, tierFor(m, roleOf(m, e), e.kind));
       } else appendArtifact(m, p.next, roleOf(m, e), e.kind);
       supersede(m, keyOf(subjectOfRef(t)), e.id);
+      if (p.next.kind === "dag") afterDagRevision(m, p.next, e, out);
       if (t.id.startsWith("sheet:")) {
         contractSuperseded(m, t, e.id);
         for (const a of m.agents.values()) if (isActive(a) && refKey(a.assignment.contract) === refKey(t)) cancelAgent(m, a.id, out);
@@ -178,17 +202,8 @@ function applyAccepted(m: M, e: A): void {
       appendArtifact(m, dag, "orchestrator", e.kind);
       for (const s of p.results) { m.art.set(s.id, [...(m.art.get(s.id) ?? []), s]); addStanding(m, { kind: "artifact", ref: { id: s.id, v: s.v } }, tierFor(m, "orchestrator", e.kind)); }
       if (p.workspace !== undefined) { m.art.set(p.workspace.id, [p.workspace]); addStanding(m, { kind: "artifact", ref: { id: p.workspace.id, v: 1 } }, tierFor(m, "orchestrator", e.kind)); }
-      addReviewItems(m, dag, e);
-      if (prevV >= 1) {
-        supersede(m, keyOf({ kind: "artifact", ref: { id: dag.id, v: prevV } }), e.id);
-        for (const a of [...m.agents.values()]) {
-          if (!isActive(a) || a.assignment.dag.id !== dag.id || a.assignment.dag.v >= dag.v) continue;
-          const old = nodeAt(m, a.assignment.dag, a.assignment.node);
-          const nw = dag.content.nodes.find((n: A) => n.id === a.assignment.node);
-          if (old !== undefined && nw !== undefined && stable(old) === stable(nw)) m.agents.set(a.id, { ...a, assignment: { ...a.assignment, dag: { id: dag.id, v: dag.v } } });
-          else cancelAgent(m, a.id, out);
-        }
-      }
+      if (prevV >= 1) supersede(m, keyOf({ kind: "artifact", ref: { id: dag.id, v: prevV } }), e.id);
+      afterDagRevision(m, dag, e, out);
       break;
     }
     case "requestSpawn": {
@@ -340,25 +355,38 @@ function applyAccepted(m: M, e: A): void {
     }
     case "cancel": {
       const t = m.agents.get(p.agent)!;
-      if (t.status === "queued") m.agents.set(t.id, { ...t, status: "cancelled" });
-      else for (const d of [t, ...descendants(m, t.id)]) cancelAgent(m, d.id, out);
+      if (t.status === "queued") {
+        m.agents.set(t.id, { ...t, status: "cancelled" });
+        // D063: a queued actor ends here, so its parent is told now
+        if (t.parent !== undefined) { pushMsg(m, t.parent, e, 0, "cancel", t.id); out.push({ kind: "wake", agent: t.parent, reason: "return" }); }
+      } else for (const d of [t, ...descendants(m, t.id)]) cancelAgent(m, d.id, out);
       break;
     }
     case "fail": {
       const r = m.res.get(p.reservation)!;
       const a = m.agents.get(r.actor)!;
-      m.attempts.set(`at:__fail/${r.id}`, { id: `at:__fail/${r.id}`, reservation: r.id, agent: a.id, node: { dag: a.assignment.dag, node: a.assignment.node }, contract: r.contract, epoch: a.epoch, outcome: "failed", outputRefs: [], observations: [], actual: r.held, disposition: "work" } as A);
-      m.agents.set(a.id, { ...a, status: a.cancelRequested ? "cancelled" : "returned" });
+      const id = `at:${e.id}`; // D047: the attempt a fail records
+      m.attempts.set(id, { id, reservation: r.id, agent: a.id, node: { dag: a.assignment.dag, node: a.assignment.node }, contract: r.contract, epoch: a.epoch, outcome: "failed", outputRefs: [], observations: [], actual: r.held, disposition: "work" } as A);
+      m.usedIds.add(id);
+      m.agents.set(a.id, { ...a, status: a.cancelRequested || a.status === "cancelled" ? "cancelled" : "returned" });
       releaseSlot(m, a.id);
       drain(m, (x) => (x.kind === "dispatchTurn" || x.kind === "cancelActor") && x.agent === a.id);
+      // D062: the parent learns of the failed return as it would of a submitReturn
+      if (a.parent !== undefined) { pushMsg(m, a.parent, e, 0, "return", a.id); out.push({ kind: "wake", agent: a.parent, reason: "return" }); }
       break;
     }
     case "tick": {
       m.clock = p.to;
-      m.tickSeen = true;
       for (const a of m.agents.values()) {
         const r = m.res.get(a.reservation);
         if (isActive(a) && r !== undefined && r.deadline < p.to) cancelAgent(m, a.id, out);
+      }
+      // §8.6: a planned or collecting item whose `due` has come is `ready`, and the shell is asked to review it
+      for (const [id, it] of m.items) {
+        if ((it.status === "planned" || it.status === "collecting") && it.due <= p.to) {
+          m.items.set(id, { ...it, status: "ready" });
+          out.push({ kind: "requestReview", review: id });
+        }
       }
       break;
     }
@@ -385,7 +413,6 @@ function applyAccepted(m: M, e: A): void {
       break;
     }
   }
-  if (out.some((x) => x.kind === "wake" && !(m.agents.get(x.agent ?? "") !== undefined && isActive(m.agents.get(x.agent ?? "")!)))) m.wakeToInactive = true;
   const stamped = out.map((x, i) => ({ ...x, id: `fx:${e.id}/${m.emitted.length + i}`, cause: e.id }));
   m.emitted.push(...stamped);
   m.pending.push(...stamped);

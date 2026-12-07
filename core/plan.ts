@@ -86,6 +86,11 @@ export function checkPlan(c: Ctx, dag: DagArtifact, results: readonly ResultsArt
     const bad = identityViolated(c, dag, results, workspace, isNew);
     if (bad) return "malformed_payload";
   }
+  // 5b. a node of the previous revision keeps its logical sheet (§6.1, D077): a replan cannot swap in another verification contract
+  if (c.on("no-weakening") && existing !== undefined) {
+    const prev = existing[existing.length - 1]!;
+    if (dag.content.nodes.some((n) => prev.content.nodes.some((o) => o.id === n.id && o.results !== n.results))) return "weakens_criteria";
+  }
   // 6. compute and deadline
   if (c.on("budget-escrow") && dag.content.nodes.reduce((a, n) => a + n.budget.compute, 0) > dag.content.budget.compute) return "budget_exceeded";
   if (c.on("deadline-inherit") && sender) {

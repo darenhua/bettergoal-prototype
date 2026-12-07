@@ -10,7 +10,11 @@
     "core:matrix": "tsx scripts/core-matrix.ts",
     "core:guards": "tsx scripts/core-guard-sites.ts",
     "fv03:evidence": "tsx scripts/fv03-evidence.ts",
-    "fv03:diff": "tsx scripts/fv03-differential.ts"
+    "fv03:diff": "tsx scripts/fv03-differential.ts",
+    "fv04:diff": "tsx scripts/fv04-differential.ts",
+    "fv04:scenarios": "tsx scripts/fv04-scenarios.ts",
+    "scenario": "tsx scripts/scenario.ts",
+    "verify:quick": "npm run typecheck && npm test && npm run fv04:scenarios -- --quick && npm run fv04:diff"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
