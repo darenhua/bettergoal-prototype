@@ -5,3 +5,4 @@
 - TLC: /opt/tla/tla2tools.jar, sha256 28db9aefb82351b7…, Version 2026.12.06.053005; wrappers /usr/local/bin/{tlc,sany}
 - Lean: Lean (version 4.36.0 (elan, ~/.elan)
 - pstack plugin 0.9.178 (~/.claude/plugins/cache/pstack-claude/pstack/0.9.178)
+- pstack upstream: https://github.com/michael-denyer/pstack-claude.git @ 5573a13cdde25c3aed1801699c0b2c3b94157a38 (marketplace clone); formal skill SKILL.md copies in formal/pstack-skills/

@@ -1,0 +1,9 @@
+# Coordination log
+
+The coordinator records DAG state here, one row per dispatch, return, gate and commit.
+
+Exit condition: FV09 is done, G4 has been reviewed by an independent agent, the verdict (GO / REVISE / BLOCKED / PARTIAL) is recorded honestly, the viewer is built and checked, and `npm run verify` passes at the final commit. A REVISE or BLOCKED verdict completes the run; do not drive toward GO.
+
+| When | Node | Event | Notes |
+|---|---|---|---|
+| 2026-12-07 | — | Sheets v1 pinned | evidence/FV0x/results-sheet.md |

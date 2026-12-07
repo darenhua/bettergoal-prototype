@@ -61,7 +61,7 @@ Every phase's Results Sheet has the same five fields:
 - **Would refute the claim:** what the judge should look for to reject it.
 - **Story beat:** the sentence this phase adds to the overall argument.
 
-The gate reviewer, a fresh subagent (A5), receives only the sheet and the evidence index. Its job is to **try to refute** the claim and report PASS, REVISE or BLOCKED with reasons. The sheets read in order as one argument:
+The gate reviewer is a fresh subagent (A5). It receives the pinned sheets, the code, the tests and the evidence. It reruns the commands itself and checks that each property constrains the intended behaviour rather than mirroring the code (sub-spec §8.4). It does not receive the builder's report or the coordinator's conclusions. Its job is to **try to refute** each claim and report PASS, REVISE or BLOCKED with reasons. The sheets read in order as one argument:
 1. Here is what we claim (FV01).
 2. It all runs (FV02–FV04).
 3. Independent methods agree (FV05–FV06).
