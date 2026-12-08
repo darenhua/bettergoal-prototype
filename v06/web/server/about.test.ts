@@ -12,7 +12,7 @@ describe('/about', () => {
     for (const k of ['bacon', 'graph', 'agents']) expect(count(`data-fig="${k}"`)).toBe(1);
   });
   it('places each figure after its paragraph', () => {
-    expect(page.indexOf('data-fig="bacon"')).toBeGreaterThan(page.indexOf('eliminate explanations'));
+    expect(page.indexOf('data-fig="bacon"')).toBeGreaterThan(page.indexOf('cross explanations off'));
     expect(page.indexOf('data-fig="graph"')).toBeGreaterThan(page.indexOf('The proposed solution failed.'));
     expect(page.indexOf('data-fig="agents"')).toBeGreaterThan(page.indexOf('The process applies recursively.'));
   });
