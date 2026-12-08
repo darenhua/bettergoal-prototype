@@ -9,6 +9,7 @@ const entries = JSON.parse(readFileSync(`${dir}/manifest.json`, "utf8")) as Entr
 const counts: Record<string, Record<string, number>> = { faithful: {}, mutant: {} };
 let steps = 0;
 for (const e of entries) {
+  if (e.kind === "finding") continue; // its last step violates I09.7 by design; counted in neither bucket
   const bucket = e.kind === "mutant" ? "mutant" : "faithful";
   const trace = (JSON.parse(readFileSync(`${dir}/${e.file}`, "utf8")) as { counterexample: { state: [number, Record<string, Record<string, string>>][] } }).counterexample.state;
   for (const [, vars] of trace.slice(1)) {

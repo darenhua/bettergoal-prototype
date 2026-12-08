@@ -1,5 +1,5 @@
 TLC2 Version 2026.12.06.053005 (rev: ee917f6)
-Running breadth-first search Model-Checking with fp 44 and seed 9137587534775270432 with 2 workers on 8 cores with 7013MB heap and 64MB offheap memory [pid: 490137] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Running breadth-first search Model-Checking with fp 33 and seed 9146344160341943561 with 1 worker on 8 cores with 7013MB heap and 64MB offheap memory [pid: 512705] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
 Linting of module Reducer
 Linting of module TLCExt
 Linting of module Json
@@ -35,9 +35,9 @@ Therefore, DOMAIN [st |-> ...] = {"st"} holds true.
 
 
 
-Starting... (2026-12-08 00:50:25)
+Starting... (2026-12-08 01:03:37)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-08 00:50:26.
+Finished computing initial states: 1 distinct state generated at 2026-12-08 01:03:38.
 Error: Invariant W_OtherAttemptIntegrated is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
@@ -292,19 +292,82 @@ State 4: <Dispatch("a1") line 124, col 3 to line 129, col 99 of module Reducer>
 /\ reserve = 5
 /\ judg = {}
 
-State 5: <Next line 294, col 81 to line 295, col 59 of module Reducer>
-/\ att = [ a1 |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1],
+State 5: <Dispatch("a2") line 124, col 3 to line 129, col 99 of module Reducer>
+/\ att = [ a1 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
   a2 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
   b1 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
   neon |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0] ]
-/\ ag = [ a1 |-> [st |-> "returned", ep |-> 0, cr |-> FALSE],
-  a2 |-> [st |-> "queued", ep |-> 0, cr |-> FALSE],
+/\ ag = [ a1 |-> [st |-> "running", ep |-> 0, cr |-> FALSE],
+  a2 |-> [st |-> "running", ep |-> 0, cr |-> FALSE],
   b1 |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
   neon |-> [st |-> "running", ep |-> 0, cr |-> FALSE] ]
 /\ steer = [a1 |-> "none", a2 |-> "none", b1 |-> "none", neon |-> "none"]
 /\ dagJ = [dagr |-> FALSE, dagc |-> FALSE]
 /\ free = 135
-/\ holders = {"neon"}
+/\ holders = {"a1", "a2", "neon"}
+/\ res = [ a1 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 8],
+  a2 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 8],
+  b1 |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
+  neon |-> [st |-> "open", charged |-> 0, src |-> "free", held |-> 84] ]
+/\ mail = [a1 |-> FALSE, a2 |-> FALSE, b1 |-> FALSE, neon |-> FALSE]
+/\ lastEv = [kind |-> "dispatch", agent |-> "a2"]
+/\ st = [ d |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  a |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  b |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  c |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  dagr |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  dagc |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ] ]
+/\ halted = "none"
+/\ revoked = FALSE
+/\ base = [a1 |-> "ss0", a2 |-> "ss0", b1 |-> "none"]
+/\ spent = 0
+/\ ws = [c |-> <<>>, root |-> <<>>]
+/\ reserve = 5
+/\ judg = {}
+
+State 6: <Next line 294, col 81 to line 295, col 59 of module Reducer>
+/\ att = [ a1 |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1],
+  a2 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  b1 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  neon |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0] ]
+/\ ag = [ a1 |-> [st |-> "returned", ep |-> 0, cr |-> FALSE],
+  a2 |-> [st |-> "running", ep |-> 0, cr |-> FALSE],
+  b1 |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
+  neon |-> [st |-> "running", ep |-> 0, cr |-> FALSE] ]
+/\ steer = [a1 |-> "none", a2 |-> "none", b1 |-> "none", neon |-> "none"]
+/\ dagJ = [dagr |-> FALSE, dagc |-> FALSE]
+/\ free = 135
+/\ holders = {"a2", "neon"}
 /\ res = [ a1 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 8],
   a2 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 8],
   b1 |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
@@ -361,25 +424,31 @@ State 5: <Next line 294, col 81 to line 295, col 59 of module Reducer>
 /\ reserve = 5
 /\ judg = {}
 
-State 6: <Dispatch("a2") line 124, col 3 to line 129, col 99 of module Reducer>
+State 7: <Next line 294, col 81 to line 295, col 59 of module Reducer>
 /\ att = [ a1 |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1],
-  a2 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  a2 |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1],
   b1 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
   neon |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0] ]
 /\ ag = [ a1 |-> [st |-> "returned", ep |-> 0, cr |-> FALSE],
-  a2 |-> [st |-> "running", ep |-> 0, cr |-> FALSE],
+  a2 |-> [st |-> "returned", ep |-> 0, cr |-> FALSE],
   b1 |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
   neon |-> [st |-> "running", ep |-> 0, cr |-> FALSE] ]
 /\ steer = [a1 |-> "none", a2 |-> "none", b1 |-> "none", neon |-> "none"]
 /\ dagJ = [dagr |-> FALSE, dagc |-> FALSE]
 /\ free = 135
-/\ holders = {"a2", "neon"}
+/\ holders = {"neon"}
 /\ res = [ a1 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 8],
   a2 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 8],
   b1 |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
   neon |-> [st |-> "open", charged |-> 0, src |-> "free", held |-> 84] ]
 /\ mail = [a1 |-> FALSE, a2 |-> FALSE, b1 |-> FALSE, neon |-> TRUE]
-/\ lastEv = [kind |-> "dispatch", agent |-> "a2"]
+/\ lastEv = [ base |-> "ss0",
+  kind |-> "submitReturn",
+  ep |-> 0,
+  actual |-> 1,
+  agent |-> "a2",
+  outcome |-> "completed",
+  snapshot |-> TRUE ]
 /\ st = [ d |->
       [ ig |-> FALSE,
         batt |-> "none",
@@ -424,70 +493,7 @@ State 6: <Dispatch("a2") line 124, col 3 to line 129, col 99 of module Reducer>
 /\ reserve = 5
 /\ judg = {}
 
-State 7: <Next line 296, col 38 to line 296, col 151 of module Reducer>
-/\ att = [ a1 |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1],
-  a2 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
-  b1 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
-  neon |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0] ]
-/\ ag = [ a1 |-> [st |-> "returned", ep |-> 0, cr |-> FALSE],
-  a2 |-> [st |-> "running", ep |-> 0, cr |-> FALSE],
-  b1 |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
-  neon |-> [st |-> "running", ep |-> 0, cr |-> FALSE] ]
-/\ steer = [a1 |-> "none", a2 |-> "none", b1 |-> "none", neon |-> "none"]
-/\ dagJ = [dagr |-> FALSE, dagc |-> FALSE]
-/\ free = 135
-/\ holders = {"a2", "neon"}
-/\ res = [ a1 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 8],
-  a2 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 8],
-  b1 |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
-  neon |-> [st |-> "open", charged |-> 0, src |-> "free", held |-> 84] ]
-/\ mail = [a1 |-> FALSE, a2 |-> FALSE, b1 |-> FALSE, neon |-> TRUE]
-/\ lastEv = [att |-> "a1", kind |-> "recordJudgment", node |-> "a", verdict |-> "accept"]
-/\ st = [ d |->
-      [ ig |-> FALSE,
-        batt |-> "none",
-        inv |-> "none",
-        acc |-> FALSE,
-        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
-  a |->
-      [ ig |-> FALSE,
-        batt |-> "none",
-        inv |-> "none",
-        acc |-> FALSE,
-        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
-  b |->
-      [ ig |-> FALSE,
-        batt |-> "none",
-        inv |-> "none",
-        acc |-> FALSE,
-        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
-  c |->
-      [ ig |-> FALSE,
-        batt |-> "none",
-        inv |-> "none",
-        acc |-> FALSE,
-        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
-  dagr |->
-      [ ig |-> FALSE,
-        batt |-> "none",
-        inv |-> "none",
-        acc |-> FALSE,
-        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
-  dagc |->
-      [ ig |-> FALSE,
-        batt |-> "none",
-        inv |-> "none",
-        acc |-> FALSE,
-        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ] ]
-/\ halted = "none"
-/\ revoked = FALSE
-/\ base = [a1 |-> "ss0", a2 |-> "ss0", b1 |-> "none"]
-/\ spent = 0
-/\ ws = [c |-> <<>>, root |-> <<>>]
-/\ reserve = 5
-/\ judg = {[n |-> "a", att |-> "a1", v |-> "accept"]}
-
-State 8: <Next line 294, col 81 to line 295, col 59 of module Reducer>
+State 8: <Next line 296, col 38 to line 296, col 151 of module Reducer>
 /\ att = [ a1 |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1],
   a2 |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1],
   b1 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
@@ -505,13 +511,7 @@ State 8: <Next line 294, col 81 to line 295, col 59 of module Reducer>
   b1 |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
   neon |-> [st |-> "open", charged |-> 0, src |-> "free", held |-> 84] ]
 /\ mail = [a1 |-> FALSE, a2 |-> FALSE, b1 |-> FALSE, neon |-> TRUE]
-/\ lastEv = [ base |-> "ss0",
-  kind |-> "submitReturn",
-  ep |-> 0,
-  actual |-> 1,
-  agent |-> "a2",
-  outcome |-> "completed",
-  snapshot |-> TRUE ]
+/\ lastEv = [att |-> "a1", kind |-> "recordJudgment", node |-> "a", verdict |-> "accept"]
 /\ st = [ d |->
       [ ig |-> FALSE,
         batt |-> "none",
@@ -685,6 +685,6 @@ State 10: <Integrate("a","a2") line 238, col 6 to line 253, col 113 of module Re
   [n |-> "a", att |-> "a2", v |-> "accept"] }
 
 "CounterExample written: ../../evidence/FV06/traces/W_OtherAttemptIntegrated.json"
-19750 states generated, 6305 distinct states found, 3143 states left on queue.
-The depth of the complete state graph search is 11.
-Finished in 02s at (2026-12-08 00:50:27)
+16673 states generated, 5394 distinct states found, 2743 states left on queue.
+The depth of the complete state graph search is 10.
+Finished in 06s at (2026-12-08 01:03:42)

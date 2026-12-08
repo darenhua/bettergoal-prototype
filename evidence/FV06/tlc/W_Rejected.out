@@ -1,5 +1,5 @@
 TLC2 Version 2026.12.06.053005 (rev: ee917f6)
-Running breadth-first search Model-Checking with fp 122 and seed -3424907354928624725 with 2 workers on 8 cores with 7013MB heap and 64MB offheap memory [pid: 490342] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Running breadth-first search Model-Checking with fp 78 and seed -8073842344898987973 with 1 worker on 8 cores with 7013MB heap and 64MB offheap memory [pid: 512713] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
 Linting of module Reducer
 Linting of module TLCExt
 Linting of module Json
@@ -35,9 +35,9 @@ Therefore, DOMAIN [st |-> ...] = {"st"} holds true.
 
 
 
-Starting... (2026-12-08 00:50:28)
+Starting... (2026-12-08 01:03:38)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-08 00:50:29.
+Finished computing initial states: 1 distinct state generated at 2026-12-08 01:03:39.
 Error: Invariant W_Rejected is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
@@ -425,6 +425,6 @@ State 6: <Integrate("a","a1") line 238, col 6 to line 253, col 113 of module Red
 /\ judg = {[n |-> "a", att |-> "a1", v |-> "reject"]}
 
 "CounterExample written: ../../evidence/FV06/traces/W_Rejected.json"
-855 states generated, 378 distinct states found, 221 states left on queue.
-The depth of the complete state graph search is 7.
-Finished in 01s at (2026-12-08 00:50:29)
+613 states generated, 277 distinct states found, 158 states left on queue.
+The depth of the complete state graph search is 6.
+Finished in 04s at (2026-12-08 01:03:39)

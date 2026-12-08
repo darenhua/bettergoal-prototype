@@ -9,7 +9,7 @@ description: Recheck the FV06 TLA+ model of the fv-prototype reducer (formal/tla
 
 `formal/tla/Reducer.tla` is a finite model of `core/` `step(state, event)` for one concrete world, `scripts/fv06-world.ts`. TLC explores every interleaving of the modelled events within these bounds:
 
-- Up to 8 spawnable actors: a1, a2, a3 and rv on n:a, b1 and b2 on n:b, o2 on the delegating node n:d, and c1 on dag:c's n:c, under o2.
+- Up to 8 spawnable actors in total, at most 3 per config: a1, a2, a3 and rv on n:a, b1 and b2 on n:b, o2 on the delegating node n:d, and c1 on dag:c's n:c, under o2.
 - 3 worker slots, `maxRetries` 2, and one steer per target.
 - Every return reports actual 1.
 - One revocation, of `q:vitest`.

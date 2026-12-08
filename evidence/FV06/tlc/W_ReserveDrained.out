@@ -1,5 +1,5 @@
 TLC2 Version 2026.12.06.053005 (rev: ee917f6)
-Running breadth-first search Model-Checking with fp 74 and seed -7293575466269243061 with 2 workers on 8 cores with 7013MB heap and 64MB offheap memory [pid: 490885] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Running breadth-first search Model-Checking with fp 83 and seed -5636499431608699221 with 1 worker on 8 cores with 7013MB heap and 64MB offheap memory [pid: 513475] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
 Linting of module Reducer
 Linting of module TLCExt
 Linting of module Json
@@ -35,9 +35,9 @@ Therefore, DOMAIN [st |-> ...] = {"st"} holds true.
 
 
 
-Starting... (2026-12-08 00:50:40)
+Starting... (2026-12-08 01:03:51)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-08 00:50:40.
+Finished computing initial states: 1 distinct state generated at 2026-12-08 01:03:52.
 Error: Invariant W_ReserveDrained is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
@@ -167,6 +167,6 @@ State 2: <Spawn("rv") line 112, col 6 to line 121, col 97 of module Reducer>
 /\ judg = {}
 
 "CounterExample written: ../../evidence/FV06/traces/W_ReserveDrained.json"
-5 states generated, 5 distinct states found, 1 states left on queue.
-The depth of the complete state graph search is 3.
-Finished in 01s at (2026-12-08 00:50:40)
+3 states generated, 3 distinct states found, 1 states left on queue.
+The depth of the complete state graph search is 2.
+Finished in 03s at (2026-12-08 01:03:53)

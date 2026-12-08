@@ -15,9 +15,11 @@ AccA1 == [n |-> "a", att |-> "a1", v |-> "accept"]
 \* random 25-step behaviour for scripts/fv06-replay.ts. Not a reachability witness.
 W_Deep == TLCGet("level") < 26
 
-\* Race and attempt binding (S08 shape): a1 was judged on its stale candidate, a2 rebased on the new head and integrated.
-\* EXPECTED UNREACHABLE in this world (scripts/fv06-tlc.ts EXPECTED_VACUOUS): nothing but n:a can advance ws:root before n:a.
-W_RebasedIntegrated == ~(st["a"].ig /\ st["a"].batt = "a2" /\ AccA1 \in judg /\ base["a2"] # "ss0")
+\* Race and attempt binding (S08 shape, config rebase): b1 was judged (accept naming b1) on its candidate based on ss0; n:a then
+\* advanced the head, b2 rebased on a1's candidate and is the attempt integrated. (n:a itself can never be rebased here: the
+\* only other writer to ws:root, n:b, needs n:a accepted first.)
+W_RebasedIntegrated == ~(st["b"].ig /\ st["b"].batt = "b2" /\ [n |-> "b", att |-> "b1", v |-> "accept"] \in judg
+                         /\ base["b1"] = "ss0" /\ base["b2"] # "ss0")
 \* Attempt binding without a rebase: a1 was judged, but a2 is the attempt integrated (it needed its own accept).
 W_OtherAttemptIntegrated == ~(st["a"].ig /\ st["a"].batt = "a2" /\ AccA1 \in judg)
 \* Sibling dependency race: n:b integrated on top of n:a's candidate after n:a was accepted.

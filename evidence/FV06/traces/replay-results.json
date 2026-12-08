@@ -1,5 +1,13 @@
 [
   {
+    "name": "W_RebasedIntegrated",
+    "kind": "witness",
+    "steps": 14,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
     "name": "W_OtherAttemptIntegrated",
     "kind": "witness",
     "steps": 9,
@@ -139,6 +147,17 @@
     "faithful": "step 8 integrate {\"kind\":\"integrate\",\"att\":\"a2\",\"outcome\":\"accepted\",\"node\":\"a\"} -> missing_required_slot"
   },
   {
+    "name": "mutant-attempt-judged-rebase",
+    "kind": "mutant",
+    "steps": 13,
+    "agree": true,
+    "detail": [],
+    "flagged": [
+      "I10.6"
+    ],
+    "faithful": "step 13 integrate {\"kind\":\"integrate\",\"att\":\"b2\",\"outcome\":\"accepted\",\"node\":\"b\"} -> missing_required_slot"
+  },
+  {
     "name": "mutant-integration-base",
     "kind": "mutant",
     "steps": 10,
@@ -243,7 +262,7 @@
     "flagged": [
       "I11.2"
     ],
-    "faithful": "step 3 requestSpawn {\"kind\":\"requestSpawn\",\"base\":\"ss0\",\"agent\":\"a2\"} -> retry_limit"
+    "faithful": "step 3 requestSpawn {\"kind\":\"requestSpawn\",\"base\":\"ss0\",\"agent\":\"a3\"} -> retry_limit"
   },
   {
     "name": "mutant-epoch-check",
@@ -359,7 +378,7 @@
   {
     "name": "walk-deleg-2",
     "kind": "witness",
-    "steps": 25,
+    "steps": 22,
     "agree": true,
     "detail": [],
     "violations": []
@@ -391,7 +410,7 @@
   {
     "name": "walk-deleg-6",
     "kind": "witness",
-    "steps": 23,
+    "steps": 22,
     "agree": true,
     "detail": [],
     "violations": []
@@ -399,7 +418,7 @@
   {
     "name": "walk-deleg-7",
     "kind": "witness",
-    "steps": 20,
+    "steps": 25,
     "agree": true,
     "detail": [],
     "violations": []
@@ -407,7 +426,7 @@
   {
     "name": "walk-deleg-8",
     "kind": "witness",
-    "steps": 25,
+    "steps": 23,
     "agree": true,
     "detail": [],
     "violations": []
@@ -424,6 +443,86 @@
     "name": "walk-deleg-10",
     "kind": "witness",
     "steps": 24,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "walk-rebase-1",
+    "kind": "witness",
+    "steps": 25,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "walk-rebase-2",
+    "kind": "witness",
+    "steps": 25,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "walk-rebase-3",
+    "kind": "witness",
+    "steps": 25,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "walk-rebase-4",
+    "kind": "witness",
+    "steps": 25,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "walk-rebase-5",
+    "kind": "witness",
+    "steps": 25,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "walk-rebase-6",
+    "kind": "witness",
+    "steps": 25,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "walk-rebase-7",
+    "kind": "witness",
+    "steps": 25,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "walk-rebase-8",
+    "kind": "witness",
+    "steps": 25,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "walk-rebase-9",
+    "kind": "witness",
+    "steps": 25,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "walk-rebase-10",
+    "kind": "witness",
+    "steps": 25,
     "agree": true,
     "detail": [],
     "violations": []

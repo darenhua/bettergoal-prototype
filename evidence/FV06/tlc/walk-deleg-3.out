@@ -1,5 +1,5 @@
 TLC2 Version 2026.12.06.053005 (rev: ee917f6)
-Running Random Simulation with seed 3 with 2 workers on 8 cores with 7013MB heap and 64MB offheap memory [pid: 492262] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit).
+Running Random Simulation with seed 3 with 1 worker on 8 cores with 7013MB heap and 64MB offheap memory [pid: 515604] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit).
 Linting of module Reducer
 Linting of module TLCExt
 Linting of module Json
@@ -35,9 +35,9 @@ Therefore, DOMAIN [st |-> ...] = {"st"} holds true.
 
 
 
-Starting... (2026-12-08 00:51:12)
+Starting... (2026-12-08 01:04:38)
 Computed 1 initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-08 00:51:12.
+Finished computing initial states: 1 distinct state generated at 2026-12-08 01:04:38.
 Error: Invariant W_Deep is violated.
 Error: The behavior up to this point is:
 State 1: <Init line 68, col 3 to line 85, col 31 of module Reducer>
@@ -103,14 +103,14 @@ State 1: <Init line 68, col 3 to line 85, col 31 of module Reducer>
 /\ reserve = 5
 /\ judg = {}
 
-State 2: <Spawn("rv") line 112, col 6 to line 121, col 97 of module Reducer>
+State 2: <Next line 300, col 6 to line 300, col 29 of module Reducer>
 /\ att = [ o2 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
   c1 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
   rv |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
   neon |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0] ]
 /\ ag = [ o2 |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
   c1 |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
-  rv |-> [st |-> "queued", ep |-> 0, cr |-> FALSE],
+  rv |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
   neon |-> [st |-> "running", ep |-> 0, cr |-> FALSE] ]
 /\ steer = [o2 |-> "none", c1 |-> "none", rv |-> "none", neon |-> "none"]
 /\ dagJ = [dagr |-> FALSE, dagc |-> FALSE]
@@ -118,70 +118,7 @@ State 2: <Spawn("rv") line 112, col 6 to line 121, col 97 of module Reducer>
 /\ holders = {"neon"}
 /\ res = [ o2 |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
   c1 |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
-  rv |-> [st |-> "open", charged |-> 0, src |-> "reserve", held |-> 5],
-  neon |-> [st |-> "open", charged |-> 0, src |-> "free", held |-> 100] ]
-/\ mail = [o2 |-> FALSE, c1 |-> FALSE, rv |-> FALSE, neon |-> FALSE]
-/\ lastEv = [base |-> "ss0", kind |-> "requestSpawn", agent |-> "rv"]
-/\ st = [ d |->
-      [ ig |-> FALSE,
-        batt |-> "none",
-        inv |-> "none",
-        acc |-> FALSE,
-        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
-  a |->
-      [ ig |-> FALSE,
-        batt |-> "none",
-        inv |-> "none",
-        acc |-> FALSE,
-        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
-  b |->
-      [ ig |-> FALSE,
-        batt |-> "none",
-        inv |-> "none",
-        acc |-> FALSE,
-        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
-  c |->
-      [ ig |-> FALSE,
-        batt |-> "none",
-        inv |-> "none",
-        acc |-> FALSE,
-        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
-  dagr |->
-      [ ig |-> FALSE,
-        batt |-> "none",
-        inv |-> "none",
-        acc |-> FALSE,
-        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
-  dagc |->
-      [ ig |-> FALSE,
-        batt |-> "none",
-        inv |-> "none",
-        acc |-> FALSE,
-        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ] ]
-/\ halted = "none"
-/\ revoked = FALSE
-/\ base = [c1 |-> "none"]
-/\ spent = 0
-/\ ws = [c |-> <<>>, root |-> <<>>]
-/\ reserve = 0
-/\ judg = {}
-
-State 3: <Next line 300, col 6 to line 300, col 29 of module Reducer>
-/\ att = [ o2 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
-  c1 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
-  rv |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
-  neon |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0] ]
-/\ ag = [ o2 |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
-  c1 |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
-  rv |-> [st |-> "queued", ep |-> 0, cr |-> FALSE],
-  neon |-> [st |-> "running", ep |-> 0, cr |-> FALSE] ]
-/\ steer = [o2 |-> "none", c1 |-> "none", rv |-> "none", neon |-> "none"]
-/\ dagJ = [dagr |-> FALSE, dagc |-> FALSE]
-/\ free = 135
-/\ holders = {"neon"}
-/\ res = [ o2 |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
-  c1 |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
-  rv |-> [st |-> "open", charged |-> 0, src |-> "reserve", held |-> 5],
+  rv |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
   neon |-> [st |-> "open", charged |-> 0, src |-> "free", held |-> 100] ]
 /\ mail = [o2 |-> FALSE, c1 |-> FALSE, rv |-> FALSE, neon |-> FALSE]
 /\ lastEv = [kind |-> "revoke"]
@@ -226,17 +163,17 @@ State 3: <Next line 300, col 6 to line 300, col 29 of module Reducer>
 /\ base = [c1 |-> "none"]
 /\ spent = 0
 /\ ws = [c |-> <<>>, root |-> <<>>]
-/\ reserve = 0
+/\ reserve = 5
 /\ judg = {}
 
-State 4: <Spawn("o2") line 112, col 6 to line 121, col 97 of module Reducer>
+State 3: <Spawn("o2") line 112, col 6 to line 121, col 97 of module Reducer>
 /\ att = [ o2 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
   c1 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
   rv |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
   neon |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0] ]
 /\ ag = [ o2 |-> [st |-> "queued", ep |-> 0, cr |-> FALSE],
   c1 |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
-  rv |-> [st |-> "queued", ep |-> 0, cr |-> FALSE],
+  rv |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
   neon |-> [st |-> "running", ep |-> 0, cr |-> FALSE] ]
 /\ steer = [o2 |-> "none", c1 |-> "none", rv |-> "none", neon |-> "none"]
 /\ dagJ = [dagr |-> FALSE, dagc |-> FALSE]
@@ -244,7 +181,7 @@ State 4: <Spawn("o2") line 112, col 6 to line 121, col 97 of module Reducer>
 /\ holders = {"neon"}
 /\ res = [ o2 |-> [st |-> "open", held |-> 20, charged |-> 0, src |-> "parent"],
   c1 |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
-  rv |-> [st |-> "open", charged |-> 0, src |-> "reserve", held |-> 5],
+  rv |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
   neon |-> [st |-> "open", charged |-> 0, src |-> "free", held |-> 80] ]
 /\ mail = [o2 |-> FALSE, c1 |-> FALSE, rv |-> FALSE, neon |-> FALSE]
 /\ lastEv = [kind |-> "requestSpawn", agent |-> "o2", base |-> "ss0"]
@@ -289,280 +226,34 @@ State 4: <Spawn("o2") line 112, col 6 to line 121, col 97 of module Reducer>
 /\ base = [c1 |-> "none"]
 /\ spent = 0
 /\ ws = [c |-> <<>>, root |-> <<>>]
-/\ reserve = 0
+/\ reserve = 5
 /\ judg = {}
 
-State 5: <Yield("neon") line 132, col 3 to line 137, col 105 of module Reducer>
+State 4: <Next line 294, col 81 to line 295, col 59 of module Reducer>
 /\ att = [ o2 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
   c1 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
   rv |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
-  neon |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0] ]
+  neon |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1] ]
 /\ ag = [ o2 |-> [st |-> "queued", ep |-> 0, cr |-> FALSE],
   c1 |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
-  rv |-> [st |-> "queued", ep |-> 0, cr |-> FALSE],
-  neon |-> [st |-> "waiting", ep |-> 0, cr |-> FALSE] ]
-/\ steer = [o2 |-> "none", c1 |-> "none", rv |-> "none", neon |-> "none"]
-/\ dagJ = [dagr |-> FALSE, dagc |-> FALSE]
-/\ free = 135
-/\ holders = {}
-/\ res = [ o2 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 20],
-  c1 |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
-  rv |-> [st |-> "open", charged |-> 0, src |-> "reserve", held |-> 5],
-  neon |-> [st |-> "open", charged |-> 0, src |-> "free", held |-> 80] ]
-/\ mail = [o2 |-> FALSE, c1 |-> FALSE, rv |-> FALSE, neon |-> FALSE]
-/\ lastEv = [kind |-> "yield", agent |-> "neon", ep |-> 0]
-/\ st = [ d |->
-      [ ig |-> FALSE,
-        batt |-> "none",
-        inv |-> "none",
-        acc |-> FALSE,
-        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
-  a |->
-      [ ig |-> FALSE,
-        batt |-> "none",
-        inv |-> "none",
-        acc |-> FALSE,
-        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
-  b |->
-      [ ig |-> FALSE,
-        batt |-> "none",
-        inv |-> "none",
-        acc |-> FALSE,
-        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
-  c |->
-      [ ig |-> FALSE,
-        batt |-> "none",
-        inv |-> "none",
-        acc |-> FALSE,
-        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
-  dagr |->
-      [ ig |-> FALSE,
-        batt |-> "none",
-        inv |-> "none",
-        acc |-> FALSE,
-        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
-  dagc |->
-      [ ig |-> FALSE,
-        batt |-> "none",
-        inv |-> "none",
-        acc |-> FALSE,
-        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ] ]
-/\ halted = "none"
-/\ revoked = TRUE
-/\ base = [c1 |-> "none"]
-/\ spent = 0
-/\ ws = [c |-> <<>>, root |-> <<>>]
-/\ reserve = 0
-/\ judg = {}
-
-State 6: <Dispatch("neon") line 124, col 3 to line 129, col 99 of module Reducer>
-/\ att = [ o2 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
-  c1 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
-  rv |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
-  neon |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0] ]
-/\ ag = [ o2 |-> [st |-> "queued", ep |-> 0, cr |-> FALSE],
-  c1 |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
-  rv |-> [st |-> "queued", ep |-> 0, cr |-> FALSE],
-  neon |-> [st |-> "running", ep |-> 0, cr |-> FALSE] ]
-/\ steer = [o2 |-> "none", c1 |-> "none", rv |-> "none", neon |-> "none"]
-/\ dagJ = [dagr |-> FALSE, dagc |-> FALSE]
-/\ free = 135
-/\ holders = {"neon"}
-/\ res = [ o2 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 20],
-  c1 |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
-  rv |-> [st |-> "open", charged |-> 0, src |-> "reserve", held |-> 5],
-  neon |-> [st |-> "open", charged |-> 0, src |-> "free", held |-> 80] ]
-/\ mail = [o2 |-> FALSE, c1 |-> FALSE, rv |-> FALSE, neon |-> FALSE]
-/\ lastEv = [kind |-> "dispatch", agent |-> "neon"]
-/\ st = [ d |->
-      [ ig |-> FALSE,
-        batt |-> "none",
-        inv |-> "none",
-        acc |-> FALSE,
-        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
-  a |->
-      [ ig |-> FALSE,
-        batt |-> "none",
-        inv |-> "none",
-        acc |-> FALSE,
-        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
-  b |->
-      [ ig |-> FALSE,
-        batt |-> "none",
-        inv |-> "none",
-        acc |-> FALSE,
-        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
-  c |->
-      [ ig |-> FALSE,
-        batt |-> "none",
-        inv |-> "none",
-        acc |-> FALSE,
-        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
-  dagr |->
-      [ ig |-> FALSE,
-        batt |-> "none",
-        inv |-> "none",
-        acc |-> FALSE,
-        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
-  dagc |->
-      [ ig |-> FALSE,
-        batt |-> "none",
-        inv |-> "none",
-        acc |-> FALSE,
-        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ] ]
-/\ halted = "none"
-/\ revoked = TRUE
-/\ base = [c1 |-> "none"]
-/\ spent = 0
-/\ ws = [c |-> <<>>, root |-> <<>>]
-/\ reserve = 0
-/\ judg = {}
-
-State 7: <Yield("neon") line 132, col 3 to line 137, col 105 of module Reducer>
-/\ att = [ o2 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
-  c1 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
-  rv |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
-  neon |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0] ]
-/\ ag = [ o2 |-> [st |-> "queued", ep |-> 0, cr |-> FALSE],
-  c1 |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
-  rv |-> [st |-> "queued", ep |-> 0, cr |-> FALSE],
-  neon |-> [st |-> "waiting", ep |-> 0, cr |-> FALSE] ]
-/\ steer = [o2 |-> "none", c1 |-> "none", rv |-> "none", neon |-> "none"]
-/\ dagJ = [dagr |-> FALSE, dagc |-> FALSE]
-/\ free = 135
-/\ holders = {}
-/\ res = [ o2 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 20],
-  c1 |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
-  rv |-> [st |-> "open", charged |-> 0, src |-> "reserve", held |-> 5],
-  neon |-> [st |-> "open", charged |-> 0, src |-> "free", held |-> 80] ]
-/\ mail = [o2 |-> FALSE, c1 |-> FALSE, rv |-> FALSE, neon |-> FALSE]
-/\ lastEv = [kind |-> "yield", agent |-> "neon", ep |-> 0]
-/\ st = [ d |->
-      [ ig |-> FALSE,
-        batt |-> "none",
-        inv |-> "none",
-        acc |-> FALSE,
-        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
-  a |->
-      [ ig |-> FALSE,
-        batt |-> "none",
-        inv |-> "none",
-        acc |-> FALSE,
-        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
-  b |->
-      [ ig |-> FALSE,
-        batt |-> "none",
-        inv |-> "none",
-        acc |-> FALSE,
-        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
-  c |->
-      [ ig |-> FALSE,
-        batt |-> "none",
-        inv |-> "none",
-        acc |-> FALSE,
-        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
-  dagr |->
-      [ ig |-> FALSE,
-        batt |-> "none",
-        inv |-> "none",
-        acc |-> FALSE,
-        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
-  dagc |->
-      [ ig |-> FALSE,
-        batt |-> "none",
-        inv |-> "none",
-        acc |-> FALSE,
-        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ] ]
-/\ halted = "none"
-/\ revoked = TRUE
-/\ base = [c1 |-> "none"]
-/\ spent = 0
-/\ ws = [c |-> <<>>, root |-> <<>>]
-/\ reserve = 0
-/\ judg = {}
-
-State 8: <Dispatch("rv") line 124, col 3 to line 129, col 99 of module Reducer>
-/\ att = [ o2 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
-  c1 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
-  rv |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
-  neon |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0] ]
-/\ ag = [ o2 |-> [st |-> "queued", ep |-> 0, cr |-> FALSE],
-  c1 |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
-  rv |-> [st |-> "running", ep |-> 0, cr |-> FALSE],
-  neon |-> [st |-> "waiting", ep |-> 0, cr |-> FALSE] ]
-/\ steer = [o2 |-> "none", c1 |-> "none", rv |-> "none", neon |-> "none"]
-/\ dagJ = [dagr |-> FALSE, dagc |-> FALSE]
-/\ free = 135
-/\ holders = {"rv"}
-/\ res = [ o2 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 20],
-  c1 |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
-  rv |-> [st |-> "open", charged |-> 0, src |-> "reserve", held |-> 5],
-  neon |-> [st |-> "open", charged |-> 0, src |-> "free", held |-> 80] ]
-/\ mail = [o2 |-> FALSE, c1 |-> FALSE, rv |-> FALSE, neon |-> FALSE]
-/\ lastEv = [kind |-> "dispatch", agent |-> "rv"]
-/\ st = [ d |->
-      [ ig |-> FALSE,
-        batt |-> "none",
-        inv |-> "none",
-        acc |-> FALSE,
-        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
-  a |->
-      [ ig |-> FALSE,
-        batt |-> "none",
-        inv |-> "none",
-        acc |-> FALSE,
-        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
-  b |->
-      [ ig |-> FALSE,
-        batt |-> "none",
-        inv |-> "none",
-        acc |-> FALSE,
-        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
-  c |->
-      [ ig |-> FALSE,
-        batt |-> "none",
-        inv |-> "none",
-        acc |-> FALSE,
-        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
-  dagr |->
-      [ ig |-> FALSE,
-        batt |-> "none",
-        inv |-> "none",
-        acc |-> FALSE,
-        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
-  dagc |->
-      [ ig |-> FALSE,
-        batt |-> "none",
-        inv |-> "none",
-        acc |-> FALSE,
-        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ] ]
-/\ halted = "none"
-/\ revoked = TRUE
-/\ base = [c1 |-> "none"]
-/\ spent = 0
-/\ ws = [c |-> <<>>, root |-> <<>>]
-/\ reserve = 0
-/\ judg = {}
-
-State 9: <Next line 293, col 49 to line 293, col 71 of module Reducer>
-/\ att = [ o2 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
-  c1 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
-  rv |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
-  neon |-> [kind |-> "failed", disp |-> "work", ep |-> 0, actual |-> 80] ]
-/\ ag = [ o2 |-> [st |-> "queued", ep |-> 0, cr |-> FALSE],
-  c1 |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
-  rv |-> [st |-> "running", ep |-> 0, cr |-> FALSE],
+  rv |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
   neon |-> [st |-> "returned", ep |-> 0, cr |-> FALSE] ]
 /\ steer = [o2 |-> "none", c1 |-> "none", rv |-> "none", neon |-> "none"]
 /\ dagJ = [dagr |-> FALSE, dagc |-> FALSE]
 /\ free = 135
-/\ holders = {"rv"}
+/\ holders = {}
 /\ res = [ o2 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 20],
   c1 |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
-  rv |-> [st |-> "open", charged |-> 0, src |-> "reserve", held |-> 5],
+  rv |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
   neon |-> [st |-> "open", charged |-> 0, src |-> "free", held |-> 80] ]
 /\ mail = [o2 |-> FALSE, c1 |-> FALSE, rv |-> FALSE, neon |-> FALSE]
-/\ lastEv = [kind |-> "fail", agent |-> "neon"]
+/\ lastEv = [ kind |-> "submitReturn",
+  agent |-> "neon",
+  outcome |-> "completed",
+  actual |-> 1,
+  ep |-> 0,
+  snapshot |-> FALSE,
+  base |-> "none" ]
 /\ st = [ d |->
       [ ig |-> FALSE,
         batt |-> "none",
@@ -604,25 +295,25 @@ State 9: <Next line 293, col 49 to line 293, col 71 of module Reducer>
 /\ base = [c1 |-> "none"]
 /\ spent = 0
 /\ ws = [c |-> <<>>, root |-> <<>>]
-/\ reserve = 0
+/\ reserve = 5
 /\ judg = {}
 
-State 10: <Dispatch("o2") line 124, col 3 to line 129, col 99 of module Reducer>
+State 5: <Dispatch("o2") line 124, col 3 to line 129, col 99 of module Reducer>
 /\ att = [ o2 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
   c1 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
   rv |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
-  neon |-> [kind |-> "failed", disp |-> "work", ep |-> 0, actual |-> 80] ]
+  neon |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1] ]
 /\ ag = [ o2 |-> [st |-> "running", ep |-> 0, cr |-> FALSE],
   c1 |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
-  rv |-> [st |-> "running", ep |-> 0, cr |-> FALSE],
+  rv |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
   neon |-> [st |-> "returned", ep |-> 0, cr |-> FALSE] ]
 /\ steer = [o2 |-> "none", c1 |-> "none", rv |-> "none", neon |-> "none"]
 /\ dagJ = [dagr |-> FALSE, dagc |-> FALSE]
 /\ free = 135
-/\ holders = {"o2", "rv"}
+/\ holders = {"o2"}
 /\ res = [ o2 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 20],
   c1 |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
-  rv |-> [st |-> "open", charged |-> 0, src |-> "reserve", held |-> 5],
+  rv |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
   neon |-> [st |-> "open", charged |-> 0, src |-> "free", held |-> 80] ]
 /\ mail = [o2 |-> FALSE, c1 |-> FALSE, rv |-> FALSE, neon |-> FALSE]
 /\ lastEv = [kind |-> "dispatch", agent |-> "o2"]
@@ -667,25 +358,25 @@ State 10: <Dispatch("o2") line 124, col 3 to line 129, col 99 of module Reducer>
 /\ base = [c1 |-> "none"]
 /\ spent = 0
 /\ ws = [c |-> <<>>, root |-> <<>>]
-/\ reserve = 0
+/\ reserve = 5
 /\ judg = {}
 
-State 11: <Spawn("c1") line 112, col 6 to line 121, col 97 of module Reducer>
+State 6: <Spawn("c1") line 112, col 6 to line 121, col 97 of module Reducer>
 /\ att = [ o2 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
   c1 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
   rv |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
-  neon |-> [kind |-> "failed", disp |-> "work", ep |-> 0, actual |-> 80] ]
+  neon |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1] ]
 /\ ag = [ o2 |-> [st |-> "running", ep |-> 0, cr |-> FALSE],
   c1 |-> [st |-> "queued", ep |-> 0, cr |-> FALSE],
-  rv |-> [st |-> "running", ep |-> 0, cr |-> FALSE],
+  rv |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
   neon |-> [st |-> "returned", ep |-> 0, cr |-> FALSE] ]
 /\ steer = [o2 |-> "none", c1 |-> "none", rv |-> "none", neon |-> "none"]
 /\ dagJ = [dagr |-> FALSE, dagc |-> FALSE]
 /\ free = 135
-/\ holders = {"o2", "rv"}
+/\ holders = {"o2"}
 /\ res = [ o2 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 12],
   c1 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 8],
-  rv |-> [st |-> "open", charged |-> 0, src |-> "reserve", held |-> 5],
+  rv |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
   neon |-> [st |-> "open", charged |-> 0, src |-> "free", held |-> 80] ]
 /\ mail = [o2 |-> FALSE, c1 |-> FALSE, rv |-> FALSE, neon |-> FALSE]
 /\ lastEv = [kind |-> "requestSpawn", agent |-> "c1", base |-> "ss0"]
@@ -730,28 +421,28 @@ State 11: <Spawn("c1") line 112, col 6 to line 121, col 97 of module Reducer>
 /\ base = [c1 |-> "ss0"]
 /\ spent = 0
 /\ ws = [c |-> <<>>, root |-> <<>>]
-/\ reserve = 0
+/\ reserve = 5
 /\ judg = {}
 
-State 12: <Next line 292, col 40 to line 292, col 66 of module Reducer>
+State 7: <Steer("c1") line 197, col 3 to line 201, col 107 of module Reducer>
 /\ att = [ o2 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
   c1 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
   rv |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
-  neon |-> [kind |-> "failed", disp |-> "work", ep |-> 0, actual |-> 80] ]
+  neon |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1] ]
 /\ ag = [ o2 |-> [st |-> "running", ep |-> 0, cr |-> FALSE],
-  c1 |-> [st |-> "cancelled", ep |-> 0, cr |-> FALSE],
-  rv |-> [st |-> "running", ep |-> 0, cr |-> FALSE],
+  c1 |-> [st |-> "queued", ep |-> 1, cr |-> FALSE],
+  rv |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
   neon |-> [st |-> "returned", ep |-> 0, cr |-> FALSE] ]
-/\ steer = [o2 |-> "none", c1 |-> "none", rv |-> "none", neon |-> "none"]
+/\ steer = [o2 |-> "none", c1 |-> "pending", rv |-> "none", neon |-> "none"]
 /\ dagJ = [dagr |-> FALSE, dagc |-> FALSE]
 /\ free = 135
-/\ holders = {"o2", "rv"}
+/\ holders = {"o2"}
 /\ res = [ o2 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 12],
   c1 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 8],
-  rv |-> [st |-> "open", charged |-> 0, src |-> "reserve", held |-> 5],
+  rv |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
   neon |-> [st |-> "open", charged |-> 0, src |-> "free", held |-> 80] ]
-/\ mail = [o2 |-> TRUE, c1 |-> FALSE, rv |-> FALSE, neon |-> FALSE]
-/\ lastEv = [kind |-> "cancel", agent |-> "c1"]
+/\ mail = [o2 |-> FALSE, c1 |-> FALSE, rv |-> FALSE, neon |-> FALSE]
+/\ lastEv = [kind |-> "proposeSteering", agent |-> "c1", by |-> "o2", byEp |-> 0]
 /\ st = [ d |->
       [ ig |-> FALSE,
         batt |-> "none",
@@ -793,28 +484,28 @@ State 12: <Next line 292, col 40 to line 292, col 66 of module Reducer>
 /\ base = [c1 |-> "ss0"]
 /\ spent = 0
 /\ ws = [c |-> <<>>, root |-> <<>>]
-/\ reserve = 0
+/\ reserve = 5
 /\ judg = {}
 
-State 13: <Next line 292, col 40 to line 292, col 66 of module Reducer>
+State 8: <Dispatch("c1") line 124, col 3 to line 129, col 99 of module Reducer>
 /\ att = [ o2 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
   c1 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
   rv |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
-  neon |-> [kind |-> "failed", disp |-> "work", ep |-> 0, actual |-> 80] ]
+  neon |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1] ]
 /\ ag = [ o2 |-> [st |-> "running", ep |-> 0, cr |-> FALSE],
-  c1 |-> [st |-> "cancelled", ep |-> 0, cr |-> FALSE],
-  rv |-> [st |-> "running", ep |-> 0, cr |-> TRUE],
+  c1 |-> [st |-> "running", ep |-> 1, cr |-> FALSE],
+  rv |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
   neon |-> [st |-> "returned", ep |-> 0, cr |-> FALSE] ]
-/\ steer = [o2 |-> "none", c1 |-> "none", rv |-> "none", neon |-> "none"]
+/\ steer = [o2 |-> "none", c1 |-> "pending", rv |-> "none", neon |-> "none"]
 /\ dagJ = [dagr |-> FALSE, dagc |-> FALSE]
 /\ free = 135
-/\ holders = {"o2", "rv"}
+/\ holders = {"o2", "c1"}
 /\ res = [ o2 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 12],
   c1 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 8],
-  rv |-> [st |-> "open", charged |-> 0, src |-> "reserve", held |-> 5],
+  rv |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
   neon |-> [st |-> "open", charged |-> 0, src |-> "free", held |-> 80] ]
-/\ mail = [o2 |-> TRUE, c1 |-> FALSE, rv |-> FALSE, neon |-> FALSE]
-/\ lastEv = [kind |-> "cancel", agent |-> "rv"]
+/\ mail = [o2 |-> FALSE, c1 |-> FALSE, rv |-> FALSE, neon |-> FALSE]
+/\ lastEv = [kind |-> "dispatch", agent |-> "c1"]
 /\ st = [ d |->
       [ ig |-> FALSE,
         batt |-> "none",
@@ -856,27 +547,27 @@ State 13: <Next line 292, col 40 to line 292, col 66 of module Reducer>
 /\ base = [c1 |-> "ss0"]
 /\ spent = 0
 /\ ws = [c |-> <<>>, root |-> <<>>]
-/\ reserve = 0
+/\ reserve = 5
 /\ judg = {}
 
-State 14: <Yield("o2") line 132, col 3 to line 137, col 105 of module Reducer>
+State 9: <Yield("o2") line 132, col 3 to line 137, col 105 of module Reducer>
 /\ att = [ o2 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
   c1 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
   rv |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
-  neon |-> [kind |-> "failed", disp |-> "work", ep |-> 0, actual |-> 80] ]
+  neon |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1] ]
 /\ ag = [ o2 |-> [st |-> "waiting", ep |-> 0, cr |-> FALSE],
-  c1 |-> [st |-> "cancelled", ep |-> 0, cr |-> FALSE],
-  rv |-> [st |-> "running", ep |-> 0, cr |-> TRUE],
+  c1 |-> [st |-> "running", ep |-> 1, cr |-> FALSE],
+  rv |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
   neon |-> [st |-> "returned", ep |-> 0, cr |-> FALSE] ]
-/\ steer = [o2 |-> "none", c1 |-> "none", rv |-> "none", neon |-> "none"]
+/\ steer = [o2 |-> "none", c1 |-> "pending", rv |-> "none", neon |-> "none"]
 /\ dagJ = [dagr |-> FALSE, dagc |-> FALSE]
 /\ free = 135
-/\ holders = {"rv"}
+/\ holders = {"c1"}
 /\ res = [ o2 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 12],
   c1 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 8],
-  rv |-> [st |-> "open", charged |-> 0, src |-> "reserve", held |-> 5],
+  rv |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
   neon |-> [st |-> "open", charged |-> 0, src |-> "free", held |-> 80] ]
-/\ mail = [o2 |-> TRUE, c1 |-> FALSE, rv |-> FALSE, neon |-> FALSE]
+/\ mail = [o2 |-> FALSE, c1 |-> FALSE, rv |-> FALSE, neon |-> FALSE]
 /\ lastEv = [kind |-> "yield", agent |-> "o2", ep |-> 0]
 /\ st = [ d |->
       [ ig |-> FALSE,
@@ -919,34 +610,28 @@ State 14: <Yield("o2") line 132, col 3 to line 137, col 105 of module Reducer>
 /\ base = [c1 |-> "ss0"]
 /\ spent = 0
 /\ ws = [c |-> <<>>, root |-> <<>>]
-/\ reserve = 0
+/\ reserve = 5
 /\ judg = {}
 
-State 15: <Next line 294, col 81 to line 295, col 59 of module Reducer>
+State 10: <Yield("c1") line 132, col 3 to line 137, col 105 of module Reducer>
 /\ att = [ o2 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
   c1 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
-  rv |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1],
-  neon |-> [kind |-> "failed", disp |-> "work", ep |-> 0, actual |-> 80] ]
+  rv |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  neon |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1] ]
 /\ ag = [ o2 |-> [st |-> "waiting", ep |-> 0, cr |-> FALSE],
-  c1 |-> [st |-> "cancelled", ep |-> 0, cr |-> FALSE],
-  rv |-> [st |-> "returned", ep |-> 0, cr |-> TRUE],
+  c1 |-> [st |-> "waiting", ep |-> 1, cr |-> FALSE],
+  rv |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
   neon |-> [st |-> "returned", ep |-> 0, cr |-> FALSE] ]
-/\ steer = [o2 |-> "none", c1 |-> "none", rv |-> "none", neon |-> "none"]
+/\ steer = [o2 |-> "none", c1 |-> "pending", rv |-> "none", neon |-> "none"]
 /\ dagJ = [dagr |-> FALSE, dagc |-> FALSE]
 /\ free = 135
 /\ holders = {}
 /\ res = [ o2 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 12],
   c1 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 8],
-  rv |-> [st |-> "open", charged |-> 0, src |-> "reserve", held |-> 5],
+  rv |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
   neon |-> [st |-> "open", charged |-> 0, src |-> "free", held |-> 80] ]
-/\ mail = [o2 |-> TRUE, c1 |-> FALSE, rv |-> FALSE, neon |-> TRUE]
-/\ lastEv = [ kind |-> "submitReturn",
-  agent |-> "rv",
-  outcome |-> "completed",
-  actual |-> 1,
-  ep |-> 0,
-  snapshot |-> FALSE,
-  base |-> "none" ]
+/\ mail = [o2 |-> FALSE, c1 |-> FALSE, rv |-> FALSE, neon |-> FALSE]
+/\ lastEv = [kind |-> "yield", agent |-> "c1", ep |-> 1]
 /\ st = [ d |->
       [ ig |-> FALSE,
         batt |-> "none",
@@ -988,28 +673,343 @@ State 15: <Next line 294, col 81 to line 295, col 59 of module Reducer>
 /\ base = [c1 |-> "ss0"]
 /\ spent = 0
 /\ ws = [c |-> <<>>, root |-> <<>>]
-/\ reserve = 0
+/\ reserve = 5
+/\ judg = {}
+
+State 11: <Next line 292, col 40 to line 292, col 66 of module Reducer>
+/\ att = [ o2 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  c1 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  rv |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  neon |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1] ]
+/\ ag = [ o2 |-> [st |-> "waiting", ep |-> 0, cr |-> FALSE],
+  c1 |-> [st |-> "waiting", ep |-> 1, cr |-> TRUE],
+  rv |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
+  neon |-> [st |-> "returned", ep |-> 0, cr |-> FALSE] ]
+/\ steer = [o2 |-> "none", c1 |-> "pending", rv |-> "none", neon |-> "none"]
+/\ dagJ = [dagr |-> FALSE, dagc |-> FALSE]
+/\ free = 135
+/\ holders = {}
+/\ res = [ o2 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 12],
+  c1 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 8],
+  rv |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
+  neon |-> [st |-> "open", charged |-> 0, src |-> "free", held |-> 80] ]
+/\ mail = [o2 |-> FALSE, c1 |-> FALSE, rv |-> FALSE, neon |-> FALSE]
+/\ lastEv = [kind |-> "cancel", agent |-> "c1"]
+/\ st = [ d |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  a |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  b |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  c |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  dagr |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  dagc |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ] ]
+/\ halted = "none"
+/\ revoked = TRUE
+/\ base = [c1 |-> "ss0"]
+/\ spent = 0
+/\ ws = [c |-> <<>>, root |-> <<>>]
+/\ reserve = 5
+/\ judg = {}
+
+State 12: <Dispatch("c1") line 124, col 3 to line 129, col 99 of module Reducer>
+/\ att = [ o2 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  c1 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  rv |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  neon |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1] ]
+/\ ag = [ o2 |-> [st |-> "waiting", ep |-> 0, cr |-> FALSE],
+  c1 |-> [st |-> "running", ep |-> 1, cr |-> TRUE],
+  rv |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
+  neon |-> [st |-> "returned", ep |-> 0, cr |-> FALSE] ]
+/\ steer = [o2 |-> "none", c1 |-> "pending", rv |-> "none", neon |-> "none"]
+/\ dagJ = [dagr |-> FALSE, dagc |-> FALSE]
+/\ free = 135
+/\ holders = {"c1"}
+/\ res = [ o2 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 12],
+  c1 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 8],
+  rv |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
+  neon |-> [st |-> "open", charged |-> 0, src |-> "free", held |-> 80] ]
+/\ mail = [o2 |-> FALSE, c1 |-> FALSE, rv |-> FALSE, neon |-> FALSE]
+/\ lastEv = [kind |-> "dispatch", agent |-> "c1"]
+/\ st = [ d |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  a |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  b |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  c |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  dagr |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  dagc |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ] ]
+/\ halted = "none"
+/\ revoked = TRUE
+/\ base = [c1 |-> "ss0"]
+/\ spent = 0
+/\ ws = [c |-> <<>>, root |-> <<>>]
+/\ reserve = 5
+/\ judg = {}
+
+State 13: <Next line 292, col 40 to line 292, col 66 of module Reducer>
+/\ att = [ o2 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  c1 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  rv |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  neon |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1] ]
+/\ ag = [ o2 |-> [st |-> "waiting", ep |-> 0, cr |-> TRUE],
+  c1 |-> [st |-> "running", ep |-> 1, cr |-> TRUE],
+  rv |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
+  neon |-> [st |-> "returned", ep |-> 0, cr |-> FALSE] ]
+/\ steer = [o2 |-> "none", c1 |-> "pending", rv |-> "none", neon |-> "none"]
+/\ dagJ = [dagr |-> FALSE, dagc |-> FALSE]
+/\ free = 135
+/\ holders = {"c1"}
+/\ res = [ o2 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 12],
+  c1 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 8],
+  rv |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
+  neon |-> [st |-> "open", charged |-> 0, src |-> "free", held |-> 80] ]
+/\ mail = [o2 |-> FALSE, c1 |-> FALSE, rv |-> FALSE, neon |-> FALSE]
+/\ lastEv = [kind |-> "cancel", agent |-> "o2"]
+/\ st = [ d |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  a |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  b |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  c |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  dagr |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  dagc |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ] ]
+/\ halted = "none"
+/\ revoked = TRUE
+/\ base = [c1 |-> "ss0"]
+/\ spent = 0
+/\ ws = [c |-> <<>>, root |-> <<>>]
+/\ reserve = 5
+/\ judg = {}
+
+State 14: <Yield("c1") line 132, col 3 to line 137, col 105 of module Reducer>
+/\ att = [ o2 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  c1 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  rv |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  neon |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1] ]
+/\ ag = [ o2 |-> [st |-> "waiting", ep |-> 0, cr |-> TRUE],
+  c1 |-> [st |-> "waiting", ep |-> 1, cr |-> TRUE],
+  rv |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
+  neon |-> [st |-> "returned", ep |-> 0, cr |-> FALSE] ]
+/\ steer = [o2 |-> "none", c1 |-> "pending", rv |-> "none", neon |-> "none"]
+/\ dagJ = [dagr |-> FALSE, dagc |-> FALSE]
+/\ free = 135
+/\ holders = {}
+/\ res = [ o2 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 12],
+  c1 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 8],
+  rv |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
+  neon |-> [st |-> "open", charged |-> 0, src |-> "free", held |-> 80] ]
+/\ mail = [o2 |-> FALSE, c1 |-> FALSE, rv |-> FALSE, neon |-> FALSE]
+/\ lastEv = [kind |-> "yield", ep |-> 1, agent |-> "c1"]
+/\ st = [ d |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  a |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  b |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  c |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  dagr |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  dagc |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ] ]
+/\ halted = "none"
+/\ revoked = TRUE
+/\ base = [c1 |-> "ss0"]
+/\ spent = 0
+/\ ws = [c |-> <<>>, root |-> <<>>]
+/\ reserve = 5
+/\ judg = {}
+
+State 15: <Next line 292, col 40 to line 292, col 66 of module Reducer>
+/\ att = [ o2 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  c1 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  rv |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  neon |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1] ]
+/\ ag = [ o2 |-> [st |-> "waiting", ep |-> 0, cr |-> TRUE],
+  c1 |-> [st |-> "waiting", ep |-> 1, cr |-> TRUE],
+  rv |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
+  neon |-> [st |-> "returned", ep |-> 0, cr |-> FALSE] ]
+/\ steer = [o2 |-> "none", c1 |-> "pending", rv |-> "none", neon |-> "none"]
+/\ dagJ = [dagr |-> FALSE, dagc |-> FALSE]
+/\ free = 135
+/\ holders = {}
+/\ res = [ o2 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 12],
+  c1 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 8],
+  rv |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
+  neon |-> [st |-> "open", charged |-> 0, src |-> "free", held |-> 80] ]
+/\ mail = [o2 |-> FALSE, c1 |-> FALSE, rv |-> FALSE, neon |-> FALSE]
+/\ lastEv = [kind |-> "cancel", agent |-> "o2"]
+/\ st = [ d |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  a |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  b |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  c |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  dagr |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  dagc |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ] ]
+/\ halted = "none"
+/\ revoked = TRUE
+/\ base = [c1 |-> "ss0"]
+/\ spent = 0
+/\ ws = [c |-> <<>>, root |-> <<>>]
+/\ reserve = 5
 /\ judg = {}
 
 State 16: <Next line 292, col 40 to line 292, col 66 of module Reducer>
 /\ att = [ o2 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
   c1 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
-  rv |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1],
-  neon |-> [kind |-> "failed", disp |-> "work", ep |-> 0, actual |-> 80] ]
+  rv |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  neon |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1] ]
 /\ ag = [ o2 |-> [st |-> "waiting", ep |-> 0, cr |-> TRUE],
-  c1 |-> [st |-> "cancelled", ep |-> 0, cr |-> FALSE],
-  rv |-> [st |-> "returned", ep |-> 0, cr |-> TRUE],
+  c1 |-> [st |-> "waiting", ep |-> 1, cr |-> TRUE],
+  rv |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
   neon |-> [st |-> "returned", ep |-> 0, cr |-> FALSE] ]
-/\ steer = [o2 |-> "none", c1 |-> "none", rv |-> "none", neon |-> "none"]
+/\ steer = [o2 |-> "none", c1 |-> "pending", rv |-> "none", neon |-> "none"]
 /\ dagJ = [dagr |-> FALSE, dagc |-> FALSE]
 /\ free = 135
 /\ holders = {}
 /\ res = [ o2 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 12],
   c1 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 8],
-  rv |-> [st |-> "open", charged |-> 0, src |-> "reserve", held |-> 5],
+  rv |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
   neon |-> [st |-> "open", charged |-> 0, src |-> "free", held |-> 80] ]
-/\ mail = [o2 |-> TRUE, c1 |-> FALSE, rv |-> FALSE, neon |-> TRUE]
-/\ lastEv = [kind |-> "cancel", agent |-> "o2"]
+/\ mail = [o2 |-> FALSE, c1 |-> FALSE, rv |-> FALSE, neon |-> FALSE]
+/\ lastEv = [kind |-> "cancel", agent |-> "c1"]
 /\ st = [ d |->
       [ ig |-> FALSE,
         batt |-> "none",
@@ -1051,28 +1051,28 @@ State 16: <Next line 292, col 40 to line 292, col 66 of module Reducer>
 /\ base = [c1 |-> "ss0"]
 /\ spent = 0
 /\ ws = [c |-> <<>>, root |-> <<>>]
-/\ reserve = 0
+/\ reserve = 5
 /\ judg = {}
 
-State 17: <Settle("rv") line 171, col 6 to line 182, col 90 of module Reducer>
+State 17: <Dispatch("c1") line 124, col 3 to line 129, col 99 of module Reducer>
 /\ att = [ o2 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
   c1 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
-  rv |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1],
-  neon |-> [kind |-> "failed", disp |-> "work", ep |-> 0, actual |-> 80] ]
+  rv |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  neon |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1] ]
 /\ ag = [ o2 |-> [st |-> "waiting", ep |-> 0, cr |-> TRUE],
-  c1 |-> [st |-> "cancelled", ep |-> 0, cr |-> FALSE],
-  rv |-> [st |-> "closed", ep |-> 0, cr |-> TRUE],
+  c1 |-> [st |-> "running", ep |-> 1, cr |-> TRUE],
+  rv |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
   neon |-> [st |-> "returned", ep |-> 0, cr |-> FALSE] ]
-/\ steer = [o2 |-> "none", c1 |-> "none", rv |-> "none", neon |-> "none"]
+/\ steer = [o2 |-> "none", c1 |-> "pending", rv |-> "none", neon |-> "none"]
 /\ dagJ = [dagr |-> FALSE, dagc |-> FALSE]
 /\ free = 135
-/\ holders = {}
+/\ holders = {"c1"}
 /\ res = [ o2 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 12],
   c1 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 8],
-  rv |-> [st |-> "settled", charged |-> 1, src |-> "reserve", held |-> 0],
+  rv |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
   neon |-> [st |-> "open", charged |-> 0, src |-> "free", held |-> 80] ]
-/\ mail = [o2 |-> TRUE, c1 |-> FALSE, rv |-> FALSE, neon |-> TRUE]
-/\ lastEv = [kind |-> "settle", agent |-> "rv"]
+/\ mail = [o2 |-> FALSE, c1 |-> FALSE, rv |-> FALSE, neon |-> FALSE]
+/\ lastEv = [kind |-> "dispatch", agent |-> "c1"]
 /\ st = [ d |->
       [ ig |-> FALSE,
         batt |-> "none",
@@ -1112,30 +1112,30 @@ State 17: <Settle("rv") line 171, col 6 to line 182, col 90 of module Reducer>
 /\ halted = "none"
 /\ revoked = TRUE
 /\ base = [c1 |-> "ss0"]
-/\ spent = 1
+/\ spent = 0
 /\ ws = [c |-> <<>>, root |-> <<>>]
-/\ reserve = 4
+/\ reserve = 5
 /\ judg = {}
 
-State 18: <Next line 293, col 49 to line 293, col 71 of module Reducer>
+State 18: <Next line 292, col 40 to line 292, col 66 of module Reducer>
 /\ att = [ o2 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
-  c1 |-> [kind |-> "failed", disp |-> "work", ep |-> 0, actual |-> 8],
-  rv |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1],
-  neon |-> [kind |-> "failed", disp |-> "work", ep |-> 0, actual |-> 80] ]
+  c1 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  rv |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  neon |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1] ]
 /\ ag = [ o2 |-> [st |-> "waiting", ep |-> 0, cr |-> TRUE],
-  c1 |-> [st |-> "cancelled", ep |-> 0, cr |-> FALSE],
-  rv |-> [st |-> "closed", ep |-> 0, cr |-> TRUE],
+  c1 |-> [st |-> "running", ep |-> 1, cr |-> TRUE],
+  rv |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
   neon |-> [st |-> "returned", ep |-> 0, cr |-> FALSE] ]
-/\ steer = [o2 |-> "none", c1 |-> "none", rv |-> "none", neon |-> "none"]
+/\ steer = [o2 |-> "none", c1 |-> "pending", rv |-> "none", neon |-> "none"]
 /\ dagJ = [dagr |-> FALSE, dagc |-> FALSE]
 /\ free = 135
-/\ holders = {}
+/\ holders = {"c1"}
 /\ res = [ o2 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 12],
   c1 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 8],
-  rv |-> [st |-> "settled", charged |-> 1, src |-> "reserve", held |-> 0],
+  rv |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
   neon |-> [st |-> "open", charged |-> 0, src |-> "free", held |-> 80] ]
-/\ mail = [o2 |-> TRUE, c1 |-> FALSE, rv |-> FALSE, neon |-> TRUE]
-/\ lastEv = [kind |-> "fail", agent |-> "c1"]
+/\ mail = [o2 |-> FALSE, c1 |-> FALSE, rv |-> FALSE, neon |-> FALSE]
+/\ lastEv = [kind |-> "cancel", agent |-> "c1"]
 /\ st = [ d |->
       [ ig |-> FALSE,
         batt |-> "none",
@@ -1175,30 +1175,36 @@ State 18: <Next line 293, col 49 to line 293, col 71 of module Reducer>
 /\ halted = "none"
 /\ revoked = TRUE
 /\ base = [c1 |-> "ss0"]
-/\ spent = 1
+/\ spent = 0
 /\ ws = [c |-> <<>>, root |-> <<>>]
-/\ reserve = 4
+/\ reserve = 5
 /\ judg = {}
 
-State 19: <Next line 292, col 40 to line 292, col 66 of module Reducer>
+State 19: <Next line 294, col 81 to line 295, col 59 of module Reducer>
 /\ att = [ o2 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
-  c1 |-> [kind |-> "failed", disp |-> "work", ep |-> 0, actual |-> 8],
-  rv |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1],
-  neon |-> [kind |-> "failed", disp |-> "work", ep |-> 0, actual |-> 80] ]
+  c1 |-> [kind |-> "completed", disp |-> "work", ep |-> 1, actual |-> 1],
+  rv |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  neon |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1] ]
 /\ ag = [ o2 |-> [st |-> "waiting", ep |-> 0, cr |-> TRUE],
-  c1 |-> [st |-> "cancelled", ep |-> 0, cr |-> FALSE],
-  rv |-> [st |-> "closed", ep |-> 0, cr |-> TRUE],
+  c1 |-> [st |-> "returned", ep |-> 1, cr |-> TRUE],
+  rv |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
   neon |-> [st |-> "returned", ep |-> 0, cr |-> FALSE] ]
-/\ steer = [o2 |-> "none", c1 |-> "none", rv |-> "none", neon |-> "none"]
+/\ steer = [o2 |-> "none", c1 |-> "pending", rv |-> "none", neon |-> "none"]
 /\ dagJ = [dagr |-> FALSE, dagc |-> FALSE]
 /\ free = 135
 /\ holders = {}
 /\ res = [ o2 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 12],
   c1 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 8],
-  rv |-> [st |-> "settled", charged |-> 1, src |-> "reserve", held |-> 0],
+  rv |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
   neon |-> [st |-> "open", charged |-> 0, src |-> "free", held |-> 80] ]
-/\ mail = [o2 |-> TRUE, c1 |-> FALSE, rv |-> FALSE, neon |-> TRUE]
-/\ lastEv = [kind |-> "cancel", agent |-> "o2"]
+/\ mail = [o2 |-> TRUE, c1 |-> FALSE, rv |-> FALSE, neon |-> FALSE]
+/\ lastEv = [ kind |-> "submitReturn",
+  agent |-> "c1",
+  outcome |-> "completed",
+  actual |-> 1,
+  ep |-> 1,
+  snapshot |-> TRUE,
+  base |-> "ss0" ]
 /\ st = [ d |->
       [ ig |-> FALSE,
         batt |-> "none",
@@ -1238,29 +1244,29 @@ State 19: <Next line 292, col 40 to line 292, col 66 of module Reducer>
 /\ halted = "none"
 /\ revoked = TRUE
 /\ base = [c1 |-> "ss0"]
-/\ spent = 1
+/\ spent = 0
 /\ ws = [c |-> <<>>, root |-> <<>>]
-/\ reserve = 4
+/\ reserve = 5
 /\ judg = {}
 
 State 20: <Settle("c1") line 171, col 6 to line 182, col 90 of module Reducer>
 /\ att = [ o2 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
-  c1 |-> [kind |-> "failed", disp |-> "work", ep |-> 0, actual |-> 8],
-  rv |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1],
-  neon |-> [kind |-> "failed", disp |-> "work", ep |-> 0, actual |-> 80] ]
+  c1 |-> [kind |-> "completed", disp |-> "work", ep |-> 1, actual |-> 1],
+  rv |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  neon |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1] ]
 /\ ag = [ o2 |-> [st |-> "waiting", ep |-> 0, cr |-> TRUE],
-  c1 |-> [st |-> "cancelled", ep |-> 0, cr |-> FALSE],
-  rv |-> [st |-> "closed", ep |-> 0, cr |-> TRUE],
+  c1 |-> [st |-> "closed", ep |-> 1, cr |-> TRUE],
+  rv |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
   neon |-> [st |-> "returned", ep |-> 0, cr |-> FALSE] ]
-/\ steer = [o2 |-> "none", c1 |-> "none", rv |-> "none", neon |-> "none"]
+/\ steer = [o2 |-> "none", c1 |-> "pending", rv |-> "none", neon |-> "none"]
 /\ dagJ = [dagr |-> FALSE, dagc |-> FALSE]
 /\ free = 135
 /\ holders = {}
-/\ res = [ o2 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 12],
-  c1 |-> [st |-> "settled", charged |-> 8, src |-> "parent", held |-> 0],
-  rv |-> [st |-> "settled", charged |-> 1, src |-> "reserve", held |-> 0],
+/\ res = [ o2 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 19],
+  c1 |-> [st |-> "settled", charged |-> 1, src |-> "parent", held |-> 0],
+  rv |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
   neon |-> [st |-> "open", charged |-> 0, src |-> "free", held |-> 80] ]
-/\ mail = [o2 |-> TRUE, c1 |-> FALSE, rv |-> FALSE, neon |-> TRUE]
+/\ mail = [o2 |-> TRUE, c1 |-> FALSE, rv |-> FALSE, neon |-> FALSE]
 /\ lastEv = [kind |-> "settle", agent |-> "c1"]
 /\ st = [ d |->
       [ ig |-> FALSE,
@@ -1301,30 +1307,30 @@ State 20: <Settle("c1") line 171, col 6 to line 182, col 90 of module Reducer>
 /\ halted = "none"
 /\ revoked = TRUE
 /\ base = [c1 |-> "ss0"]
-/\ spent = 9
+/\ spent = 1
 /\ ws = [c |-> <<>>, root |-> <<>>]
-/\ reserve = 4
+/\ reserve = 5
 /\ judg = {}
 
-State 21: <Dispatch("o2") line 124, col 3 to line 129, col 99 of module Reducer>
-/\ att = [ o2 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
-  c1 |-> [kind |-> "failed", disp |-> "work", ep |-> 0, actual |-> 8],
-  rv |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1],
-  neon |-> [kind |-> "failed", disp |-> "work", ep |-> 0, actual |-> 80] ]
-/\ ag = [ o2 |-> [st |-> "running", ep |-> 0, cr |-> TRUE],
-  c1 |-> [st |-> "cancelled", ep |-> 0, cr |-> FALSE],
-  rv |-> [st |-> "closed", ep |-> 0, cr |-> TRUE],
+State 21: <Next line 293, col 49 to line 293, col 71 of module Reducer>
+/\ att = [ o2 |-> [kind |-> "failed", disp |-> "work", ep |-> 0, actual |-> 19],
+  c1 |-> [kind |-> "completed", disp |-> "work", ep |-> 1, actual |-> 1],
+  rv |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  neon |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1] ]
+/\ ag = [ o2 |-> [st |-> "cancelled", ep |-> 0, cr |-> TRUE],
+  c1 |-> [st |-> "closed", ep |-> 1, cr |-> TRUE],
+  rv |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
   neon |-> [st |-> "returned", ep |-> 0, cr |-> FALSE] ]
-/\ steer = [o2 |-> "none", c1 |-> "none", rv |-> "none", neon |-> "none"]
+/\ steer = [o2 |-> "none", c1 |-> "pending", rv |-> "none", neon |-> "none"]
 /\ dagJ = [dagr |-> FALSE, dagc |-> FALSE]
 /\ free = 135
-/\ holders = {"o2"}
-/\ res = [ o2 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 12],
-  c1 |-> [st |-> "settled", charged |-> 8, src |-> "parent", held |-> 0],
-  rv |-> [st |-> "settled", charged |-> 1, src |-> "reserve", held |-> 0],
+/\ holders = {}
+/\ res = [ o2 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 19],
+  c1 |-> [st |-> "settled", charged |-> 1, src |-> "parent", held |-> 0],
+  rv |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
   neon |-> [st |-> "open", charged |-> 0, src |-> "free", held |-> 80] ]
-/\ mail = [o2 |-> FALSE, c1 |-> FALSE, rv |-> FALSE, neon |-> TRUE]
-/\ lastEv = [kind |-> "dispatch", agent |-> "o2"]
+/\ mail = [o2 |-> TRUE, c1 |-> FALSE, rv |-> FALSE, neon |-> TRUE]
+/\ lastEv = [kind |-> "fail", agent |-> "o2"]
 /\ st = [ d |->
       [ ig |-> FALSE,
         batt |-> "none",
@@ -1364,98 +1370,29 @@ State 21: <Dispatch("o2") line 124, col 3 to line 129, col 99 of module Reducer>
 /\ halted = "none"
 /\ revoked = TRUE
 /\ base = [c1 |-> "ss0"]
-/\ spent = 9
+/\ spent = 1
 /\ ws = [c |-> <<>>, root |-> <<>>]
-/\ reserve = 4
+/\ reserve = 5
 /\ judg = {}
 
-State 22: <Next line 294, col 81 to line 295, col 59 of module Reducer>
-/\ att = [ o2 |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1],
-  c1 |-> [kind |-> "failed", disp |-> "work", ep |-> 0, actual |-> 8],
-  rv |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1],
-  neon |-> [kind |-> "failed", disp |-> "work", ep |-> 0, actual |-> 80] ]
-/\ ag = [ o2 |-> [st |-> "returned", ep |-> 0, cr |-> TRUE],
-  c1 |-> [st |-> "cancelled", ep |-> 0, cr |-> FALSE],
-  rv |-> [st |-> "closed", ep |-> 0, cr |-> TRUE],
+State 22: <Settle("o2") line 171, col 6 to line 182, col 90 of module Reducer>
+/\ att = [ o2 |-> [kind |-> "failed", disp |-> "work", ep |-> 0, actual |-> 19],
+  c1 |-> [kind |-> "completed", disp |-> "work", ep |-> 1, actual |-> 1],
+  rv |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  neon |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1] ]
+/\ ag = [ o2 |-> [st |-> "cancelled", ep |-> 0, cr |-> TRUE],
+  c1 |-> [st |-> "closed", ep |-> 1, cr |-> TRUE],
+  rv |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
   neon |-> [st |-> "returned", ep |-> 0, cr |-> FALSE] ]
-/\ steer = [o2 |-> "none", c1 |-> "none", rv |-> "none", neon |-> "none"]
+/\ steer = [o2 |-> "none", c1 |-> "pending", rv |-> "none", neon |-> "none"]
 /\ dagJ = [dagr |-> FALSE, dagc |-> FALSE]
 /\ free = 135
 /\ holders = {}
-/\ res = [ o2 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 12],
-  c1 |-> [st |-> "settled", charged |-> 8, src |-> "parent", held |-> 0],
-  rv |-> [st |-> "settled", charged |-> 1, src |-> "reserve", held |-> 0],
+/\ res = [ o2 |-> [st |-> "settled", charged |-> 19, src |-> "parent", held |-> 0],
+  c1 |-> [st |-> "settled", charged |-> 1, src |-> "parent", held |-> 0],
+  rv |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
   neon |-> [st |-> "open", charged |-> 0, src |-> "free", held |-> 80] ]
-/\ mail = [o2 |-> FALSE, c1 |-> FALSE, rv |-> FALSE, neon |-> TRUE]
-/\ lastEv = [ kind |-> "submitReturn",
-  agent |-> "o2",
-  outcome |-> "completed",
-  actual |-> 1,
-  ep |-> 0,
-  snapshot |-> FALSE,
-  base |-> "none" ]
-/\ st = [ d |->
-      [ ig |-> FALSE,
-        batt |-> "none",
-        inv |-> "none",
-        acc |-> FALSE,
-        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
-  a |->
-      [ ig |-> FALSE,
-        batt |-> "none",
-        inv |-> "none",
-        acc |-> FALSE,
-        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
-  b |->
-      [ ig |-> FALSE,
-        batt |-> "none",
-        inv |-> "none",
-        acc |-> FALSE,
-        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
-  c |->
-      [ ig |-> FALSE,
-        batt |-> "none",
-        inv |-> "none",
-        acc |-> FALSE,
-        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
-  dagr |->
-      [ ig |-> FALSE,
-        batt |-> "none",
-        inv |-> "none",
-        acc |-> FALSE,
-        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
-  dagc |->
-      [ ig |-> FALSE,
-        batt |-> "none",
-        inv |-> "none",
-        acc |-> FALSE,
-        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ] ]
-/\ halted = "none"
-/\ revoked = TRUE
-/\ base = [c1 |-> "ss0"]
-/\ spent = 9
-/\ ws = [c |-> <<>>, root |-> <<>>]
-/\ reserve = 4
-/\ judg = {}
-
-State 23: <Settle("o2") line 171, col 6 to line 182, col 90 of module Reducer>
-/\ att = [ o2 |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1],
-  c1 |-> [kind |-> "failed", disp |-> "work", ep |-> 0, actual |-> 8],
-  rv |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1],
-  neon |-> [kind |-> "failed", disp |-> "work", ep |-> 0, actual |-> 80] ]
-/\ ag = [ o2 |-> [st |-> "closed", ep |-> 0, cr |-> TRUE],
-  c1 |-> [st |-> "cancelled", ep |-> 0, cr |-> FALSE],
-  rv |-> [st |-> "closed", ep |-> 0, cr |-> TRUE],
-  neon |-> [st |-> "returned", ep |-> 0, cr |-> FALSE] ]
-/\ steer = [o2 |-> "none", c1 |-> "none", rv |-> "none", neon |-> "none"]
-/\ dagJ = [dagr |-> FALSE, dagc |-> FALSE]
-/\ free = 135
-/\ holders = {}
-/\ res = [ o2 |-> [st |-> "settled", charged |-> 1, src |-> "parent", held |-> 0],
-  c1 |-> [st |-> "settled", charged |-> 8, src |-> "parent", held |-> 0],
-  rv |-> [st |-> "settled", charged |-> 1, src |-> "reserve", held |-> 0],
-  neon |-> [st |-> "open", charged |-> 0, src |-> "free", held |-> 91] ]
-/\ mail = [o2 |-> FALSE, c1 |-> FALSE, rv |-> FALSE, neon |-> TRUE]
+/\ mail = [o2 |-> TRUE, c1 |-> FALSE, rv |-> FALSE, neon |-> TRUE]
 /\ lastEv = [kind |-> "settle", agent |-> "o2"]
 /\ st = [ d |->
       [ ig |-> FALSE,
@@ -1496,29 +1433,29 @@ State 23: <Settle("o2") line 171, col 6 to line 182, col 90 of module Reducer>
 /\ halted = "none"
 /\ revoked = TRUE
 /\ base = [c1 |-> "ss0"]
-/\ spent = 10
+/\ spent = 20
 /\ ws = [c |-> <<>>, root |-> <<>>]
-/\ reserve = 4
+/\ reserve = 5
 /\ judg = {}
 
-State 24: <Settle("neon") line 171, col 6 to line 182, col 90 of module Reducer>
-/\ att = [ o2 |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1],
-  c1 |-> [kind |-> "failed", disp |-> "work", ep |-> 0, actual |-> 8],
-  rv |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1],
-  neon |-> [kind |-> "failed", disp |-> "work", ep |-> 0, actual |-> 80] ]
-/\ ag = [ o2 |-> [st |-> "closed", ep |-> 0, cr |-> TRUE],
-  c1 |-> [st |-> "cancelled", ep |-> 0, cr |-> FALSE],
-  rv |-> [st |-> "closed", ep |-> 0, cr |-> TRUE],
+State 23: <Settle("neon") line 171, col 6 to line 182, col 90 of module Reducer>
+/\ att = [ o2 |-> [kind |-> "failed", disp |-> "work", ep |-> 0, actual |-> 19],
+  c1 |-> [kind |-> "completed", disp |-> "work", ep |-> 1, actual |-> 1],
+  rv |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  neon |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1] ]
+/\ ag = [ o2 |-> [st |-> "cancelled", ep |-> 0, cr |-> TRUE],
+  c1 |-> [st |-> "closed", ep |-> 1, cr |-> TRUE],
+  rv |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
   neon |-> [st |-> "closed", ep |-> 0, cr |-> FALSE] ]
-/\ steer = [o2 |-> "none", c1 |-> "none", rv |-> "none", neon |-> "none"]
+/\ steer = [o2 |-> "none", c1 |-> "pending", rv |-> "none", neon |-> "none"]
 /\ dagJ = [dagr |-> FALSE, dagc |-> FALSE]
-/\ free = 146
+/\ free = 214
 /\ holders = {}
-/\ res = [ o2 |-> [st |-> "settled", charged |-> 1, src |-> "parent", held |-> 0],
-  c1 |-> [st |-> "settled", charged |-> 8, src |-> "parent", held |-> 0],
-  rv |-> [st |-> "settled", charged |-> 1, src |-> "reserve", held |-> 0],
-  neon |-> [st |-> "settled", charged |-> 80, src |-> "free", held |-> 0] ]
-/\ mail = [o2 |-> FALSE, c1 |-> FALSE, rv |-> FALSE, neon |-> TRUE]
+/\ res = [ o2 |-> [st |-> "settled", charged |-> 19, src |-> "parent", held |-> 0],
+  c1 |-> [st |-> "settled", charged |-> 1, src |-> "parent", held |-> 0],
+  rv |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
+  neon |-> [st |-> "settled", charged |-> 1, src |-> "free", held |-> 0] ]
+/\ mail = [o2 |-> TRUE, c1 |-> FALSE, rv |-> FALSE, neon |-> TRUE]
 /\ lastEv = [kind |-> "settle", agent |-> "neon"]
 /\ st = [ d |->
       [ ig |-> FALSE,
@@ -1559,29 +1496,92 @@ State 24: <Settle("neon") line 171, col 6 to line 182, col 90 of module Reducer>
 /\ halted = "none"
 /\ revoked = TRUE
 /\ base = [c1 |-> "ss0"]
-/\ spent = 90
+/\ spent = 21
 /\ ws = [c |-> <<>>, root |-> <<>>]
-/\ reserve = 4
+/\ reserve = 5
 /\ judg = {}
 
-State 25: <Judge("d","none","accept") line 215, col 6 to line 220, col 115 of module Reducer>
-/\ att = [ o2 |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1],
-  c1 |-> [kind |-> "failed", disp |-> "work", ep |-> 0, actual |-> 8],
-  rv |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1],
-  neon |-> [kind |-> "failed", disp |-> "work", ep |-> 0, actual |-> 80] ]
-/\ ag = [ o2 |-> [st |-> "closed", ep |-> 0, cr |-> TRUE],
-  c1 |-> [st |-> "cancelled", ep |-> 0, cr |-> FALSE],
-  rv |-> [st |-> "closed", ep |-> 0, cr |-> TRUE],
+State 24: <Next line 296, col 38 to line 296, col 151 of module Reducer>
+/\ att = [ o2 |-> [kind |-> "failed", disp |-> "work", ep |-> 0, actual |-> 19],
+  c1 |-> [kind |-> "completed", disp |-> "work", ep |-> 1, actual |-> 1],
+  rv |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  neon |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1] ]
+/\ ag = [ o2 |-> [st |-> "cancelled", ep |-> 0, cr |-> TRUE],
+  c1 |-> [st |-> "closed", ep |-> 1, cr |-> TRUE],
+  rv |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
   neon |-> [st |-> "closed", ep |-> 0, cr |-> FALSE] ]
-/\ steer = [o2 |-> "none", c1 |-> "none", rv |-> "none", neon |-> "none"]
+/\ steer = [o2 |-> "none", c1 |-> "pending", rv |-> "none", neon |-> "none"]
 /\ dagJ = [dagr |-> FALSE, dagc |-> FALSE]
-/\ free = 146
+/\ free = 214
 /\ holders = {}
-/\ res = [ o2 |-> [st |-> "settled", charged |-> 1, src |-> "parent", held |-> 0],
-  c1 |-> [st |-> "settled", charged |-> 8, src |-> "parent", held |-> 0],
-  rv |-> [st |-> "settled", charged |-> 1, src |-> "reserve", held |-> 0],
-  neon |-> [st |-> "settled", charged |-> 80, src |-> "free", held |-> 0] ]
-/\ mail = [o2 |-> FALSE, c1 |-> FALSE, rv |-> FALSE, neon |-> TRUE]
+/\ res = [ o2 |-> [st |-> "settled", charged |-> 19, src |-> "parent", held |-> 0],
+  c1 |-> [st |-> "settled", charged |-> 1, src |-> "parent", held |-> 0],
+  rv |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
+  neon |-> [st |-> "settled", charged |-> 1, src |-> "free", held |-> 0] ]
+/\ mail = [o2 |-> TRUE, c1 |-> FALSE, rv |-> FALSE, neon |-> TRUE]
+/\ lastEv = [att |-> "c1", kind |-> "recordJudgment", node |-> "c", verdict |-> "accept"]
+/\ st = [ d |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  a |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  b |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  c |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  dagr |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  dagc |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ] ]
+/\ halted = "none"
+/\ revoked = TRUE
+/\ base = [c1 |-> "ss0"]
+/\ spent = 21
+/\ ws = [c |-> <<>>, root |-> <<>>]
+/\ reserve = 5
+/\ judg = {[n |-> "c", att |-> "c1", v |-> "accept"]}
+
+State 25: <Judge("d","none","accept") line 215, col 6 to line 220, col 115 of module Reducer>
+/\ att = [ o2 |-> [kind |-> "failed", disp |-> "work", ep |-> 0, actual |-> 19],
+  c1 |-> [kind |-> "completed", disp |-> "work", ep |-> 1, actual |-> 1],
+  rv |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  neon |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1] ]
+/\ ag = [ o2 |-> [st |-> "cancelled", ep |-> 0, cr |-> TRUE],
+  c1 |-> [st |-> "closed", ep |-> 1, cr |-> TRUE],
+  rv |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
+  neon |-> [st |-> "closed", ep |-> 0, cr |-> FALSE] ]
+/\ steer = [o2 |-> "none", c1 |-> "pending", rv |-> "none", neon |-> "none"]
+/\ dagJ = [dagr |-> FALSE, dagc |-> FALSE]
+/\ free = 214
+/\ holders = {}
+/\ res = [ o2 |-> [st |-> "settled", charged |-> 19, src |-> "parent", held |-> 0],
+  c1 |-> [st |-> "settled", charged |-> 1, src |-> "parent", held |-> 0],
+  rv |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
+  neon |-> [st |-> "settled", charged |-> 1, src |-> "free", held |-> 0] ]
+/\ mail = [o2 |-> TRUE, c1 |-> FALSE, rv |-> FALSE, neon |-> TRUE]
 /\ lastEv = [att |-> "none", kind |-> "recordJudgment", node |-> "d", verdict |-> "accept"]
 /\ st = [ d |->
       [ ig |-> FALSE,
@@ -1622,13 +1622,14 @@ State 25: <Judge("d","none","accept") line 215, col 6 to line 220, col 115 of mo
 /\ halted = "none"
 /\ revoked = TRUE
 /\ base = [c1 |-> "ss0"]
-/\ spent = 90
+/\ spent = 21
 /\ ws = [c |-> <<>>, root |-> <<>>]
-/\ reserve = 4
-/\ judg = {[n |-> "d", att |-> "none", v |-> "accept"]}
+/\ reserve = 5
+/\ judg = { [n |-> "d", att |-> "none", v |-> "accept"],
+  [n |-> "c", att |-> "c1", v |-> "accept"] }
 
-The number of states generated: 30697
+The number of states generated: 60223
 Simulation using seed 3 and aril 0
 "CounterExample written: ../../evidence/FV06/traces/walk-deleg-3.json"
-Progress: 30699 states checked, 4957 traces generated (trace length: mean=5, var(x)=15, sd=4)
-Finished in 02s at (2026-12-08 00:51:14)
+Progress: 60224 states checked, 9828 traces generated (trace length: mean=8, var(x)=14, sd=4)
+Finished in 09s at (2026-12-08 01:04:45)

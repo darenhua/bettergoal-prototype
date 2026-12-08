@@ -1,5 +1,5 @@
 TLC2 Version 2026.12.06.053005 (rev: ee917f6)
-Running breadth-first search Model-Checking with fp 99 and seed 6282497049432571185 with 2 workers on 8 cores with 7013MB heap and 64MB offheap memory [pid: 491436] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Running breadth-first search Model-Checking with fp 35 and seed 4283587119232977850 with 1 worker on 8 cores with 7013MB heap and 64MB offheap memory [pid: 514654] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
 Linting of module TLCExt
 Linting of module Json
 Linting of module _JsonTrace
@@ -34,9 +34,9 @@ Therefore, DOMAIN [st |-> ...] = {"st"} holds true.
 
 
 
-Starting... (2026-12-08 00:51:00)
+Starting... (2026-12-08 01:04:22)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-08 00:51:01.
+Finished computing initial states: 1 distinct state generated at 2026-12-08 01:04:23.
 Error: Invariant I09_6 is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
@@ -235,6 +235,6 @@ State 3: <Settle("neon") line 171, col 6 to line 182, col 90 of module Reducer>
 /\ judg = {}
 
 "CounterExample written: ../../evidence/FV06/traces/mutant-budget-escrow.json"
-152 states generated, 90 distinct states found, 69 states left on queue.
-The depth of the complete state graph search is 4.
-Finished in 01s at (2026-12-08 00:51:01)
+36 states generated, 29 distinct states found, 22 states left on queue.
+The depth of the complete state graph search is 3.
+Finished in 02s at (2026-12-08 01:04:23)

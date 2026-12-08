@@ -1,5 +1,5 @@
 TLC2 Version 2026.12.06.053005 (rev: ee917f6)
-Running breadth-first search Model-Checking with fp 45 and seed -5229842676926012645 with 2 workers on 8 cores with 7013MB heap and 64MB offheap memory [pid: 490474] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Running breadth-first search Model-Checking with fp 91 and seed -3166613950024925376 with 1 worker on 8 cores with 7013MB heap and 64MB offheap memory [pid: 513157] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
 Linting of module Reducer
 Linting of module TLCExt
 Linting of module Json
@@ -35,9 +35,9 @@ Therefore, DOMAIN [st |-> ...] = {"st"} holds true.
 
 
 
-Starting... (2026-12-08 00:50:30)
+Starting... (2026-12-08 01:03:45)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-08 00:50:31.
+Finished computing initial states: 1 distinct state generated at 2026-12-08 01:03:46.
 Error: Invariant W_HaltRootAccepted is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
@@ -614,6 +614,6 @@ State 9: <Next line 301, col 6 to line 301, col 77 of module Reducer>
 /\ judg = {[n |-> "a", att |-> "a1", v |-> "accept"]}
 
 "CounterExample written: ../../evidence/FV06/traces/W_HaltRootAccepted.json"
-9930 states generated, 3390 distinct states found, 1843 states left on queue.
-The depth of the complete state graph search is 10.
-Finished in 02s at (2026-12-08 00:50:32)
+8913 states generated, 3047 distinct states found, 1599 states left on queue.
+The depth of the complete state graph search is 9.
+Finished in 05s at (2026-12-08 01:03:49)

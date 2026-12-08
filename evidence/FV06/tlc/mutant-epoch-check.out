@@ -1,5 +1,5 @@
 TLC2 Version 2026.12.06.053005 (rev: ee917f6)
-Running breadth-first search Model-Checking with fp 9 and seed 5691311736696898121 with 2 workers on 8 cores with 7013MB heap and 64MB offheap memory [pid: 491800] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Running breadth-first search Model-Checking with fp 84 and seed -7697671553421444012 with 1 worker on 8 cores with 7013MB heap and 64MB offheap memory [pid: 515064] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
 Linting of module TLCExt
 Linting of module Json
 Linting of module _JsonTrace
@@ -34,9 +34,9 @@ Therefore, DOMAIN [st |-> ...] = {"st"} holds true.
 
 
 
-Starting... (2026-12-08 00:51:05)
+Starting... (2026-12-08 01:04:29)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-08 00:51:05.
+Finished computing initial states: 1 distinct state generated at 2026-12-08 01:04:29.
 Error: Action property I06_T1 is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
@@ -487,6 +487,6 @@ State 7: <Integrate("a","a1") line 238, col 6 to line 253, col 113 of module Red
 /\ judg = {[n |-> "a", att |-> "a1", v |-> "accept"]}
 
 "CounterExample written: ../../evidence/FV06/traces/mutant-epoch-check.json"
-1435 states generated, 595 distinct states found, 341 states left on queue.
+1075 states generated, 466 distinct states found, 268 states left on queue.
 The depth of the complete state graph search is 7.
-Finished in 01s at (2026-12-08 00:51:05)
+Finished in 02s at (2026-12-08 01:04:30)

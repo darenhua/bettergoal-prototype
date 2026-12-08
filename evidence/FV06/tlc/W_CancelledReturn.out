@@ -1,5 +1,5 @@
 TLC2 Version 2026.12.06.053005 (rev: ee917f6)
-Running breadth-first search Model-Checking with fp 53 and seed 2663888417922023238 with 2 workers on 8 cores with 7013MB heap and 64MB offheap memory [pid: 490951] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Running breadth-first search Model-Checking with fp 57 and seed -681985335729578350 with 1 worker on 8 cores with 7013MB heap and 64MB offheap memory [pid: 513583] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
 Linting of module Reducer
 Linting of module TLCExt
 Linting of module Json
@@ -35,9 +35,9 @@ Therefore, DOMAIN [st |-> ...] = {"st"} holds true.
 
 
 
-Starting... (2026-12-08 00:50:41)
+Starting... (2026-12-08 01:03:52)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-08 00:50:42.
+Finished computing initial states: 1 distinct state generated at 2026-12-08 01:03:53.
 Error: Invariant W_CancelledReturn is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
@@ -362,6 +362,6 @@ State 5: <Next line 294, col 81 to line 295, col 59 of module Reducer>
 /\ judg = {}
 
 "CounterExample written: ../../evidence/FV06/traces/W_CancelledReturn.json"
-381 states generated, 202 distinct states found, 142 states left on queue.
+278 states generated, 152 distinct states found, 109 states left on queue.
 The depth of the complete state graph search is 5.
-Finished in 01s at (2026-12-08 00:50:42)
+Finished in 03s at (2026-12-08 01:03:54)

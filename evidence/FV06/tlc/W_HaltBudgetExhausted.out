@@ -1,5 +1,5 @@
 TLC2 Version 2026.12.06.053005 (rev: ee917f6)
-Running breadth-first search Model-Checking with fp 78 and seed -5577593658350879881 with 2 workers on 8 cores with 7013MB heap and 64MB offheap memory [pid: 491011] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Running breadth-first search Model-Checking with fp 26 and seed 2578082012388551866 with 1 worker on 8 cores with 7013MB heap and 64MB offheap memory [pid: 513586] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
 Linting of module Reducer
 Linting of module TLCExt
 Linting of module Json
@@ -35,9 +35,9 @@ Therefore, DOMAIN [st |-> ...] = {"st"} holds true.
 
 
 
-Starting... (2026-12-08 00:50:43)
+Starting... (2026-12-08 01:03:52)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-08 00:50:43.
+Finished computing initial states: 1 distinct state generated at 2026-12-08 01:03:53.
 Error: Invariant W_HaltBudgetExhausted is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
@@ -166,11 +166,11 @@ State 2: <Spawn("rv") line 112, col 6 to line 121, col 97 of module Reducer>
 /\ reserve = 0
 /\ judg = {}
 
-State 3: <Next line 294, col 81 to line 295, col 59 of module Reducer>
+State 3: <Next line 293, col 49 to line 293, col 71 of module Reducer>
 /\ att = [ o2 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
   c1 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
   rv |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
-  neon |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1] ]
+  neon |-> [kind |-> "failed", disp |-> "work", ep |-> 0, actual |-> 100] ]
 /\ ag = [ o2 |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
   c1 |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
   rv |-> [st |-> "queued", ep |-> 0, cr |-> FALSE],
@@ -184,13 +184,7 @@ State 3: <Next line 294, col 81 to line 295, col 59 of module Reducer>
   rv |-> [st |-> "open", charged |-> 0, src |-> "reserve", held |-> 5],
   neon |-> [st |-> "open", charged |-> 0, src |-> "free", held |-> 100] ]
 /\ mail = [o2 |-> FALSE, c1 |-> FALSE, rv |-> FALSE, neon |-> FALSE]
-/\ lastEv = [ base |-> "none",
-  kind |-> "submitReturn",
-  ep |-> 0,
-  actual |-> 1,
-  agent |-> "neon",
-  outcome |-> "completed",
-  snapshot |-> FALSE ]
+/\ lastEv = [kind |-> "fail", agent |-> "neon"]
 /\ st = [ d |->
       [ ig |-> FALSE,
         batt |-> "none",
@@ -239,7 +233,7 @@ State 4: <Next line 301, col 6 to line 301, col 77 of module Reducer>
 /\ att = [ o2 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
   c1 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
   rv |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
-  neon |-> [kind |-> "completed", disp |-> "work", ep |-> 0, actual |-> 1] ]
+  neon |-> [kind |-> "failed", disp |-> "work", ep |-> 0, actual |-> 100] ]
 /\ ag = [ o2 |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
   c1 |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
   rv |-> [st |-> "queued", ep |-> 0, cr |-> FALSE],
@@ -299,6 +293,6 @@ State 4: <Next line 301, col 6 to line 301, col 77 of module Reducer>
 /\ judg = {}
 
 "CounterExample written: ../../evidence/FV06/traces/W_HaltBudgetExhausted.json"
-258 states generated, 144 distinct states found, 106 states left on queue.
-The depth of the complete state graph search is 5.
-Finished in 01s at (2026-12-08 00:50:43)
+125 states generated, 78 distinct states found, 58 states left on queue.
+The depth of the complete state graph search is 4.
+Finished in 03s at (2026-12-08 01:03:54)

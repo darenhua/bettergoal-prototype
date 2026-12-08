@@ -1,5 +1,5 @@
 TLC2 Version 2026.12.06.053005 (rev: ee917f6)
-Running breadth-first search Model-Checking with fp 120 and seed -4456138543912113460 with 2 workers on 8 cores with 7013MB heap and 64MB offheap memory [pid: 490621] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Running breadth-first search Model-Checking with fp 99 and seed 7086902223548340256 with 1 worker on 8 cores with 7013MB heap and 64MB offheap memory [pid: 513333] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
 Linting of module Reducer
 Linting of module TLCExt
 Linting of module Json
@@ -35,9 +35,9 @@ Therefore, DOMAIN [st |-> ...] = {"st"} holds true.
 
 
 
-Starting... (2026-12-08 00:50:33)
+Starting... (2026-12-08 01:03:48)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-08 00:50:33.
+Finished computing initial states: 1 distinct state generated at 2026-12-08 01:03:49.
 Error: Invariant W_BothWaiting is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
@@ -419,6 +419,6 @@ State 6: <Yield("neon") line 132, col 3 to line 137, col 105 of module Reducer>
 /\ judg = {}
 
 "CounterExample written: ../../evidence/FV06/traces/W_BothWaiting.json"
-1242 states generated, 561 distinct states found, 376 states left on queue.
+1079 states generated, 502 distinct states found, 343 states left on queue.
 The depth of the complete state graph search is 6.
-Finished in 01s at (2026-12-08 00:50:34)
+Finished in 04s at (2026-12-08 01:03:50)

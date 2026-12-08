@@ -42,6 +42,9 @@ Every config checks `INVARIANT Safety`, `INVARIANT NotStuck` and `PROPERTY I06_T
 | `race` | a1, a2 (n:a), b1 (n:b); steer a1 | spawn, dispatch, yield, return (current or stale epoch), settle, steer, ack, judge (accept, reject), judgeDag, integrate, commit, revoke, halt | 635,972 | 2,841,697 | 31 | PASS, exit 0 (`evidence/FV06/tlc/check-race.out`) |
 | `deleg` | o2 (n:d), c1 (n:c under o2, depth 2), rv (reviewer funded by the reserve); steer c1 | the above, plus cancel and fail, minus judgment reject | 4,786,566 | 16,073,764 | 33 | PASS, exit 0 (`check-deleg.out`) |
 | `retry` | a1, a2, a3 (n:a) | the base families, plus fail | 7,997 | 24,710 | 18 | PASS, exit 0 (`check-retry.out`) |
+| `rebase` | a1 (n:a), b1, b2 (n:b) | the base families | 10,160 | 41,746 | 24 | PASS, exit 0 (`check-rebase.out`) |
+
+These numbers come from the clean run of the default command (`npm run fv06:tlc`, every phase, exit 0, `fv06:tlc OK`). Its log is `evidence/FV06/tlc/summary.json`.
 
 Meets the claim within these bounds. The scope limits are under "Where it falls short".
 
@@ -49,7 +52,8 @@ Meets the claim within these bounds. The scope limits are under "Where it falls 
 
 Each `W_x` in `formal/tla/Witnesses.tla` is a negated interesting state, checked alone. TLC must violate it.
 
-17 witnesses ran, and 16 were REACHED (exit 12, trace in `evidence/FV06/traces/W_*.json`):
+**17 of 17 witnesses were REACHED** (exit 12, trace in `evidence/FV06/traces/W_*.json`). Traces are dumped with one TLC worker, so each is reproducible.
+- `W_RebasedIntegrated` (config `rebase`): b1 is judged with an accept that names b1, on a candidate based on `ss0`. n:a then advances the head, b2 rebases on a1's candidate, and b2 is the attempt integrated. This is the S08 and I10.6 case.
 - `W_OtherAttemptIntegrated`: a1 judged, a2 integrated on its own accept.
 - `W_DependentIntegrated`: n:b integrated on top of n:a's candidate.
 - `W_RevocationCascade`: n:a stale by revocation, n:b stale by dependency.
@@ -67,16 +71,37 @@ Each `W_x` in `formal/tla/Witnesses.tla` is a negated interesting state, checked
 - `W_CancelledReturn`.
 - `W_HaltBudgetExhausted`.
 
-**One witness is VACUOUS: `W_RebasedIntegrated`** (exit 0 after all 635,972 states). An S08-style rebase of n:a, where a2 is spawned on a newer head than a1, is unreachable in this world. The only other writer to `ws:root` is n:b, and n:b needs n:a accepted first. So the invariants are not checked against a rebased integration of n:a. The rebase race is reached on n:b instead: in `W_DependentIntegrated` b1 is based on a1's candidate, and in the `integration-base` mutant b1's stale-base candidate is the bad step. The attempt binding is reached without a rebase in `W_OtherAttemptIntegrated`. The script records this witness in `EXPECTED_VACUOUS` and fails if it ever becomes reachable.
+An earlier version of `W_RebasedIntegrated` asked for a rebase of n:a in config `race`, and it was VACUOUS (exit 0 after all 635,972 states). n:a can never be rebased in this world: the only other writer to `ws:root` is n:b, and n:b needs n:a accepted first. The witness was retargeted to n:b with b2 added (config `rebase`). The `EXPECTED_VACUOUS` mechanism in `scripts/fv06-tlc.ts` is kept, and the table is empty.
 
 ### 3. Action ↔ reducer-event mapping and replay on the TypeScript reducer
 
 `formal/tla/MAPPING.md` gives each action, its reducer event, its handler with line numbers, what it keeps and what it drops, and the projection compared.
 
-`npm run fv06:replay` (`scripts/fv06-replay.ts`) builds each event and sends it to the real reducer, then compares the projection after every step. Result: **49 traces, all AGREE** (`evidence/FV06/traces/replay-results.json`).
+`npm run fv06:replay` (`scripts/fv06-replay.ts`) builds each event and sends it to the real reducer, then compares the projection after every step. Result: **61 traces, all AGREE** (`evidence/FV06/traces/replay-results.json`).
 
-- **16 witnesses and 20 random walks** (TLC `-simulate`, seeds 1 to 10 on `race` and `deleg`, 20 to 25 steps each). Every event was accepted by the faithful `step`, the projection equalled the TLA state after every step, and the reducer's own state and transition clauses gave 0 violations. Over these 36 traces that is 598 events: 88 `requestSpawn`, 113 `dispatch`, 51 `yield`, 72 `submitReturn`, 23 `fail`, 33 `cancel`, 66 `settle`, 9 `proposeSteering`, 5 `ackSteering`, 88 `recordJudgment`, 12 accepted and 2 rejecting `integrate`, 8 `commit`, 21 `revoke` and 7 `halt` (`evidence/FV06/traces/coverage.json`). No trace reaches a rejecting `commit`.
-- **12 guard mutants** (the "able to fail" check). Each disables one guard both in the model and in `makeStep(new Set([guard]))`:
+- **17 witnesses and 30 random walks** (TLC `-simulate`, seeds 1 to 10 on each of `race`, `deleg` and `rebase`, one worker). Every event was accepted by the faithful `step`, the projection equalled the TLA state after every step, and the reducer's own state and transition clauses gave 0 violations. Over these 47 traces that is 858 events (`evidence/FV06/traces/coverage.json`; the finding's 3 steps are excluded):
+
+  | Event | Count |
+  |---|---|
+  | `requestSpawn` | 118 |
+  | `dispatch` | 179 |
+  | `yield` | 83 |
+  | `submitReturn` | 112 |
+  | `fail` | 23 |
+  | `cancel` | 29 |
+  | `settle` | 101 |
+  | `proposeSteering` | 12 |
+  | `ackSteering` | 4 |
+  | `recordJudgment` (node) | 113 |
+  | `recordJudgment` (DAG) | 16 |
+  | `integrate`, accepted | 25 |
+  | `integrate`, rejecting | 3 |
+  | `commit` | 14 |
+  | `revoke` | 21 |
+  | `halt` | 5 |
+
+  No trace reaches a rejecting `commit`. Seven of the ten `deleg` walks are 22 to 24 steps long, not 25. The marker `W_Deep` should break at 25. This is unexplained and was not investigated, because the coordinator asked FV06 to stop. Every step of those walks still agrees.
+- **13 guard mutants** (the "able to fail" check; `attempt-judged` runs on both `race` and `rebase`, and on `rebase` its trace is the S08 rebase: b2 integrated on b1's accept, refused by the faithful reducer with `missing_required_slot`). Each disables one guard both in the model and in `makeStep(new Set([guard]))`:
 
   | Guard | Clause TLC breaks | Clause the reducer flags | What the faithful reducer does |
   |---|---|---|---|
@@ -119,7 +144,7 @@ The model and the core agree on all 49 traces. One finding is a disagreement bet
 
 ### 7. Recheck skill
 
-The recheck skill is `.claude/skills/reducer-event-orderings/SKILL.md`. It holds the coverage record, sync commit `8b88335`, the commands, how to read each outcome, and how to tell a bug from a modelling error. `pstack:maintain-formal-verification-skill` was run at HEAD `976ce47`, and the outcome is **in sync**. `git diff 8b88335 976ce47` over the covered files (`core/h-actors.ts`, `h-verify.ts`, `facts.ts`, `model.ts`, `halt.ts`, `engine.ts`, `contract/` and `docs/contract-v3.md`) is empty. At that HEAD, `npm run fv06:tlc -- witness walk mutant finding` gives `OK` and `npm run fv06:replay` gives 49 of 49 agree. The sync commit stays at `8b88335`. TLC's witness traces can differ between runs, because breadth-first search with several workers does not fix which shortest path it reports, so the trace files change on a rerun. The replay result does not. FV05 owns `core/` in the main tree, so after the merge the coordinator should run the skill against the merged `core/`.
+The recheck skill is `.claude/skills/reducer-event-orderings/SKILL.md`. It holds the coverage record, sync commit `8b88335`, the commands, how to read each outcome, and how to tell a bug from a modelling error. `pstack:maintain-formal-verification-skill` was run at HEAD `976ce47`, and the outcome is **in sync**. `git diff 8b88335 976ce47` over the covered files (`core/h-actors.ts`, `h-verify.ts`, `facts.ts`, `model.ts`, `halt.ts`, `engine.ts`, `contract/` and `docs/contract-v3.md`) is empty. At that HEAD, `npm run fv06:tlc -- witness walk mutant finding` gives `OK` and `npm run fv06:replay` gives 49 of 49 agree. The sync commit stays at `8b88335`. After that pass, the trace runs were switched to one TLC worker so that the traces are reproducible. Then the `rebase` config, its witness and its mutant were added, the projection was widened, and the full default command was rerun from clean. The result is 61 of 61 agree, with `core/` still unchanged. FV05 owns `core/` in the main tree, so after the merge the coordinator should run the skill against the merged `core/`.
 
 ### Where it falls short (reduced scope, stated plainly)
 
@@ -136,7 +161,22 @@ The recheck skill is `.claude/skills/reducer-event-orderings/SKILL.md`. It holds
   - steering that changes the contract.
 - **Model-side restrictions** that narrow behaviours the reducer allows. The verifier judges n:d only after o2 has returned. A node judgment names a completed attempt of that node. Slot holders are a set (no duplicates). The race config has no judgment reject combined with cancel or fail.
 - **Progress.** Only `NotStuck` is checked: a non-halted state with an active actor has an enabled event. Termination under fairness (I11.A1) is not checked.
-- **One vacuous witness** (`W_RebasedIntegrated`), explained in section 2.
+- **The replay runs in one direction only.** It shows that every model step on a replayed trace is a legal reducer step with the same projected effect. It does not show that the model enables every ordering the reducer accepts. Only the refusing mutant rows (10 of 13) test that direction, by showing that the faithful reducer refuses the step the model forbids. Events that the reducer accepts and the model never takes are not covered. These include `blocked` outcomes, cancel by the parent, steering that changes the contract, judgments on `other` artifacts, and the families listed above.
+- **The projection compares:**
+  - actor status, epoch and `cancelRequested`;
+  - reservation state, held, charged and source;
+  - attempt outcome, disposition, epoch and actual;
+  - standing (accepted, invalid kind and cause, integrated attempt, and the attempt the basis judgment names);
+  - workspace version count and head;
+  - slot holders;
+  - undelivered non-steer mail;
+  - steer message state;
+  - the budget buckets;
+  - revocation and halt.
+
+  It does not compare basis deps, qualification lists, messages' senders, effects (`pendingEffects`) or the log.
+- **I07 has no variant that fails it.** Disabling `invalidation` breaks I06.2, not I07, and no guard in `contract/guards.ts` removes only the cascade. So I07.1, I07.4 and I07.5 hold in the model, but their ability to fail is shown only by `tests/fv01-invariants.test.ts`, not here.
+- **I11 covers only part of the invariant.** The model checks the retry bound (I11.2), the two modelled halt reasons (I11.7) and that halt is terminal (I11.T2). Depth (I11.5) is static. Termination under fairness (I11.A1) is reduced to `NotStuck`.
 - **I10.6 scope** follows G1 r2 non-blocking 2: integrated nodes only. `Judgment.attempt` is modelled as a claimed label. The only structural check is that the attempt exists and is completed.
 
 ## Status

@@ -18,13 +18,15 @@ const TLA = "formal/tla";
 const OUT = "evidence/FV06/tlc";
 const TRACES = "evidence/FV06/traces";
 const META = process.env.FV06_META ?? join(process.env.TMPDIR ?? "/tmp", "fv06-tlc-meta");
-const PAR = Number(process.env.FV06_PAR ?? 4);
+// Runs that dump a trace use one TLC worker, so the reported shortest path (and the random walk under a seed) is reproducible.
+const PAR = Number(process.env.FV06_PAR ?? 6);
 
 type Config = { spawnable: string[]; steer: string[]; features: string[]; reviewOrch?: true };
 const CONFIGS: Record<string, Config> = {
   race: { spawnable: ["a1", "a2", "b1"], steer: ["a1"], features: ["reject", "revoke", "halt"] },
   deleg: { spawnable: ["o2", "c1", "rv"], steer: ["c1"], features: ["cancel", "fail", "revoke", "halt"] },
   retry: { spawnable: ["a1", "a2", "a3"], steer: [], features: ["fail"] },
+  rebase: { spawnable: ["a1", "b1", "b2"], steer: [], features: [] },
 };
 /** Findings: configs where the FAITHFUL model is expected to violate an invariant because the reducer does (evidence/defects.md). */
 const FINDINGS: { name: string; config: Config; invariant: string; clause: string; defect: string }[] = [
@@ -35,11 +37,9 @@ const FINDINGS: { name: string; config: Config; invariant: string; clause: strin
  * Witnesses known to be unreachable in this world, with the reason. They still run; the script fails if one becomes reachable
  * (the world changed) or if any other witness is vacuous.
  */
-const EXPECTED_VACUOUS: Record<string, string> = {
-  W_RebasedIntegrated: "n:a cannot be rebased in this world: the only other writer to ws:root is n:b, which needs n:a accepted first. The rebase race is shown on n:b (W_DependentIntegrated) and the attempt binding by W_OtherAttemptIntegrated.",
-};
+const EXPECTED_VACUOUS: Record<string, string> = {};
 const WITNESSES: [string, string][] = [
-  ["race", "W_RebasedIntegrated"], ["race", "W_OtherAttemptIntegrated"], ["race", "W_DependentIntegrated"], ["race", "W_RevocationCascade"], ["race", "W_Rejected"],
+  ["rebase", "W_RebasedIntegrated"], ["race", "W_OtherAttemptIntegrated"], ["race", "W_DependentIntegrated"], ["race", "W_RevocationCascade"], ["race", "W_Rejected"],
   ["race", "W_Observation"], ["race", "W_SteeredIntegrated"], ["race", "W_RetryLimit"], ["race", "W_HaltRootAccepted"],
   ["deleg", "W_DelegatedAccepted"], ["deleg", "W_RevokeDelegated"], ["deleg", "W_BothWaiting"], ["deleg", "W_SlotsFull"],
   ["deleg", "W_NestedRefund"], ["deleg", "W_ReserveDrained"], ["deleg", "W_CancelledReturn"], ["deleg", "W_HaltBudgetExhausted"],
@@ -48,8 +48,9 @@ const WITNESSES: [string, string][] = [
 const WALK_SEEDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
 /** guard (contract/guards.ts) -> the TLA invariant that must break, the reducer clause expected, and the config. */
-const MUTANTS: { guard: string; config: string; invariant: string; clause: string; property?: true }[] = [
+const MUTANTS: { guard: string; config: string; invariant: string; clause: string; property?: true; name?: string }[] = [
   { guard: "attempt-judged", config: "race", invariant: "I10_6", clause: "I10.6" },
+  { guard: "attempt-judged", config: "rebase", invariant: "I10_6", clause: "I10.6", name: "mutant-attempt-judged-rebase" },
   { guard: "integration-base", config: "race", invariant: "I10_1_2", clause: "I10.1" },
   { guard: "settle-once", config: "race", invariant: "I09_2", clause: "I09.2" },
   { guard: "budget-escrow", config: "deleg", invariant: "I09_6", clause: "I09.6" },
@@ -77,7 +78,7 @@ async function tlc(name: string, module: string, config: string, trace?: string,
   writeFileSync(cfgPath, config);
   const meta = join(META, name);
   rmSync(meta, { recursive: true, force: true });
-  const args = ["-cp", "/opt/tla/tla2tools.jar", "tlc2.TLC", "-workers", String(Math.max(1, Math.floor(8 / PAR))), "-config", `../../${cfgPath}`, "-metadir", meta, "-noGenerateSpecTE",
+  const args = ["-cp", "/opt/tla/tla2tools.jar", "tlc2.TLC", "-workers", trace ? "1" : String(Math.max(1, Math.floor(8 / PAR))), "-config", `../../${cfgPath}`, "-metadir", meta, "-noGenerateSpecTE",
     ...(trace ? ["-dumpTrace", "json", `../../${trace}`] : []), ...extra, module];
   const t0 = Date.now();
   let stdout = "", exit = 0;
@@ -134,14 +135,14 @@ async function main() {
     summary["witness"] = rs;
   } else manifest.push(...prior.filter((e) => e.kind === "witness" && !(e as { name?: string }).name?.startsWith("walk-")));
   if (want.has("mutant")) {
-    const rs = await pool(MUTANTS.map((m) => () => tlc(`mutant-${m.guard}`, "Reducer.tla", cfg(CONFIGS[m.config]!, [m.guard], [`${m.property ? "PROPERTY" : "INVARIANT"} ${m.invariant}`]),
-      join(TRACES, `mutant-${m.guard}.json`))));
+    const rs = await pool(MUTANTS.map((m) => () => tlc(m.name ?? `mutant-${m.guard}`, "Reducer.tla", cfg(CONFIGS[m.config]!, [m.guard], [`${m.property ? "PROPERTY" : "INVARIANT"} ${m.invariant}`]),
+      join(TRACES, `${m.name ?? `mutant-${m.guard}`}.json`))));
     rs.forEach((r, k) => {
       const m = MUTANTS[k]!;
       const caught = r.exit === 12 || r.exit === 13;
       ok &&= caught;
       console.log(`${caught ? "CAUGHT " : "MISSED "} ${r.name}: ${m.invariant} ${caught ? "violated" : `held (exit ${r.exit})`}, ${r.distinct} distinct, ${r.seconds}s`);
-      if (caught) manifest.push({ name: r.name, kind: "mutant", config: m.config, file: `mutant-${m.guard}.json`, disabled: [m.guard], invariant: m.invariant, clause: m.clause });
+      if (caught) manifest.push({ name: r.name, kind: "mutant", config: m.config, file: `${r.name}.json`, disabled: [m.guard], invariant: m.invariant, clause: m.clause });
     });
     summary["mutant"] = rs;
   } else manifest.push(...prior.filter((e) => e.kind === "mutant"));

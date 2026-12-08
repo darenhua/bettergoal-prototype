@@ -1,5 +1,5 @@
 TLC2 Version 2026.12.06.053005 (rev: ee917f6)
-Running breadth-first search Model-Checking with fp 112 and seed -6726681332210720920 with 2 workers on 8 cores with 7013MB heap and 64MB offheap memory [pid: 490728] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Running breadth-first search Model-Checking with fp 115 and seed -5981820805489710566 with 1 worker on 8 cores with 7013MB heap and 64MB offheap memory [pid: 513352] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
 Linting of module Reducer
 Linting of module TLCExt
 Linting of module Json
@@ -35,9 +35,9 @@ Therefore, DOMAIN [st |-> ...] = {"st"} holds true.
 
 
 
-Starting... (2026-12-08 00:50:35)
+Starting... (2026-12-08 01:03:48)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-08 00:50:36.
+Finished computing initial states: 1 distinct state generated at 2026-12-08 01:03:49.
 Error: Invariant W_SlotsFull is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
@@ -419,6 +419,6 @@ State 6: <Dispatch("c1") line 124, col 3 to line 129, col 99 of module Reducer>
 /\ judg = {}
 
 "CounterExample written: ../../evidence/FV06/traces/W_SlotsFull.json"
-692 states generated, 347 distinct states found, 235 states left on queue.
+710 states generated, 352 distinct states found, 234 states left on queue.
 The depth of the complete state graph search is 6.
-Finished in 01s at (2026-12-08 00:50:36)
+Finished in 04s at (2026-12-08 01:03:50)

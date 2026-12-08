@@ -1,5 +1,5 @@
 TLC2 Version 2026.12.06.053005 (rev: ee917f6)
-Running breadth-first search Model-Checking with fp 12 and seed -158508961416599463 with 2 workers on 8 cores with 7013MB heap and 64MB offheap memory [pid: 490520] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Running breadth-first search Model-Checking with fp 91 and seed -5462626513387424053 with 1 worker on 8 cores with 7013MB heap and 64MB offheap memory [pid: 513219] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
 Linting of module Reducer
 Linting of module TLCExt
 Linting of module Json
@@ -35,9 +35,9 @@ Therefore, DOMAIN [st |-> ...] = {"st"} holds true.
 
 
 
-Starting... (2026-12-08 00:50:32)
+Starting... (2026-12-08 01:03:45)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-08 00:50:32.
+Finished computing initial states: 1 distinct state generated at 2026-12-08 01:03:46.
 Error: Invariant W_DelegatedAccepted is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
@@ -871,6 +871,6 @@ State 13: <Commit("d") line 259, col 6 to line 268, col 117 of module Reducer>
   [n |-> "c", att |-> "c1", v |-> "accept"] }
 
 "CounterExample written: ../../evidence/FV06/traces/W_DelegatedAccepted.json"
-561122 states generated, 153189 distinct states found, 70025 states left on queue.
+560282 states generated, 152950 distinct states found, 69965 states left on queue.
 The depth of the complete state graph search is 13.
-Finished in 11s at (2026-12-08 00:50:42)
+Finished in 27s at (2026-12-08 01:04:11)

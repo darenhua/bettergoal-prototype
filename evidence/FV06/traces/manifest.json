@@ -1,5 +1,12 @@
 [
   {
+    "name": "W_RebasedIntegrated",
+    "kind": "witness",
+    "config": "rebase",
+    "file": "W_RebasedIntegrated.json",
+    "disabled": []
+  },
+  {
     "name": "W_OtherAttemptIntegrated",
     "kind": "witness",
     "config": "race",
@@ -116,6 +123,17 @@
     "kind": "mutant",
     "config": "race",
     "file": "mutant-attempt-judged.json",
+    "disabled": [
+      "attempt-judged"
+    ],
+    "invariant": "I10_6",
+    "clause": "I10.6"
+  },
+  {
+    "name": "mutant-attempt-judged-rebase",
+    "kind": "mutant",
+    "config": "rebase",
+    "file": "mutant-attempt-judged-rebase.json",
     "disabled": [
       "attempt-judged"
     ],
@@ -381,6 +399,76 @@
     "kind": "witness",
     "config": "deleg",
     "file": "walk-deleg-10.json",
+    "disabled": []
+  },
+  {
+    "name": "walk-rebase-1",
+    "kind": "witness",
+    "config": "rebase",
+    "file": "walk-rebase-1.json",
+    "disabled": []
+  },
+  {
+    "name": "walk-rebase-2",
+    "kind": "witness",
+    "config": "rebase",
+    "file": "walk-rebase-2.json",
+    "disabled": []
+  },
+  {
+    "name": "walk-rebase-3",
+    "kind": "witness",
+    "config": "rebase",
+    "file": "walk-rebase-3.json",
+    "disabled": []
+  },
+  {
+    "name": "walk-rebase-4",
+    "kind": "witness",
+    "config": "rebase",
+    "file": "walk-rebase-4.json",
+    "disabled": []
+  },
+  {
+    "name": "walk-rebase-5",
+    "kind": "witness",
+    "config": "rebase",
+    "file": "walk-rebase-5.json",
+    "disabled": []
+  },
+  {
+    "name": "walk-rebase-6",
+    "kind": "witness",
+    "config": "rebase",
+    "file": "walk-rebase-6.json",
+    "disabled": []
+  },
+  {
+    "name": "walk-rebase-7",
+    "kind": "witness",
+    "config": "rebase",
+    "file": "walk-rebase-7.json",
+    "disabled": []
+  },
+  {
+    "name": "walk-rebase-8",
+    "kind": "witness",
+    "config": "rebase",
+    "file": "walk-rebase-8.json",
+    "disabled": []
+  },
+  {
+    "name": "walk-rebase-9",
+    "kind": "witness",
+    "config": "rebase",
+    "file": "walk-rebase-9.json",
+    "disabled": []
+  },
+  {
+    "name": "walk-rebase-10",
+    "kind": "witness",
+    "config": "rebase",
+    "file": "walk-rebase-10.json",
     "disabled": []
   },
   {

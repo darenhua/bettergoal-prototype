@@ -145,14 +145,23 @@ function project(s: State, names: readonly string[]) {
     const g = s.standing[key];
     const inv = g?.invalid === undefined ? "none" : g.invalid.kind === "rejected" ? "rejected" : g.invalid.cause.kind === "revocation" ? "revocation" : g.invalid.cause.kind === "dependency" ? "dependency" : `other:${g.invalid.kind}/${g.invalid.cause.kind}`;
     const ig = g?.basis?.integration !== undefined ? s.integrations[g.basis.integration] : undefined;
-    st[m] = { acc: g?.tier === "accepted", inv, batt: ig ? ig.attempt.slice(3) : "none", ig: ig !== undefined };
+    const bj = Object.values(g?.basis?.judgments ?? {})[0];
+    const bjAtt = bj !== undefined ? s.judgments[bj]?.attempt : undefined;
+    st[m] = { acc: g?.tier === "accepted", inv, batt: ig ? ig.attempt.slice(3) : "none", ig: ig !== undefined, bjAtt: bjAtt ? bjAtt.slice(3) : "none" };
   }
   const heads = Object.fromEntries((["root", "c"] as const).map((w) => {
     const vs = s.artifacts.workspace[`ws:${w}`]!;
     return [w, { versions: vs.length, head: vs.at(-1)!.content.head }];
   }));
+  const mail: Record<string, unknown> = {}, steer: Record<string, unknown> = {};
+  for (const x of names) {
+    const box = s.mailboxes[agentId(x)] ?? [];
+    mail[x] = box.some((m) => m.kind !== "steer" && !m.delivered);
+    const st = box.find((m) => m.kind === "steer");
+    steer[x] = st === undefined ? "none" : st.delivered ? "acked" : "pending";
+  }
   return {
-    ag, res, att, st, heads, holders: [...s.slots.holders].sort(),
+    ag, res, att, st, heads, mail, steer, holders: [...s.slots.holders].sort(),
     budget: { free: s.budget.free, reserve: s.budget.reserve, spent: s.budget.spent },
     revoked: Object.keys(s.revocations).length > 0, halted: s.halt ?? "none",
   };
@@ -167,7 +176,9 @@ function expected(t: Tla, names: readonly string[]) {
     ag: Object.fromEntries(names.map((x) => [x, { st: ag[x]!["st"], ep: ag[x]!["ep"], cr: ag[x]!["cr"] }])),
     res: Object.fromEntries(names.map((x) => [x, { st: res[x]!["st"], held: res[x]!["held"], charged: res[x]!["charged"], src: res[x]!["src"] }])),
     att: Object.fromEntries(names.map((x) => [x, { kind: att[x]!["kind"], disp: att[x]!["disp"], ep: att[x]!["ep"], actual: att[x]!["actual"] }])),
-    st: Object.fromEntries(Object.keys(subjKey).map((m) => [m, { acc: st[m]!["acc"], inv: st[m]!["inv"], batt: st[m]!["batt"], ig: st[m]!["ig"] }])),
+    st: Object.fromEntries(Object.keys(subjKey).map((m) => [m, { acc: st[m]!["acc"], inv: st[m]!["inv"], batt: st[m]!["batt"], ig: st[m]!["ig"], bjAtt: (st[m]!["bj"] as Tla)["att"] }])),
+    mail: Object.fromEntries(names.map((x) => [x, (t["mail"] as Tla)[x]])),
+    steer: Object.fromEntries(names.map((x) => [x, (t["steer"] as Tla)[x]])),
     heads: Object.fromEntries((["root", "c"] as const).map((w) => [w, { versions: ws[w]!.length + 1, head: snapId(ws[w]!.length === 0 ? "ss0" : (ws[w]!.at(-1)!["att"] as string)) }])),
     holders,
     budget: { free: t["free"], reserve: t["reserve"], spent: t["spent"] },

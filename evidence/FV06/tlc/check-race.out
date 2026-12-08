@@ -1,5 +1,5 @@
 TLC2 Version 2026.12.06.053005 (rev: ee917f6)
-Running breadth-first search Model-Checking with fp 53 and seed -6631018695614560132 with 2 workers on 8 cores with 7013MB heap and 64MB offheap memory [pid: 474716] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Running breadth-first search Model-Checking with fp 18 and seed -7142976797657379233 with 1 worker on 8 cores with 7013MB heap and 64MB offheap memory [pid: 499784] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
 Linting of module Reducer
 line 68, col 44 to line 68, col 45 of module Reducer
 
@@ -31,15 +31,15 @@ Therefore, DOMAIN [st |-> ...] = {"st"} holds true.
 
 
 
-Starting... (2026-12-08 00:41:36)
+Starting... (2026-12-08 00:55:53)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-08 00:41:36.
+Finished computing initial states: 1 distinct state generated at 2026-12-08 00:55:53.
 Model checking completed. No error has been found.
   Estimates of the probability that TLC did not check all reachable states
   because two distinct states had the same fingerprint:
   calculated (optimistic):  val = 7.6E-8
-  based on the actual fingerprints:  val = 1.3E-8
+  based on the actual fingerprints:  val = 1.3E-7
 2841697 states generated, 635972 distinct states found, 0 states left on queue.
 The depth of the complete state graph search is 31.
 The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 9 and the 95th percentile is 3).
-Finished in 39s at (2026-12-08 00:42:14)
+Finished in 01min 12s at (2026-12-08 00:57:04)

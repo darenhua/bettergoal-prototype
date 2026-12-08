@@ -3,7 +3,7 @@
     {
       "name": "check-race",
       "exit": 0,
-      "seconds": 39,
+      "seconds": 73,
       "generated": 2841697,
       "distinct": 635972,
       "depth": 31
@@ -11,7 +11,7 @@
     {
       "name": "check-deleg",
       "exit": 0,
-      "seconds": 239,
+      "seconds": 463,
       "generated": 16073764,
       "distinct": 4786566,
       "depth": 33
@@ -19,407 +19,485 @@
     {
       "name": "check-retry",
       "exit": 0,
-      "seconds": 3,
+      "seconds": 4,
       "generated": 24710,
       "distinct": 7997,
       "depth": 18
-    }
-  ],
-  "mutant": [
-    {
-      "name": "mutant-attempt-judged",
-      "exit": 12,
-      "seconds": 3,
-      "generated": 7162,
-      "distinct": 2531,
-      "depth": 9,
-      "violated": "Invariant I10_6 is violated"
     },
     {
-      "name": "mutant-integration-base",
-      "exit": 12,
-      "seconds": 3,
-      "generated": 36616,
-      "distinct": 10884,
-      "depth": 11,
-      "violated": "Invariant I10_1_2 is violated"
-    },
-    {
-      "name": "mutant-settle-once",
-      "exit": 12,
-      "seconds": 2,
-      "generated": 353,
-      "distinct": 178,
-      "depth": 6,
-      "violated": "Invariant I09_2 is violated"
-    },
-    {
-      "name": "mutant-budget-escrow",
-      "exit": 12,
-      "seconds": 2,
-      "generated": 152,
-      "distinct": 90,
-      "depth": 4,
-      "violated": "Invariant I09_6 is violated"
-    },
-    {
-      "name": "mutant-slot-release",
-      "exit": 12,
-      "seconds": 2,
-      "generated": 15,
-      "distinct": 15,
-      "depth": 4,
-      "violated": "Invariant I12_1 is violated"
-    },
-    {
-      "name": "mutant-veto",
-      "exit": 12,
-      "seconds": 2,
-      "generated": 1959,
-      "distinct": 789,
-      "depth": 8,
-      "violated": "Invariant I04_3 is violated"
-    },
-    {
-      "name": "mutant-stale-commit-recheck",
-      "exit": 12,
-      "seconds": 2,
-      "generated": 1164,
-      "distinct": 502,
-      "depth": 7,
-      "violated": "Invariant I06_1 is violated"
-    },
-    {
-      "name": "mutant-child-integration",
-      "exit": 12,
-      "seconds": 2,
-      "generated": 184,
-      "distinct": 117,
-      "depth": 5,
-      "violated": "Invariant I12_2 is violated"
-    },
-    {
-      "name": "mutant-invalidation",
-      "exit": 12,
-      "seconds": 2,
-      "generated": 2160,
-      "distinct": 867,
-      "depth": 8,
-      "violated": "Invariant I06_2 is violated"
-    },
-    {
-      "name": "mutant-retry-bound",
-      "exit": 12,
-      "seconds": 2,
-      "generated": 112,
-      "distinct": 70,
-      "depth": 5,
-      "violated": "Invariant I11_2 is violated"
-    },
-    {
-      "name": "mutant-epoch-check",
-      "exit": 13,
-      "seconds": 2,
-      "generated": 1435,
-      "distinct": 595,
-      "depth": 7,
-      "violated": "Action property I06_T1 is violated"
-    },
-    {
-      "name": "mutant-honest-halt",
-      "exit": 12,
-      "seconds": 1,
-      "generated": 15,
-      "distinct": 15,
-      "depth": 3,
-      "violated": "Invariant I11_7 is violated"
-    }
-  ],
-  "finding": [
-    {
-      "name": "finding-review-orchestrator",
-      "exit": 12,
-      "seconds": 1,
-      "generated": 14,
-      "distinct": 12,
-      "depth": 5,
-      "violated": "Invariant I09_7 is violated"
+      "name": "check-rebase",
+      "exit": 0,
+      "seconds": 5,
+      "generated": 41746,
+      "distinct": 10160,
+      "depth": 24
     }
   ],
   "witness": [
     {
       "name": "W_RebasedIntegrated",
-      "exit": 0,
-      "seconds": 35,
-      "generated": 2841697,
-      "distinct": 635972,
-      "depth": 31
+      "exit": 12,
+      "seconds": 8,
+      "generated": 17229,
+      "distinct": 4853,
+      "depth": 15,
+      "violated": "Invariant W_RebasedIntegrated is violated"
     },
     {
       "name": "W_OtherAttemptIntegrated",
       "exit": 12,
-      "seconds": 3,
-      "generated": 19750,
-      "distinct": 6305,
-      "depth": 11,
+      "seconds": 7,
+      "generated": 16673,
+      "distinct": 5394,
+      "depth": 10,
       "violated": "Invariant W_OtherAttemptIntegrated is violated"
     },
     {
       "name": "W_DependentIntegrated",
       "exit": 12,
-      "seconds": 3,
-      "generated": 37765,
-      "distinct": 11261,
+      "seconds": 10,
+      "generated": 37329,
+      "distinct": 11124,
       "depth": 11,
       "violated": "Invariant W_DependentIntegrated is violated"
     },
     {
       "name": "W_RevocationCascade",
       "exit": 12,
-      "seconds": 4,
-      "generated": 70690,
-      "distinct": 19852,
+      "seconds": 14,
+      "generated": 70019,
+      "distinct": 19667,
       "depth": 12,
       "violated": "Invariant W_RevocationCascade is violated"
     },
     {
       "name": "W_Rejected",
       "exit": 12,
-      "seconds": 2,
-      "generated": 855,
-      "distinct": 378,
-      "depth": 7,
+      "seconds": 5,
+      "generated": 613,
+      "distinct": 277,
+      "depth": 6,
       "violated": "Invariant W_Rejected is violated"
     },
     {
       "name": "W_Observation",
       "exit": 12,
-      "seconds": 2,
-      "generated": 246,
-      "distinct": 130,
-      "depth": 6,
+      "seconds": 4,
+      "generated": 132,
+      "distinct": 80,
+      "depth": 5,
       "violated": "Invariant W_Observation is violated"
     },
     {
       "name": "W_SteeredIntegrated",
       "exit": 12,
-      "seconds": 2,
-      "generated": 2766,
-      "distinct": 1080,
+      "seconds": 6,
+      "generated": 2638,
+      "distinct": 1031,
       "depth": 8,
       "violated": "Invariant W_SteeredIntegrated is violated"
     },
     {
       "name": "W_RetryLimit",
       "exit": 12,
-      "seconds": 2,
-      "generated": 9,
-      "distinct": 9,
-      "depth": 4,
+      "seconds": 4,
+      "generated": 8,
+      "distinct": 8,
+      "depth": 3,
       "violated": "Invariant W_RetryLimit is violated"
     },
     {
       "name": "W_HaltRootAccepted",
       "exit": 12,
-      "seconds": 2,
-      "generated": 9930,
-      "distinct": 3390,
-      "depth": 10,
+      "seconds": 6,
+      "generated": 8913,
+      "distinct": 3047,
+      "depth": 9,
       "violated": "Invariant W_HaltRootAccepted is violated"
     },
     {
       "name": "W_DelegatedAccepted",
       "exit": 12,
-      "seconds": 12,
-      "generated": 561122,
-      "distinct": 153189,
+      "seconds": 28,
+      "generated": 560282,
+      "distinct": 152950,
       "depth": 13,
       "violated": "Invariant W_DelegatedAccepted is violated"
     },
     {
       "name": "W_RevokeDelegated",
       "exit": 12,
-      "seconds": 15,
-      "generated": 986735,
-      "distinct": 265653,
+      "seconds": 36,
+      "generated": 984732,
+      "distinct": 265136,
       "depth": 14,
       "violated": "Invariant W_RevokeDelegated is violated"
     },
     {
       "name": "W_BothWaiting",
       "exit": 12,
-      "seconds": 2,
-      "generated": 1242,
-      "distinct": 561,
+      "seconds": 5,
+      "generated": 1079,
+      "distinct": 502,
       "depth": 6,
       "violated": "Invariant W_BothWaiting is violated"
     },
     {
       "name": "W_SlotsFull",
       "exit": 12,
-      "seconds": 2,
-      "generated": 692,
-      "distinct": 347,
+      "seconds": 5,
+      "generated": 710,
+      "distinct": 352,
       "depth": 6,
       "violated": "Invariant W_SlotsFull is violated"
     },
     {
       "name": "W_NestedRefund",
       "exit": 12,
-      "seconds": 3,
-      "generated": 9627,
-      "distinct": 3576,
+      "seconds": 6,
+      "generated": 9510,
+      "distinct": 3538,
       "depth": 8,
       "violated": "Invariant W_NestedRefund is violated"
     },
     {
       "name": "W_ReserveDrained",
       "exit": 12,
-      "seconds": 2,
-      "generated": 5,
-      "distinct": 5,
-      "depth": 3,
+      "seconds": 4,
+      "generated": 3,
+      "distinct": 3,
+      "depth": 2,
       "violated": "Invariant W_ReserveDrained is violated"
     },
     {
       "name": "W_CancelledReturn",
       "exit": 12,
-      "seconds": 2,
-      "generated": 381,
-      "distinct": 202,
+      "seconds": 4,
+      "generated": 278,
+      "distinct": 152,
       "depth": 5,
       "violated": "Invariant W_CancelledReturn is violated"
     },
     {
       "name": "W_HaltBudgetExhausted",
       "exit": 12,
-      "seconds": 1,
-      "generated": 258,
-      "distinct": 144,
-      "depth": 5,
+      "seconds": 4,
+      "generated": 125,
+      "distinct": 78,
+      "depth": 4,
       "violated": "Invariant W_HaltBudgetExhausted is violated"
+    }
+  ],
+  "mutant": [
+    {
+      "name": "mutant-attempt-judged",
+      "exit": 12,
+      "seconds": 5,
+      "generated": 7531,
+      "distinct": 2652,
+      "depth": 9,
+      "violated": "Invariant I10_6 is violated"
+    },
+    {
+      "name": "mutant-attempt-judged-rebase",
+      "exit": 12,
+      "seconds": 5,
+      "generated": 12875,
+      "distinct": 3764,
+      "depth": 14,
+      "violated": "Invariant I10_6 is violated"
+    },
+    {
+      "name": "mutant-integration-base",
+      "exit": 12,
+      "seconds": 8,
+      "generated": 36101,
+      "distinct": 10760,
+      "depth": 11,
+      "violated": "Invariant I10_1_2 is violated"
+    },
+    {
+      "name": "mutant-settle-once",
+      "exit": 12,
+      "seconds": 3,
+      "generated": 111,
+      "distinct": 65,
+      "depth": 4,
+      "violated": "Invariant I09_2 is violated"
+    },
+    {
+      "name": "mutant-budget-escrow",
+      "exit": 12,
+      "seconds": 3,
+      "generated": 36,
+      "distinct": 29,
+      "depth": 3,
+      "violated": "Invariant I09_6 is violated"
+    },
+    {
+      "name": "mutant-slot-release",
+      "exit": 12,
+      "seconds": 3,
+      "generated": 11,
+      "distinct": 11,
+      "depth": 3,
+      "violated": "Invariant I12_1 is violated"
+    },
+    {
+      "name": "mutant-veto",
+      "exit": 12,
+      "seconds": 4,
+      "generated": 1591,
+      "distinct": 645,
+      "depth": 7,
+      "violated": "Invariant I04_3 is violated"
+    },
+    {
+      "name": "mutant-stale-commit-recheck",
+      "exit": 12,
+      "seconds": 4,
+      "generated": 761,
+      "distinct": 334,
+      "depth": 6,
+      "violated": "Invariant I06_1 is violated"
+    },
+    {
+      "name": "mutant-child-integration",
+      "exit": 12,
+      "seconds": 3,
+      "generated": 60,
+      "distinct": 46,
+      "depth": 4,
+      "violated": "Invariant I12_2 is violated"
+    },
+    {
+      "name": "mutant-invalidation",
+      "exit": 12,
+      "seconds": 4,
+      "generated": 1592,
+      "distinct": 646,
+      "depth": 7,
+      "violated": "Invariant I06_2 is violated"
+    },
+    {
+      "name": "mutant-retry-bound",
+      "exit": 12,
+      "seconds": 3,
+      "generated": 30,
+      "distinct": 27,
+      "depth": 4,
+      "violated": "Invariant I11_2 is violated"
+    },
+    {
+      "name": "mutant-epoch-check",
+      "exit": 13,
+      "seconds": 3,
+      "generated": 1075,
+      "distinct": 466,
+      "depth": 7,
+      "violated": "Action property I06_T1 is violated"
+    },
+    {
+      "name": "mutant-honest-halt",
+      "exit": 12,
+      "seconds": 3,
+      "generated": 7,
+      "distinct": 7,
+      "depth": 2,
+      "violated": "Invariant I11_7 is violated"
     }
   ],
   "walk": [
     {
       "name": "walk-race-1",
       "exit": 12,
-      "seconds": 2,
+      "seconds": 3,
       "violated": "Invariant W_Deep is violated"
     },
     {
       "name": "walk-race-2",
       "exit": 12,
-      "seconds": 2,
+      "seconds": 3,
       "violated": "Invariant W_Deep is violated"
     },
     {
       "name": "walk-race-3",
       "exit": 12,
-      "seconds": 2,
+      "seconds": 3,
       "violated": "Invariant W_Deep is violated"
     },
     {
       "name": "walk-race-4",
       "exit": 12,
-      "seconds": 2,
+      "seconds": 3,
       "violated": "Invariant W_Deep is violated"
     },
     {
       "name": "walk-race-5",
       "exit": 12,
-      "seconds": 2,
+      "seconds": 3,
       "violated": "Invariant W_Deep is violated"
     },
     {
       "name": "walk-race-6",
       "exit": 12,
-      "seconds": 2,
+      "seconds": 3,
       "violated": "Invariant W_Deep is violated"
     },
     {
       "name": "walk-race-7",
       "exit": 12,
-      "seconds": 2,
+      "seconds": 3,
       "violated": "Invariant W_Deep is violated"
     },
     {
       "name": "walk-race-8",
       "exit": 12,
-      "seconds": 2,
+      "seconds": 3,
       "violated": "Invariant W_Deep is violated"
     },
     {
       "name": "walk-race-9",
       "exit": 12,
-      "seconds": 2,
+      "seconds": 3,
       "violated": "Invariant W_Deep is violated"
     },
     {
       "name": "walk-race-10",
       "exit": 12,
-      "seconds": 2,
+      "seconds": 4,
       "violated": "Invariant W_Deep is violated"
     },
     {
       "name": "walk-deleg-1",
       "exit": 12,
-      "seconds": 5,
+      "seconds": 8,
       "violated": "Invariant W_Deep is violated"
     },
     {
       "name": "walk-deleg-2",
       "exit": 12,
-      "seconds": 4,
+      "seconds": 9,
       "violated": "Invariant W_Deep is violated"
     },
     {
       "name": "walk-deleg-3",
       "exit": 12,
-      "seconds": 3,
+      "seconds": 10,
       "violated": "Invariant W_Deep is violated"
     },
     {
       "name": "walk-deleg-4",
       "exit": 12,
-      "seconds": 3,
+      "seconds": 5,
       "violated": "Invariant W_Deep is violated"
     },
     {
       "name": "walk-deleg-5",
       "exit": 12,
-      "seconds": 4,
+      "seconds": 6,
       "violated": "Invariant W_Deep is violated"
     },
     {
       "name": "walk-deleg-6",
       "exit": 12,
-      "seconds": 3,
+      "seconds": 8,
       "violated": "Invariant W_Deep is violated"
     },
     {
       "name": "walk-deleg-7",
       "exit": 12,
-      "seconds": 4,
+      "seconds": 10,
       "violated": "Invariant W_Deep is violated"
     },
     {
       "name": "walk-deleg-8",
       "exit": 12,
-      "seconds": 3,
+      "seconds": 17,
       "violated": "Invariant W_Deep is violated"
     },
     {
       "name": "walk-deleg-9",
       "exit": 12,
-      "seconds": 3,
+      "seconds": 6,
       "violated": "Invariant W_Deep is violated"
     },
     {
       "name": "walk-deleg-10",
       "exit": 12,
-      "seconds": 2,
+      "seconds": 4,
       "violated": "Invariant W_Deep is violated"
+    },
+    {
+      "name": "walk-rebase-1",
+      "exit": 12,
+      "seconds": 3,
+      "violated": "Invariant W_Deep is violated"
+    },
+    {
+      "name": "walk-rebase-2",
+      "exit": 12,
+      "seconds": 3,
+      "violated": "Invariant W_Deep is violated"
+    },
+    {
+      "name": "walk-rebase-3",
+      "exit": 12,
+      "seconds": 3,
+      "violated": "Invariant W_Deep is violated"
+    },
+    {
+      "name": "walk-rebase-4",
+      "exit": 12,
+      "seconds": 3,
+      "violated": "Invariant W_Deep is violated"
+    },
+    {
+      "name": "walk-rebase-5",
+      "exit": 12,
+      "seconds": 3,
+      "violated": "Invariant W_Deep is violated"
+    },
+    {
+      "name": "walk-rebase-6",
+      "exit": 12,
+      "seconds": 3,
+      "violated": "Invariant W_Deep is violated"
+    },
+    {
+      "name": "walk-rebase-7",
+      "exit": 12,
+      "seconds": 4,
+      "violated": "Invariant W_Deep is violated"
+    },
+    {
+      "name": "walk-rebase-8",
+      "exit": 12,
+      "seconds": 3,
+      "violated": "Invariant W_Deep is violated"
+    },
+    {
+      "name": "walk-rebase-9",
+      "exit": 12,
+      "seconds": 3,
+      "violated": "Invariant W_Deep is violated"
+    },
+    {
+      "name": "walk-rebase-10",
+      "exit": 12,
+      "seconds": 3,
+      "violated": "Invariant W_Deep is violated"
+    }
+  ],
+  "finding": [
+    {
+      "name": "finding-review-orchestrator",
+      "exit": 12,
+      "seconds": 3,
+      "generated": 9,
+      "distinct": 8,
+      "depth": 4,
+      "violated": "Invariant I09_7 is violated"
     }
   ]
 }
