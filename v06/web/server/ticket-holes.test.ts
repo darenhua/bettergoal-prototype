@@ -20,7 +20,7 @@ describe('ticket holes', () => {
     for (const id of ids) {
       expect(holesFor(id, 0)).toEqual([]);
       expect(holesFor(id, 5)).toHaveLength(5);
-      expect(holesFor(id, 24)).toHaveLength(MAX_HOLES);
+      expect(holesFor(id, MAX_HOLES)).toHaveLength(MAX_HOLES);
       expect(holesFor(id, 500)).toHaveLength(MAX_HOLES);
     }
   });

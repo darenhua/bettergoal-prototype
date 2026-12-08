@@ -2,8 +2,8 @@
 // a ticket always shows the same holes and the next request only adds one: hole k depends on holes 0..k-1 and never moves them.
 // src/ticket-art.js draws these; the server test pins them. Holes stay off the thread hole, the number, the glyph tile and the
 // barcode, never cross the perforation, and never touch each other.
-export const MAX_HOLES = 24;
-export const HOLE_SIZES = [4, 6, 8] as const;
+export const MAX_HOLES = 16;                          // the most 6 to 10px punches the free zones always hold
+export const HOLE_SIZES = [6, 8, 10] as const;
 export type Hole = { x: number; y: number; size: number; stub: boolean };
 
 type Rect = { x: number; y: number; w: number; h: number };

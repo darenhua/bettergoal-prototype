@@ -8,16 +8,32 @@ const PERF = 100;       // the perforation, y
 const TILE = { x: 24, y: 34, size: 48, cell: 3 };
 
 const rect = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`;
-// a round punch as one stepped outline on the pixel grid: 6 x 6 for the thread hole, 4, 6 or 8 for a request's punch
-const HOLES = {
-  4: 'M1 0H3V1H4V3H3V4H1V3H0V1H1Z',
-  6: 'M2 0H4V1H5V2H6V4H5V5H4V6H2V5H1V4H0V2H1V1H2Z',
-  8: 'M2 0H6V1H7V2H8V6H7V7H6V8H2V7H1V6H0V2H1V1H2Z',
+// A punch is a pixel disc: row widths top to bottom, centred. 6 is the thread hole's size; a request's punch is 6, 8 or 10.
+const ROWS = {
+  6: [2, 4, 6, 6, 4, 2],
+  8: [4, 6, 8, 8, 8, 8, 6, 4],
+  10: [4, 6, 8, 10, 10, 10, 10, 8, 6, 4],
 };
-const hole = (d, x, y) => `<path class="tk-cut" transform="translate(${x} ${y})" d="${d}"/>`;
+const cells = (n) => ROWS[n].flatMap((w, y) => Array.from({ length: w }, (_, i) => [(n - w) / 2 + i, y]));
+const px = (list) => list.map(([x, y]) => `M${x} ${y}h1v1h-1Z`).join('');
+const rows = (n) => ROWS[n].map((w, y) => `M${(n - w) / 2} ${y}h${w}v1h-${w}Z`).join('');
+
+/** A disc in the page background, so it reads as see-through on the paper; a 1px rim of translucent ink on its lower-right edge;
+ *  and a paper fleck or two on its upper-left edge. The flecks depend on the position only, so a hole always draws the same. */
+function holeParts(n, x, y) {
+  const inside = new Set(cells(n).map(([cx, cy]) => `${cx},${cy}`));
+  const edge = cells(n).filter(([cx, cy]) => ![[1, 0], [0, 1], [-1, 0], [0, -1]].every(([dx, dy]) => inside.has(`${cx + dx},${cy + dy}`)));
+  const lowerRight = ([cx, cy]) => !inside.has(`${cx + 1},${cy}`) || !inside.has(`${cx},${cy + 1}`);
+  const rim = edge.filter(([cx, cy]) => cx + cy >= n - 1 && lowerRight([cx, cy]));
+  const upperLeft = edge.filter(([cx, cy]) => cx + cy < n - 1 && !rim.some(([rx, ry]) => rx === cx && ry === cy));
+  const r = seeded(x * 131 + y);
+  const flecks = [upperLeft[Math.floor(r() * upperLeft.length)], ...(r() < 0.6 ? [upperLeft[Math.floor(r() * upperLeft.length)]] : [])];
+  return `<path class="tk-cut" d="${rows(n)}"/><path class="tk-rim" d="${px(rim)}"/><path class="tk-fleck" d="${px(flecks)}"/>`;
+}
+const hole = (n, x, y) => `<g class="tk-hole" transform="translate(${x} ${y})">${holeParts(n, x, y)}</g>`;
 
 /** One request's punch. `fresh` marks the one that just landed, which style.css animates in (160ms). The wrapper takes the animation. */
-export const holeSvg = (h, fresh = false) => `<g class="tk-punch${fresh ? ' tk-new' : ''}">${hole(HOLES[h.size], h.x, h.y)}</g>`;
+export const holeSvg = (h, fresh = false) => `<g class="tk-punch${fresh ? ' tk-new' : ''}">${hole(h.size, h.x, h.y)}</g>`;
 
 /** A small seeded random, so a ticket always draws the same bars and the same torn edge. */
 function seeded(seed) {
@@ -70,7 +86,7 @@ export function ticketArt({ n, label, rows, pending, admit, holes, hatch }) {
 <g class="tk-whole"><path class="tk-paper" d="${WHOLE}"/><path class="tk-perf" d="M6 ${PERF}H${BOX.w - 6}"/></g>
 <path class="tk-paper tk-torn" d="${torn(n)}"/>
 <g class="tk-stub"><path class="tk-paper-fill" d="${STUB_FILL}"/><path class="tk-edge" d="${STUB_EDGE}"/><g class="tk-bars">${bars(n)}</g><g class="tk-holes" data-stub>${at(true)}</g></g>
-<g class="tk-face">${hole(HOLES[6], 45, 4)}<g class="tk-holes">${at(false)}</g><text class="tk-no" x="${BOX.hookX}" y="26" text-anchor="middle">${esc(label)}</text><rect class="tk-tile" x="${TILE.x}" y="${TILE.y}" width="${TILE.size}" height="${TILE.size}"/><g class="tk-glyph">${glyphRects(rows)}</g></g>
+<g class="tk-face">${hole(6, 45, 4)}<g class="tk-holes">${at(false)}</g><text class="tk-no" x="${BOX.hookX}" y="26" text-anchor="middle">${esc(label)}</text><rect class="tk-tile" x="${TILE.x}" y="${TILE.y}" width="${TILE.size}" height="${TILE.size}"/><g class="tk-glyph">${glyphRects(rows)}</g></g>
 <rect class="tk-hatch" x="1" y="1" width="${BOX.w - 2}" height="${PERF - 5}" fill="url(#${hatch})"/>
 <g class="tk-pend" transform="translate(${BOX.hookX} 91) rotate(-3)"><rect class="tk-pend-box" x="-23" y="-6" width="46" height="11"/><text class="tk-pend-text" y="2.2" text-anchor="middle">${esc(pending)}</text></g>
 <g transform="translate(${BOX.hookX} 56)"><g class="tk-stamp"><rect class="tk-stamp-box" x="-33" y="-10" width="66" height="20"/><text class="tk-stamp-text" y="3.5" text-anchor="middle">${esc(admit)}</text></g></g>

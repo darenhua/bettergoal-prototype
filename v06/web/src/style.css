@@ -396,12 +396,15 @@ a { color: inherit; text-decoration: none; }
 .tk-ring { fill: none; stroke: none; }
 .tk:focus-visible .tk-ring { stroke: var(--accent); stroke-width: 1; }
 .tk-paper, .tk-paper-fill { fill: var(--bg-raised); }
-.tk-paper, .tk-edge, .tk-perf, .tk-cut { stroke: var(--ink); stroke-opacity: .38; stroke-width: 1; }
+.tk-paper, .tk-edge, .tk-perf { stroke: var(--ink); stroke-opacity: .38; stroke-width: 1; }
 .tk-edge { fill: none; }
 .tk-perf { fill: none; stroke-dasharray: 2 2; }
 .tk-bars, .tk-glyph { fill: var(--tile-ink); shape-rendering: crispEdges; }
 .tk-bars { opacity: .7; }
+.tk-hole { shape-rendering: crispEdges; }
 .tk-cut { fill: var(--bg); }
+.tk-rim { fill: var(--ink); fill-opacity: .7; }
+.tk-fleck { fill: var(--bg-raised); }
 .tk-tile { fill: var(--tile); }
 .tk-no { font: 400 11px var(--mono); fill: var(--ink-2); }
 .tk-hatch-px { fill: var(--ink-3); shape-rendering: crispEdges; }
