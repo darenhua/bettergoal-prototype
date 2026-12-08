@@ -1,7 +1,7 @@
 // Production server: the same Hono app the vite dev server mounts, plus the built client from dist/
 // and /health, on HOST:PORT. Build: `vite build --manifest` (client), then
 // `vite build --ssr server/prod.ts --outDir dist-server` (this file). Run: node dist-server/prod.js
-import { createServer } from 'node:http';
+import { createServer, type IncomingMessage } from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
 import { join, normalize, extname } from 'node:path';
 import app from './app';
@@ -29,9 +29,27 @@ app.get('/assets/*', (c) => {
 
 const host = process.env.HOST ?? '127.0.0.1';
 const port = Number(process.env.PORT ?? 3010);
+const MAX_BODY = 16 * 1024;
+
+/** The request body, or null once it passes MAX_BODY. The Hono app reads it as a normal Request body. */
+async function readBody(req: IncomingMessage): Promise<string | null> {
+  const chunks: Buffer[] = [];
+  let size = 0;
+  for await (const chunk of req) {
+    size += (chunk as Buffer).length;
+    if (size > MAX_BODY) return null;
+    chunks.push(chunk as Buffer);
+  }
+  return Buffer.concat(chunks).toString('utf8');
+}
+
 createServer(async (req, res) => {
   const url = `http://${req.headers.host ?? host}${req.url}`;
-  const r = await app.fetch(new Request(url, { method: req.method, headers: req.headers as Record<string, string> }));
+  const hasBody = req.method !== 'GET' && req.method !== 'HEAD';
+  const body = hasBody ? await readBody(req) : undefined;
+  if (body === null) { res.writeHead(413).end(); req.destroy(); return; }
+  // `incoming` is how the app finds the client address when no proxy header says
+  const r = await app.fetch(new Request(url, { method: req.method, headers: req.headers as Record<string, string>, body }), { incoming: req });
   res.writeHead(r.status, Object.fromEntries(r.headers));
   res.end(Buffer.from(await r.arrayBuffer()));
 }).listen(port, host, () => console.log(`v06 web on http://${host}:${port}`));
