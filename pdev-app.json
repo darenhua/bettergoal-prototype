@@ -1,0 +1,24 @@
+{
+  "build": "cd v06/web && npm ci --include=dev --no-audit --no-fund --loglevel=error && node_modules/.bin/vite build --manifest && node_modules/.bin/vite build --ssr server/prod.ts --outDir dist-server",
+  "allowed_origins": [
+    "https://claude.ai",
+    "https://claude.com"
+  ],
+  "servers": {
+    "web": {
+      "port_offset": 0,
+      "start": "/usr/bin/node v06/web/dist-server/prod.js",
+      "health": "/health",
+      "routes": [
+        {
+          "path": "/*",
+          "origin_check": false
+        },
+        {
+          "path": "/health",
+          "origin_check": false
+        }
+      ]
+    }
+  }
+}
