@@ -1,0 +1,441 @@
+[
+  {
+    "name": "W_OtherAttemptIntegrated",
+    "kind": "witness",
+    "steps": 9,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "W_DependentIntegrated",
+    "kind": "witness",
+    "steps": 10,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "W_RevocationCascade",
+    "kind": "witness",
+    "steps": 11,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "W_Rejected",
+    "kind": "witness",
+    "steps": 5,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "W_Observation",
+    "kind": "witness",
+    "steps": 4,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "W_SteeredIntegrated",
+    "kind": "witness",
+    "steps": 7,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "W_RetryLimit",
+    "kind": "witness",
+    "steps": 2,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "W_HaltRootAccepted",
+    "kind": "witness",
+    "steps": 8,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "W_DelegatedAccepted",
+    "kind": "witness",
+    "steps": 12,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "W_RevokeDelegated",
+    "kind": "witness",
+    "steps": 13,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "W_BothWaiting",
+    "kind": "witness",
+    "steps": 5,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "W_SlotsFull",
+    "kind": "witness",
+    "steps": 5,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "W_NestedRefund",
+    "kind": "witness",
+    "steps": 7,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "W_ReserveDrained",
+    "kind": "witness",
+    "steps": 1,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "W_CancelledReturn",
+    "kind": "witness",
+    "steps": 4,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "W_HaltBudgetExhausted",
+    "kind": "witness",
+    "steps": 3,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "mutant-attempt-judged",
+    "kind": "mutant",
+    "steps": 8,
+    "agree": true,
+    "detail": [],
+    "flagged": [
+      "I10.6"
+    ],
+    "faithful": "step 8 integrate {\"kind\":\"integrate\",\"att\":\"a2\",\"outcome\":\"accepted\",\"node\":\"a\"} -> missing_required_slot"
+  },
+  {
+    "name": "mutant-integration-base",
+    "kind": "mutant",
+    "steps": 10,
+    "agree": true,
+    "detail": [],
+    "flagged": [
+      "I10.2",
+      "I06.T1"
+    ],
+    "faithful": "step 10 integrate {\"kind\":\"integrate\",\"att\":\"b1\",\"outcome\":\"accepted\",\"node\":\"b\"} -> stale_base"
+  },
+  {
+    "name": "mutant-settle-once",
+    "kind": "mutant",
+    "steps": 3,
+    "agree": true,
+    "detail": [],
+    "flagged": [
+      "I09.2",
+      "I09.T1"
+    ],
+    "faithful": "step 3 settle {\"kind\":\"settle\",\"agent\":\"neon\"} -> reservation_settled"
+  },
+  {
+    "name": "mutant-budget-escrow",
+    "kind": "mutant",
+    "steps": 2,
+    "agree": true,
+    "detail": [],
+    "flagged": [
+      "I09.6"
+    ],
+    "faithful": "step 1 submitReturn {\"kind\":\"submitReturn\",\"ep\":0,\"actual\":101,\"base\":\"none\",\"agent\":\"neon\",\"outcome\":\"completed\",\"snapshot\":false} -> overrun"
+  },
+  {
+    "name": "mutant-slot-release",
+    "kind": "mutant",
+    "steps": 2,
+    "agree": true,
+    "detail": [],
+    "flagged": [
+      "I12.1"
+    ],
+    "faithful": "nothing refused; the state leaves the mutant trace with no violation (state 3: .holders: tla=[\"ag:neon\"] reducer=[])"
+  },
+  {
+    "name": "mutant-veto",
+    "kind": "mutant",
+    "steps": 6,
+    "agree": true,
+    "detail": [],
+    "flagged": [
+      "I04.3"
+    ],
+    "faithful": "step 6 recordJudgment {\"kind\":\"recordJudgment\",\"att\":\"a1\",\"node\":\"a\",\"verdict\":\"reject\"} -> invalid_lifecycle"
+  },
+  {
+    "name": "mutant-stale-commit-recheck",
+    "kind": "mutant",
+    "steps": 5,
+    "agree": true,
+    "detail": [],
+    "flagged": [
+      "I01.1",
+      "I06.1",
+      "I06.T1"
+    ],
+    "faithful": "step 5 integrate {\"kind\":\"integrate\",\"att\":\"b1\",\"outcome\":\"accepted\",\"node\":\"b\"} -> stale_dependency"
+  },
+  {
+    "name": "mutant-child-integration",
+    "kind": "mutant",
+    "steps": 3,
+    "agree": true,
+    "detail": [],
+    "flagged": [
+      "I04.1",
+      "I06.4",
+      "I12.2",
+      "I06.T1"
+    ],
+    "faithful": "nothing refused; the state leaves the mutant trace with no violation (state 4: .st.d.acc: tla=true reducer=false)"
+  },
+  {
+    "name": "mutant-invalidation",
+    "kind": "mutant",
+    "steps": 6,
+    "agree": true,
+    "detail": [],
+    "flagged": [
+      "I04.2",
+      "I06.2"
+    ],
+    "faithful": "nothing refused; the state leaves the mutant trace with no violation (state 7: .st.a.inv: tla=\"none\" reducer=\"revocation\")"
+  },
+  {
+    "name": "mutant-retry-bound",
+    "kind": "mutant",
+    "steps": 3,
+    "agree": true,
+    "detail": [],
+    "flagged": [
+      "I11.2"
+    ],
+    "faithful": "step 3 requestSpawn {\"kind\":\"requestSpawn\",\"base\":\"ss0\",\"agent\":\"a3\"} -> retry_limit"
+  },
+  {
+    "name": "mutant-epoch-check",
+    "kind": "mutant",
+    "steps": 6,
+    "agree": true,
+    "detail": [],
+    "flagged": [
+      "I06.T1"
+    ],
+    "faithful": "step 6 integrate {\"kind\":\"integrate\",\"att\":\"a1\",\"outcome\":\"accepted\",\"node\":\"a\"} -> invalid_lifecycle"
+  },
+  {
+    "name": "mutant-honest-halt",
+    "kind": "mutant",
+    "steps": 2,
+    "agree": true,
+    "detail": [],
+    "flagged": [
+      "I11.7",
+      "I11.T3"
+    ],
+    "faithful": "step 2 halt {\"kind\":\"halt\",\"reason\":\"root_accepted\"} -> invalid_lifecycle"
+  },
+  {
+    "name": "walk-race-1",
+    "kind": "witness",
+    "steps": 25,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "walk-race-2",
+    "kind": "witness",
+    "steps": 25,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "walk-race-3",
+    "kind": "witness",
+    "steps": 25,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "walk-race-4",
+    "kind": "witness",
+    "steps": 25,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "walk-race-5",
+    "kind": "witness",
+    "steps": 25,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "walk-race-6",
+    "kind": "witness",
+    "steps": 25,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "walk-race-7",
+    "kind": "witness",
+    "steps": 25,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "walk-race-8",
+    "kind": "witness",
+    "steps": 25,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "walk-race-9",
+    "kind": "witness",
+    "steps": 25,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "walk-race-10",
+    "kind": "witness",
+    "steps": 25,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "walk-deleg-1",
+    "kind": "witness",
+    "steps": 24,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "walk-deleg-2",
+    "kind": "witness",
+    "steps": 25,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "walk-deleg-3",
+    "kind": "witness",
+    "steps": 24,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "walk-deleg-4",
+    "kind": "witness",
+    "steps": 25,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "walk-deleg-5",
+    "kind": "witness",
+    "steps": 25,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "walk-deleg-6",
+    "kind": "witness",
+    "steps": 23,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "walk-deleg-7",
+    "kind": "witness",
+    "steps": 20,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "walk-deleg-8",
+    "kind": "witness",
+    "steps": 25,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "walk-deleg-9",
+    "kind": "witness",
+    "steps": 24,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "walk-deleg-10",
+    "kind": "witness",
+    "steps": 24,
+    "agree": true,
+    "detail": [],
+    "violations": []
+  },
+  {
+    "name": "finding-review-orchestrator",
+    "kind": "finding",
+    "steps": 3,
+    "agree": true,
+    "detail": [],
+    "flagged": [
+      "I09.7"
+    ]
+  }
+]

@@ -1,0 +1,52 @@
+---
+title: "n:a under a rebase race (executors a1, a2)"
+---
+stateDiagram-v2
+  direction LR
+  state "At the same time" as all {
+    state "Node n:a" as r0 {
+      s0: n:a unjudged
+      s1: n:a judged on a1
+      s2: n:a judged on a2
+      s3: n:a accepted (work of a1)
+      s4: n:a accepted (work of a2)
+      s5: n:a judged on a1+a2
+      [*] --> s0
+      s0 --> s1: the test runner accepts a named attempt [when Executor a1 is returned, on current head]
+      s0 --> s2: the test runner accepts a named attempt [when Executor a2 is returned, on current head]
+      s1 --> s3: the controller integrates
+      s2 --> s4: the controller integrates
+      s1 --> s5: the test runner accepts a named attempt [when Executor a2 is returned, on current head]
+      s2 --> s5: the test runner accepts a named attempt [when Executor a1 is returned, on current head]
+      s5 --> s3: the controller integrates
+      s5 --> s4: the controller integrates
+    }
+    --
+    state "Executor a1" as r1 {
+      s6: not spawned
+      s7: queued
+      s8: working
+      s9: returned, on current head
+      s10: returned, on old head
+      [*] --> s6
+      s6 --> s7: the orchestrator spawns an executor
+      s7 --> s8: the controller dispatches it
+      s8 --> s9: the executor returns its candidate
+      s9 --> s10: the controller integrates [when Node n:a is none of n:a accepted (work of a2), n:a unjudged and Executor a2 is not returned, on old head]
+      s8 --> s10: the executor returns its candidate [when Node n:a is n:a accepted (work of a2) and Executor a2 is returned, on old head]
+    }
+    --
+    state "Executor a2" as r2 {
+      s11: not spawned
+      s12: queued
+      s13: working
+      s14: returned, on current head
+      s15: returned, on old head
+      [*] --> s11
+      s11 --> s12: the orchestrator spawns an executor
+      s12 --> s13: the controller dispatches it
+      s13 --> s14: the executor returns its candidate
+      s14 --> s15: the controller integrates [when Node n:a is none of n:a accepted (work of a1), n:a unjudged and Executor a1 is not returned, on old head]
+      s13 --> s15: the executor returns its candidate [when Node n:a is n:a accepted (work of a1) and Executor a1 is returned, on old head]
+    }
+  }

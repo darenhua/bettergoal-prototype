@@ -1,0 +1,34 @@
+{
+  "traces": 49,
+  "faithfulSteps": 598,
+  "faithful": {
+    "requestSpawn": 88,
+    "dispatch": 113,
+    "submitReturn": 72,
+    "recordJudgment": 80,
+    "integrate:accepted": 12,
+    "revoke": 21,
+    "integrate:rejected": 2,
+    "proposeSteering": 9,
+    "ackSteering": 5,
+    "judgeDag": 8,
+    "commit:accepted": 8,
+    "halt": 7,
+    "fail": 23,
+    "yield": 51,
+    "cancel": 33,
+    "settle": 66
+  },
+  "mutant": {
+    "requestSpawn": 14,
+    "dispatch": 9,
+    "submitReturn": 11,
+    "recordJudgment": 8,
+    "integrate:accepted": 7,
+    "settle": 3,
+    "yield": 1,
+    "revoke": 1,
+    "proposeSteering": 1,
+    "halt": 1
+  }
+}
