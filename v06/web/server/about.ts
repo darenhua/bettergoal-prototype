@@ -19,6 +19,7 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 
 export function aboutPage(copy: Copy, product: string): string {
   const { about } = copy;
+  const cta = copy.cta;
   const blocks = (bs: Block[]) => bs.map(render(figures(copy))).join('\n');
   const toc = article.sections.map((s) => `<li><a href="#${s.id}">${esc(s.title)}</a></li>`).join('');
   const sections = article.sections
@@ -53,6 +54,13 @@ export function aboutPage(copy: Copy, product: string): string {
     ${sections}
   </main>
 </div>
+<section class="cta" aria-labelledby="cta-title">
+  <div class="cta-copy"><div>
+    <p class="cta-title" id="cta-title">${esc(cta.title)}</p>
+    <p>${esc(cta.body)}</p>
+  </div></div>
+  <div class="tk-stage" data-tickets data-hint></div>
+</section>
 </body>
 </html>`;
 }

@@ -4,7 +4,8 @@
 import { $, clamp, copy, el, esc, reducedMotion } from './dom.js';
 import { glyph } from './glyphs.js';
 import { createRig } from './rope.js';
-import { BOX, hatchDef, ticketArt } from './ticket-art.js';
+import { BOX, hatchDef, holeSvg, ticketArt } from './ticket-art.js';
+import { holesFor } from '../server/ticket-holes.ts';
 
 const T = copy.tickets;
 const pad2 = (n) => String(n).padStart(2, '0');
@@ -14,6 +15,19 @@ const HEAVY = 10;         // a requested ticket hangs this much lower
 const CARD_W = 248, FORM_W = 248;
 const ANCHOR_Y = 18;
 const NARROW = '(max-width: 759px)'; // matches the stage height in style.css
+let views = 0;
+
+/** One list of tickets for every string on the page: a take on one string reaches the others. */
+const shared = { list: null, views: new Set(), loading: null };
+const publish = (list) => { shared.list = list; shared.views.forEach((view) => view(list)); return list; };
+async function load() {
+  const res = await fetch('/api/tickets');
+  if (!res.ok) throw new Error(String(res.status));
+  return res.json();
+}
+
+/** The wobble the rope and the hint arrow share, so both look drawn by the same hand. */
+const wobble = (u) => 0.7 * Math.sin(u * 2.9 + 0.3) + 0.45 * Math.sin(u * 7.3 + 1.1);
 
 /** The rope as a path: a Catmull-Rom curve through its nodes, resampled and nudged by a fixed wobble so it looks drawn by hand. */
 function ropePath(pts) {
@@ -25,17 +39,42 @@ function ropePath(pts) {
       const t = k / 4, t2 = t * t, t3 = t2 * t;
       const f = (a, b, c, e) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - e) * t2 + (-a + 3 * b - 3 * c + e) * t3);
       const u = i + t;
-      const wob = 0.7 * Math.sin(u * 2.9 + 0.3) + 0.45 * Math.sin(u * 7.3 + 1.1);
+      const wob = wobble(u);
       d += `${d ? 'L' : 'M'}${f(p0.x, p1.x, p2.x, p3.x).toFixed(1)} ${(f(p0.y, p1.y, p2.y, p3.y) + wob).toFixed(1)}`;
     }
   }
   return d;
 }
 
+/** A drawn arrow from (x0, y0) to (x1, y1) in the rope's 1.5px ink, with a head at the end. */
+function arrowPath([x0, y0], [x1, y1]) {
+  const bend = Math.sign(x1 - x0 || 1) * 14;
+  const mx = (x0 + x1) / 2 + bend, my = (y0 + y1) / 2;
+  let d = '';
+  for (let k = 0; k <= 12; k++) {
+    const t = k / 12, u = 1 - t;
+    const x = u * u * x0 + 2 * u * t * mx + t * t * x1, y = u * u * y0 + 2 * u * t * my + t * t * y1;
+    const nx = -(y1 - y0), ny = x1 - x0, len = Math.hypot(nx, ny) || 1;
+    const w = wobble(t * 3) * Math.sin(Math.PI * t) * 1.4; // no wobble at the ends
+    d += `${d ? 'L' : 'M'}${(x + (nx / len) * w).toFixed(1)} ${(y + (ny / len) * w).toFixed(1)}`;
+  }
+  const a = Math.atan2(y1 - my, x1 - mx);
+  for (const side of [-1, 1]) d += `M${x1.toFixed(1)} ${y1.toFixed(1)}L${(x1 - 9 * Math.cos(a + side * 0.5)).toFixed(1)} ${(y1 - 9 * Math.sin(a + side * 0.5)).toFixed(1)}`;
+  return d;
+}
+
+/** `stage` gets a string of tickets. With data-hint on it, the CTA's note and arrow come too. */
 export function initTickets(stage) {
+  const id = views++;
+  const hatch = `tk-hatch-${id}`;
   const rows = JSON.parse($('ticket-glyphs').textContent);
   const still = reducedMotion();
-  const card = el('<div class="tk-card" id="tk-card" role="tooltip" hidden></div>');
+  const card = el(`<div class="tk-card" id="tk-card-${id}" role="tooltip" hidden></div>`);
+  const hinted = stage.hasAttribute('data-hint');
+  const coarse = matchMedia('(hover: none)').matches;
+  const note = hinted ? el(`<p class="tk-try lbl">${esc(copy.cta.note)}</p>`) : null;
+  const arrow = hinted ? el('<svg class="tk-arrow" aria-hidden="true"><path d=""/></svg>') : null;
+  let overStage = false, pointerX = 0;
   const form = el('<form class="tk-form" autocomplete="off" novalidate hidden></form>');
   let tickets = [];
   let scene = null;
@@ -62,13 +101,13 @@ export function initTickets(stage) {
     const rig = createRig({ width: W, anchorY: ANCHOR_Y, sag: clamp(W * 0.031, 12, 42), ticks });
     const lowest = Math.max(...tickets.map((_, i) => rig.restAnchorY[i] + thread(i) + (BOX.h - BOX.hookY) * s));
     const svg = el(`<svg class="tk-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(T.aria)}">
-<defs>${hatchDef}</defs>
+<defs>${hatchDef(hatch)}</defs>
 <path class="tk-rope" d=""/>
 <g class="tk-threads">${tickets.map(() => '<path class="tk-thread" d=""/>').join('')}</g>
-${tickets.map((t, i) => `<g class="tk" data-i="${i}" data-state="${t.state}" role="button" tabindex="0"${t.state === 'filled' ? ' aria-disabled="true"' : ''} aria-label="${esc(aria(t))}">${ticketArt({ n: t.n, label: label(t), rows: rows[t.id], pending: T.stamp.pending, admit: T.stamp.admit })}</g>`).join('')}
+${tickets.map((t, i) => `<g class="tk" data-i="${i}" data-state="${t.state}" role="button" tabindex="0"${t.state === 'filled' ? ' aria-disabled="true"' : ''} aria-label="${esc(aria(t))}">${ticketArt({ n: t.n, label: label(t), rows: rows[t.id], pending: T.stamp.pending, admit: T.stamp.admit, holes: holesFor(t.id, t.holes), hatch })}</g>`).join('')}
 <path class="tk-pull" d=""/>
 </svg>`);
-    stage.replaceChildren(svg, card, form);
+    stage.replaceChildren(svg, card, form, ...(hinted ? [note, arrow] : []));
     scene = {
       W, H, s, th, rig, svg, thread, floor: H - 12 - lowest,
       rope: svg.querySelector('.tk-rope'), pull: svg.querySelector('.tk-pull'),
@@ -78,6 +117,7 @@ ${tickets.map((t, i) => `<g class="tk" data-i="${i}" data-state="${t.state}" rol
     wire();
     draw();
     if (active >= 0) place();
+    syncHint();
     if (!still) { last = performance.now(); raf = requestAnimationFrame(frame); }
   }
 
@@ -139,10 +179,30 @@ ${tickets.map((t, i) => `<g class="tk" data-i="${i}" data-state="${t.state}" rol
 
   // ---------------------------------------------------------------- the card and the email prompt
   /** Where the popups sit: centred under the ticket as it hangs at rest, so they do not shake with it. */
+  const bottomOf = (i) => scene.rig.restAnchorY[i] + scene.thread(i) + (BOX.h - BOX.hookY) * scene.s;
   function spot(i, width) {
-    const { rig, s, thread, W } = scene;
-    const cx = rig.anchor(i).x;
-    return { left: clamp(cx - width / 2, 8, W - 8 - width), top: rig.restAnchorY[i] + thread(i) + (BOX.h - BOX.hookY) * s + 8 };
+    const cx = scene.rig.anchor(i).x;
+    return { left: clamp(cx - width / 2, 8, scene.W - 8 - width), top: bottomOf(i) + 8 };
+  }
+
+  /** The CTA's hint: a note under the string and an arrow to the lowest-hanging ticket nearest the pointer (the middle, on touch).
+   *  It shows while the pointer is over the string and not on a ticket, and always on touch, until a ticket is chosen. */
+  function syncHint() {
+    if (!hinted || !scene) return;
+    const show = (coarse || overStage) && hovered < 0 && active < 0;
+    stage.classList.toggle('hinting', show);
+    if (!show) return;
+    const { rig, th, W } = scene;
+    const low = Math.max(...tickets.map((_, i) => bottomOf(i)));
+    const row = tickets.map((_, i) => i).filter((i) => bottomOf(i) >= low - th / 2);
+    const from = coarse ? W / 2 : pointerX;
+    const near = row.reduce((a, b) => (Math.abs(rig.anchor(b).x - from) < Math.abs(rig.anchor(a).x - from) ? b : a));
+    const tx = rig.anchor(near).x, ty = bottomOf(near) + 6;
+    const nw = note.offsetWidth, side = tx + 28 + nw > W - 8 ? -1 : 1;
+    const left = clamp(side > 0 ? tx + 28 : tx - 28 - nw, 8, W - 8 - nw);
+    note.style.cssText = `left:${left}px;top:${ty + 22}px`;
+    arrow.setAttribute('width', W); arrow.setAttribute('height', scene.H);
+    arrow.firstChild.setAttribute('d', arrowPath([clamp(tx + side * 24, left + 6, left + nw - 6), ty + 20], [tx + side * 2, ty]));
   }
 
   function place() {
@@ -158,6 +218,7 @@ ${tickets.map((t, i) => `<g class="tk" data-i="${i}" data-state="${t.state}" rol
   }
 
   function showCard() {
+    syncHint();
     const i = hovered >= 0 ? hovered : active;
     scene.nodes.forEach((n, k) => { n.toggleAttribute('data-lit', k === i); if (k === i) n.setAttribute('aria-describedby', 'tk-card'); else n.removeAttribute('aria-describedby'); });
     if (i < 0) { card.hidden = true; return; }
@@ -209,7 +270,8 @@ ${tickets.map((t, i) => `<g class="tk" data-i="${i}" data-state="${t.state}" rol
     } catch { res = null; }
     if (active !== i) return;
     if (res?.ok) {
-      apply(i, (await res.json()).state);
+      const taken = await res.json();
+      publish(shared.list.map((t, k) => (k === i ? { ...t, state: taken.state, holes: taken.holes } : t)));
       form.querySelector('.tk-prompt').hidden = true;
       say('ok', 'sent');
       closeTimer = setTimeout(() => close(), 6000);
@@ -223,9 +285,15 @@ ${tickets.map((t, i) => `<g class="tk" data-i="${i}" data-state="${t.state}" rol
   }
 
   // ---------------------------------------------------------------- state
-  /** Show ticket i in `next`: one attribute for the CSS to animate, and a longer thread while it is requested. */
-  function apply(i, next) {
+  /** Show ticket i in `next` with `holes` punches: a new punch animates in, a state change is one attribute for the CSS to animate,
+   *  and the thread is longer while the ticket is requested. */
+  function apply(i, next, holes) {
     const t = tickets[i];
+    if (holes > t.holes) {
+      const was = holesFor(t.id, t.holes).length;
+      holesFor(t.id, holes).slice(was).forEach((h) => scene.nodes[i].querySelector(`.tk-holes${h.stub ? '[data-stub]' : ':not([data-stub])'}`).insertAdjacentHTML('beforeend', holeSvg(h, !still)));
+    }
+    t.holes = holes;
     if (t.state === next) return;
     t.state = next;
     const node = scene.nodes[i];
@@ -238,25 +306,24 @@ ${tickets.map((t, i) => `<g class="tk" data-i="${i}" data-state="${t.state}" rol
     if (next === 'filled' && active === i) close();
   }
 
-  async function fetchTickets() {
-    const res = await fetch('/api/tickets');
-    if (!res.ok) throw new Error(String(res.status));
-    return res.json();
-  }
-
   async function refresh() {
-    try { fetched(await fetchTickets()); } catch { /* the page keeps what it shows */ }
+    try { publish(await load()); } catch { /* the page keeps what it shows */ }
   }
 
   function fetched(list) {
     const same = scene && list.length === tickets.length && list.every((t, i) => t.id === tickets[i].id);
-    if (!same) { tickets = list; build(); return; }
-    list.forEach((t, i) => { tickets[i] = { ...tickets[i], title: t.title, description: t.description }; apply(i, t.state); });
+    if (!same) { tickets = list.map((t) => ({ ...t })); build(); return; }
+    list.forEach((t, i) => { tickets[i] = { ...tickets[i], title: t.title, description: t.description }; apply(i, t.state, t.holes); });
   }
 
   // ---------------------------------------------------------------- start
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(true); });
-  document.addEventListener('pointerdown', (e) => { if (active >= 0 && !e.target.closest('.tk, .tk-form')) close(); });
+  document.addEventListener('pointerdown', (e) => { if (active >= 0 && !(stage.contains(e.target) && e.target.closest('.tk, .tk-form'))) close(); });
+  if (hinted) {
+    stage.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { overStage = true; pointerX = e.clientX - stage.getBoundingClientRect().left; syncHint(); } });
+    stage.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { pointerX = e.clientX - stage.getBoundingClientRect().left; syncHint(); } });
+    stage.addEventListener('pointerleave', () => { overStage = false; syncHint(); });
+  }
   document.addEventListener('visibilitychange', run);
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }).observe(stage);
   let width = 0, resizing = 0;
@@ -270,5 +337,7 @@ ${tickets.map((t, i) => `<g class="tk" data-i="${i}" data-state="${t.state}" rol
   }).observe(stage);
 
   width = stage.clientWidth;
-  fetchTickets().then(fetched, () => { stage.append(el(`<p class="tk-fail lbl">${esc(T.failed)}</p>`)); });
+  shared.views.add(fetched);
+  if (shared.list) fetched(shared.list);
+  else (shared.loading ??= load().then(publish)).catch(() => { stage.append(el(`<p class="tk-fail lbl">${esc(T.failed)}</p>`)); });
 }

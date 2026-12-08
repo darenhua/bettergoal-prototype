@@ -44,8 +44,8 @@ describe('GET /api/tickets', () => {
     const items = await setup().list();
     expect(items).toHaveLength(profiles.length);
     items.forEach((t, i) => {
-      expect(Object.keys(t).sort()).toEqual(['description', 'id', 'n', 'state', 'title']);
-      expect(t).toMatchObject({ id: profiles[i]!.id, n: i + 1, title: profiles[i]!.title, state: 'open' });
+      expect(Object.keys(t).sort()).toEqual(['description', 'holes', 'id', 'n', 'state', 'title']);
+      expect(t).toMatchObject({ id: profiles[i]!.id, n: i + 1, title: profiles[i]!.title, state: 'open', holes: 0 });
     });
   });
 
@@ -60,6 +60,19 @@ describe('GET /api/tickets', () => {
     expect(body).not.toContain('example.com');
     expect((await t.list()).map((x) => x.state).slice(0, 3)).toEqual(['requested', 'filled', 'open']);
   });
+
+  it('counts one hole per distinct request, keeps them when the ticket is filled, and never lists who asked', async () => {
+    const t = setup();
+    await t.take(first, { email: 'ada@example.com' });
+    await t.take(first, { email: ' ADA@example.com' });
+    await t.take(first, { email: 'grace@example.com' });
+    await t.take(first, { email: 'linus@example.com' });
+    expect((await t.list())[0]!.holes).toBe(3);
+    await runCli(['fill', '1'], t.store, profiles);
+    expect((await t.list())[0]).toMatchObject({ state: 'filled', holes: 3 });
+    expect((await t.list())[1]!.holes).toBe(0);
+    expect(await (await t.app.request('/')).text()).not.toContain('@');
+  });
 });
 
 describe('POST /api/tickets/:id/take', () => {
@@ -67,7 +80,7 @@ describe('POST /api/tickets/:id/take', () => {
     const t = setup({ now: () => Date.UTC(2026, 11, 8, 12) });
     const res = await t.take(first, { email: 'Ada@Example.com ' });
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ state: 'requested' });
+    expect(await res.json()).toEqual({ state: 'requested', holes: 1 });
     expect(await saved()).toEqual({ [first]: { state: 'requested', requests: [{ email: 'ada@example.com', at: '2026-12-08T12:00:00.000Z' }] } });
     expect((await t.list())[0]!.state).toBe('requested');
   });
@@ -111,7 +124,7 @@ describe('POST /api/tickets/:id/take', () => {
     const t = setup({ env: { LOOPS_API_KEY: 'k' } });
     await t.take(first, { email: 'ada@example.com' });
     const again = await t.take(first, { email: ' ADA@example.com' });
-    expect(await again.json()).toEqual({ state: 'requested' });
+    expect(await again.json()).toEqual({ state: 'requested', holes: 1 });
     expect((await saved())[first].requests).toHaveLength(1);
     expect(t.loops.calls).toHaveLength(1);
   });
@@ -120,7 +133,7 @@ describe('POST /api/tickets/:id/take', () => {
     const t = setup();
     await t.take(first, { email: 'ada@example.com' });
     const res = await t.take(first, { email: 'grace@example.com' });
-    expect(await res.json()).toEqual({ state: 'requested' });
+    expect(await res.json()).toMatchObject({ state: 'requested' });
     expect((await saved())[first].requests.map((r: { email: string }) => r.email)).toEqual(['ada@example.com', 'grace@example.com']);
   });
 
@@ -187,7 +200,7 @@ describe('Loops', () => {
   it('treats 409 (contact exists) as success and moves the contact to this ticket', async () => {
     const t = setup({ env: key }, [409]);
     const res = await t.take(profiles[4]!.id, { email: 'ada@example.com' });
-    expect(await res.json()).toEqual({ state: 'requested' });
+    expect(await res.json()).toMatchObject({ state: 'requested' });
     expect(t.loops.calls.map((c) => `${c.init.method} ${c.url}`)).toEqual(['POST https://app.loops.so/api/v1/contacts/create', 'PUT https://app.loops.so/api/v1/contacts/update']);
     expect(JSON.parse(t.loops.calls[1]!.init.body as string)).toEqual({ email: 'ada@example.com', userGroup: 'ticket-5', ticketProfile: profiles[4]!.title });
     expect(t.logs).toEqual([]);
@@ -201,7 +214,7 @@ describe('Loops', () => {
     const t = setup({ env: key }, statuses as (number | Error)[]);
     const res = await t.take(first, { email: 'ada@example.com' });
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ state: 'requested' });
+    expect(await res.json()).toMatchObject({ state: 'requested' });
     expect((await saved())[first].requests).toHaveLength(1);
     expect(t.logs).toHaveLength(1);
     expect(t.logs[0]).toContain('loops');

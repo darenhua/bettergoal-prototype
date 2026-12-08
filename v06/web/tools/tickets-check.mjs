@@ -39,7 +39,7 @@ async function open(width, height, opts = {}) {
   await page.waitForTimeout(900);
   return page;
 }
-const box = (page, i) => page.locator(`.tk[data-i="${i}"]`).evaluate((n) => { const r = n.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
+const box = (page, i) => page.locator(`.tk-top .tk[data-i="${i}"]`).evaluate((n) => { const r = n.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
 const ropeAt = (page, frac) => page.evaluate((f) => {
   const p = document.querySelector('.tk-pull');
   const pt = p.getPointAtLength(p.getTotalLength() * f);
@@ -53,10 +53,10 @@ reset();
 const page = await open(1280, 900);
 
 // the string: ten tickets, stage 200-300px tall, full width
-const stage = await page.locator('.tk-stage').boundingBox();
-ok((await page.locator('.tk').count()) === 10, 'ten tickets hang from the string');
+const stage = await page.locator('.tk-top .tk-stage').boundingBox();
+ok((await page.locator('.tk-top .tk').count()) === 10, 'ten tickets hang from the string');
 ok(stage.height >= 200 && stage.height <= 300 && stage.width === 1280, `stage is ${stage.width} x ${stage.height}`);
-ok((await page.locator('.tk-title').textContent()) === 'About', 'the page starts with the About title');
+ok((await page.locator('.tk-top .tk-title').textContent()) === 'About', 'the page starts with the About title');
 await shot(page, 'about-tickets.png');
 
 // a mouse pull moves the rope and the tickets, and it springs back
@@ -86,47 +86,47 @@ const t3 = await box(page, TICKET - 1);
 await page.mouse.move(t3.x + t3.w / 2, t3.y + t3.h / 2);
 await page.waitForTimeout(300);
 const profile = (await (await fetch(`${base}/api/tickets`)).json())[TICKET - 1];
-const cardText = await page.locator('.tk-card').innerText();
-ok(await page.locator('.tk-card').isVisible(), 'hover shows the card');
+const cardText = await page.locator('.tk-top .tk-card').innerText();
+ok(await page.locator('.tk-top .tk-card').isVisible(), 'hover shows the card');
 ok(cardText.includes(profile.title) && cardText.includes(profile.description), 'the card holds the profile title and description');
 await shot(page, 'about-tickets-hover.png');
 
 // the state transitions run for the stated times
-const timing = await page.locator('.tk').first().evaluate((n) => { const d = (s) => getComputedStyle(n.querySelector(s)).transitionDuration.split(',')[0].trim(); return { punch: d('.tk-hole'), tear: d('.tk-stub'), stamp: d('.tk-stamp') }; });
-ok(timing.punch === '0.16s' && timing.tear === '0.36s' && timing.stamp === '0.36s', `punch ${timing.punch}, tear ${timing.tear}, stamp ${timing.stamp}`);
+const timing = await page.locator('.tk-top .tk').first().evaluate((n) => { const d = (s) => getComputedStyle(n.querySelector(s)).transitionDuration.split(',')[0].trim(); return { tear: d('.tk-stub'), stamp: d('.tk-stamp') }; });
+ok(timing.tear === '0.36s' && timing.stamp === '0.36s', `tear ${timing.tear}, stamp ${timing.stamp}`);
 
 // the keyboard reaches a ticket, its card and its prompt
-await page.locator('.tk').nth(6).focus();
+await page.locator('.tk-top .tk').nth(6).focus();
 await page.waitForTimeout(150);
-ok(await page.locator('.tk-card').isVisible(), 'focusing a ticket shows its card');
+ok(await page.locator('.tk-top .tk-card').isVisible(), 'focusing a ticket shows its card');
 await page.keyboard.press('Enter');
-ok(await page.locator('.tk-email').evaluate((e) => e === document.activeElement), 'Enter on a ticket opens the prompt');
+ok(await page.locator('.tk-top .tk-email').evaluate((e) => e === document.activeElement), 'Enter on a ticket opens the prompt');
 await page.keyboard.press('Escape');
-ok((await page.locator('.tk-form').isHidden()) && (await page.locator('.tk').nth(6).evaluate((n) => n === document.activeElement)), 'Escape closes it and returns to the ticket');
+ok((await page.locator('.tk-top .tk-form').isHidden()) && (await page.locator('.tk-top .tk').nth(6).evaluate((n) => n === document.activeElement)), 'Escape closes it and returns to the ticket');
 await page.keyboard.press('Tab');
 await page.mouse.move(5, 5);
 
 // a bad email is refused in place
-await page.locator('.tk').nth(6).focus();
+await page.locator('.tk-top .tk').nth(6).focus();
 await page.keyboard.press('Enter');
 await page.keyboard.type('not an email');
 await page.keyboard.press('Enter');
-ok((await page.locator('.tk-note').innerText()).includes('valid email'), 'a bad email gets an inline message');
+ok((await page.locator('.tk-top .tk-note').innerText()).includes('valid email'), 'a bad email gets an inline message');
 await page.keyboard.press('Escape');
 ok((await states()).every((s) => s === 'open'), 'and takes nothing');
 
 // click, type an email, Enter: the ticket is requested
 await page.evaluate(() => { window.__same = 1; });
 await page.mouse.click(t3.x + t3.w / 2, t3.y + t3.h / 2);
-await page.waitForSelector('.tk-email');
-ok(await page.locator('.tk-email').evaluate((e) => e === document.activeElement), 'clicking opens the email prompt, focused');
-const form = await page.locator('.tk-form').boundingBox();
-ok((await page.locator('.tk-prompt').boundingBox()).height === 28, 'the email prompt is 28px tall');
+await page.waitForSelector('.tk-top .tk-email');
+ok(await page.locator('.tk-top .tk-email').evaluate((e) => e === document.activeElement), 'clicking opens the email prompt, focused');
+const form = await page.locator('.tk-top .tk-form').boundingBox();
+ok((await page.locator('.tk-top .tk-prompt').boundingBox()).height === 28, 'the email prompt is 28px tall');
 const t3rest = await box(page, TICKET - 1);
 ok(form.y >= t3rest.y + t3rest.h - 6 && Math.abs(form.x + form.width / 2 - (t3rest.x + t3rest.w / 2)) < 60, 'the prompt sits directly below the ticket');
 await page.keyboard.type(EMAIL);
 await page.keyboard.press('Enter');
-await page.waitForSelector(`.tk[data-i="${TICKET - 1}"][data-state="requested"]`);
+await page.waitForSelector(`.tk-top .tk[data-i="${TICKET - 1}"][data-state="requested"]`);
 await page.waitForTimeout(700);
 ok(true, 'Enter flips the ticket to requested');
 ok(await page.evaluate(() => window.__same === 1), 'the page did not reload after the file write');
@@ -145,9 +145,9 @@ ok((await states())[TICKET - 1] === 'filled', 'the API lists the ticket as fille
 const filled = await box(page, TICKET - 1);
 await page.mouse.click(filled.x + filled.w / 2, filled.y + filled.h / 2);
 await page.waitForTimeout(300);
-ok((await page.locator('.tk-email').count()) === 0, 'a filled ticket does not open the prompt');
-ok(await page.locator('.tk-card').isVisible(), 'a filled ticket still shows its card');
-const look = await page.locator(`.tk[data-i="${TICKET - 1}"]`).evaluate((n) => {
+ok((await page.locator('.tk-top .tk-email').count()) === 0, 'a filled ticket does not open the prompt');
+ok(await page.locator('.tk-top .tk-card').isVisible(), 'a filled ticket still shows its card');
+const look = await page.locator(`.tk-top .tk[data-i="${TICKET - 1}"]`).evaluate((n) => {
   const op = (s) => Number(getComputedStyle(n.querySelector(s)).opacity);
   return { torn: op('.tk-torn'), stamp: op('.tk-stamp'), stub: op('.tk-stub'), whole: op('.tk-whole') };
 });
@@ -167,21 +167,21 @@ ok((await page.locator('.rail li').count()) === 5, 'the rail lists the five sect
 // crossing the phone breakpoint rebuilds the string
 await page.setViewportSize({ width: 390, height: 844 });
 await page.waitForTimeout(700);
-ok((await page.locator('.tk').count()) === 10 && (await page.locator('.tk-stage').boundingBox()).height === 292, 'resizing to 390px rebuilds the string for phones');
+ok((await page.locator('.tk-top .tk').count()) === 10 && (await page.locator('.tk-top .tk-stage').boundingBox()).height === 292, 'resizing to 390px rebuilds the string for phones');
 await page.context().close();
 
 // reduced motion: no loop, nothing moves, states are plain
 const still = await open(1280, 900, { reducedMotion: 'reduce' });
-const d0 = await still.locator('.tk-rope').getAttribute('d');
+const d0 = await still.locator('.tk-top .tk-rope').getAttribute('d');
 const c0 = await box(still, 0);
 await still.waitForTimeout(800);
-ok((await still.locator('.tk-rope').getAttribute('d')) === d0 && (await box(still, 0)).y === c0.y, 'reduced motion: the string and tickets hold still');
-ok(await still.locator('.tk').first().evaluate((n) => getComputedStyle(n.querySelector('.tk-stamp')).transitionDuration === '0s'), 'reduced motion: the transitions are off');
+ok((await still.locator('.tk-top .tk-rope').getAttribute('d')) === d0 && (await box(still, 0)).y === c0.y, 'reduced motion: the string and tickets hold still');
+ok(await still.locator('.tk-top .tk').first().evaluate((n) => getComputedStyle(n.querySelector('.tk-stamp')).transitionDuration === '0s'), 'reduced motion: the transitions are off');
 await still.context().close();
 
 // phones: stage fits, no sideways scroll, a touch pull works
 const phone = await open(390, 844, { hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
-const ps = await phone.locator('.tk-stage').boundingBox();
+const ps = await phone.locator('.tk-top .tk-stage').boundingBox();
 ok(ps.height >= 200 && ps.height <= 300, `390px stage is ${ps.height}px tall`);
 ok(await phone.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), '390px: no horizontal scroll');
 const boxes = await Promise.all([...Array(10).keys()].map((i) => box(phone, i)));
@@ -220,7 +220,7 @@ const tk5 = await box(phone, 4);
 await touch('touchStart', tk5.x + tk5.w / 2, tk5.y + tk5.h * 0.6);
 await touch('touchEnd');
 await phone.waitForTimeout(300);
-ok((await phone.locator('.tk-email').count()) === 1, 'a tap on a ticket opens the prompt');
+ok((await phone.locator('.tk-top .tk-email').count()) === 1, 'a tap on a ticket opens the prompt');
 await phone.context().close();
 
 reset();

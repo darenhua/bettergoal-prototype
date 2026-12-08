@@ -5,11 +5,12 @@ import { forwardToLoops, type LoopsEnv } from './loops';
 import { profiles as defaultProfiles, type Profile } from './ticket-profiles';
 import { fileStore, ticketsPath, type TicketState, type TicketsFile, type TicketsStore } from './tickets-store';
 
-export type TicketView = { id: string; n: number; title: string; description: string; state: TicketState };
+export type TicketView = { id: string; n: number; title: string; description: string; state: TicketState; holes: number };
 
 /** The public view: profile text and state only. Built field by field so a stored email can never ride along. */
+/** `holes` is the number of distinct requests on the ticket, one punch each, and never who made them. */
 export function listTickets(profiles: readonly Profile[], file: TicketsFile): TicketView[] {
-  return profiles.map((p, i) => ({ id: p.id, n: i + 1, title: p.title, description: p.description, state: file.tickets[p.id]?.state ?? 'open' }));
+  return profiles.map((p, i) => ({ id: p.id, n: i + 1, title: p.title, description: p.description, state: file.tickets[p.id]?.state ?? 'open', holes: file.tickets[p.id]?.requests.length ?? 0 }));
 }
 
 export const MAX_EMAIL = 254;
@@ -23,7 +24,7 @@ export function parseEmail(raw: unknown): string | null {
   return email.length <= MAX_EMAIL && EMAIL.test(email) ? email : null;
 }
 
-type Taken = { kind: 'filled' } | { kind: 'taken'; state: TicketState; added: boolean };
+type Taken = { kind: 'filled' } | { kind: 'taken'; state: TicketState; holes: number; added: boolean };
 
 /** Record one request on a ticket's record, in place. A filled ticket takes none; the same email twice is one request. */
 export function takeTicket(file: TicketsFile, id: string, email: string, at: string): Taken {
@@ -32,7 +33,7 @@ export function takeTicket(file: TicketsFile, id: string, email: string, at: str
   const added = !t.requests.some((r) => r.email === email);
   if (added) t.requests.push({ email, at });
   if (t.state === 'open') t.state = 'requested';
-  return { kind: 'taken', state: t.state, added };
+  return { kind: 'taken', state: t.state, holes: t.requests.length, added };
 }
 
 /** Allow `max` calls per key in a sliding window. Returns 0 when allowed, else the seconds until the oldest call expires. */
@@ -123,7 +124,7 @@ export function ticketRoutes(overrides: Partial<TicketDeps> = {}): Hono {
         deps.log(`[tickets] loops forward failed for ${profile.id}: ${(e as Error).message}`);
       }
     }
-    return c.json({ state: taken.state });
+    return c.json({ state: taken.state, holes: taken.holes });
   });
 
   return app;

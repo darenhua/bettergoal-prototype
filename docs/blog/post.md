@@ -105,5 +105,3 @@ If something's easy, just build it. If it's hard or unclear, decide whether more
 When it's done, I want to see the software and what we learned building it.
 
 Sometimes that's a real implementation. Sometimes it's a tiny prototype that saves me a week of building the wrong thing. Both are wins.
-
-Here's the question I actually care about: given the same models and the same compute, can an agent produce more valuable work just by being smarter about what to do next?

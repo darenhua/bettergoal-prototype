@@ -1,6 +1,6 @@
 // One raffle ticket as SVG, drawn procedurally in a 96 x 132 box with its thread hole at (48, 7). The parts of every state are all
-// here (the punched hole, the PENDING stamp, the torn edge, the ADMIT ONE stamp); style.css shows and animates them from the
-// ticket's data-state, so a state change is one attribute. Everything is rects and straight paths on the pixel grid.
+// here (the PENDING stamp, the torn edge, the ADMIT ONE stamp); style.css shows and animates them from the ticket's data-state,
+// so a state change is one attribute. The punch holes, one per request, are drawn from ticket-holes.ts and added as they come. Everything is rects and straight paths on the pixel grid.
 import { esc } from './dom.js';
 
 export const BOX = { w: 96, h: 132, hookX: 48, hookY: 7 };
@@ -8,10 +8,16 @@ const PERF = 100;       // the perforation, y
 const TILE = { x: 24, y: 34, size: 48, cell: 3 };
 
 const rect = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`;
-// a round punch as one stepped outline on the pixel grid: 6 x 6 for the thread hole, 8 x 8 for the punch in the stub
-const HOLE_6 = 'M2 0H4V1H5V2H6V4H5V5H4V6H2V5H1V4H0V2H1V1H2Z';
-const HOLE_8 = 'M2 0H6V1H7V2H8V6H7V7H6V8H2V7H1V6H0V2H1V1H2Z';
+// a round punch as one stepped outline on the pixel grid: 6 x 6 for the thread hole, 4, 6 or 8 for a request's punch
+const HOLES = {
+  4: 'M1 0H3V1H4V3H3V4H1V3H0V1H1Z',
+  6: 'M2 0H4V1H5V2H6V4H5V5H4V6H2V5H1V4H0V2H1V1H2Z',
+  8: 'M2 0H6V1H7V2H8V6H7V7H6V8H2V7H1V6H0V2H1V1H2Z',
+};
 const hole = (d, x, y) => `<path class="tk-cut" transform="translate(${x} ${y})" d="${d}"/>`;
+
+/** One request's punch. `fresh` marks the one that just landed, which style.css animates in (160ms). The wrapper takes the animation. */
+export const holeSvg = (h, fresh = false) => `<g class="tk-punch${fresh ? ' tk-new' : ''}">${hole(HOLES[h.size], h.x, h.y)}</g>`;
 
 /** A small seeded random, so a ticket always draws the same bars and the same torn edge. */
 function seeded(seed) {
@@ -54,17 +60,18 @@ function bars(seed) {
 const glyphRects = (rows) => rows.flatMap((row, y) => [...row.matchAll(/#+/g)].map((m) => rect(TILE.x + 6 + m.index * TILE.cell, TILE.y + 6 + y * TILE.cell, m[0].length * TILE.cell, TILE.cell))).join('');
 
 /** A 4px diagonal hatch as a pattern of 1px squares, for the ticket whose profile is taken. Put it once in the scene's <defs>. */
-export const HATCH_ID = 'tk-hatch';
-export const hatchDef = `<pattern id="${HATCH_ID}" width="4" height="4" patternUnits="userSpaceOnUse"><g class="tk-hatch-px">${[0, 1, 2, 3].map((i) => rect(i, i, 1, 1)).join('')}</g></pattern>`;
+export const hatchDef = (id) => `<pattern id="${id}" width="4" height="4" patternUnits="userSpaceOnUse"><g class="tk-hatch-px">${[0, 1, 2, 3].map((i) => rect(i, i, 1, 1)).join('')}</g></pattern>`;
 
-/** `n` is the ticket's number, `label` its printed "No. 03/10", `rows` its glyph; `pending` and `admit` are the stamp words. */
-export function ticketArt({ n, label, rows, pending, admit }) {
+/** `n` is the ticket's number, `label` its printed "No. 03/10", `rows` its glyph; `pending` and `admit` are the stamp words; `holes` are
+ *  the punches so far and `hatch` the id of this scene's hatch pattern. */
+export function ticketArt({ n, label, rows, pending, admit, holes, hatch }) {
+  const at = (stub) => holes.filter((h) => h.stub === stub).map((h) => holeSvg(h)).join('');
   return `<rect class="tk-ring" x="-3" y="-3" width="${BOX.w + 6}" height="${BOX.h + 6}"/>
 <g class="tk-whole"><path class="tk-paper" d="${WHOLE}"/><path class="tk-perf" d="M6 ${PERF}H${BOX.w - 6}"/></g>
 <path class="tk-paper tk-torn" d="${torn(n)}"/>
-<g class="tk-stub"><path class="tk-paper-fill" d="${STUB_FILL}"/><path class="tk-edge" d="${STUB_EDGE}"/><g class="tk-bars">${bars(n)}</g><g class="tk-hole">${hole(HOLE_8, 64, PERF + 12)}</g></g>
-<g class="tk-face">${hole(HOLE_6, 45, 4)}<text class="tk-no" x="${BOX.hookX}" y="26" text-anchor="middle">${esc(label)}</text><rect class="tk-tile" x="${TILE.x}" y="${TILE.y}" width="${TILE.size}" height="${TILE.size}"/><g class="tk-glyph">${glyphRects(rows)}</g></g>
-<rect class="tk-hatch" x="1" y="1" width="${BOX.w - 2}" height="${PERF - 5}" fill="url(#${HATCH_ID})"/>
+<g class="tk-stub"><path class="tk-paper-fill" d="${STUB_FILL}"/><path class="tk-edge" d="${STUB_EDGE}"/><g class="tk-bars">${bars(n)}</g><g class="tk-holes" data-stub>${at(true)}</g></g>
+<g class="tk-face">${hole(HOLES[6], 45, 4)}<g class="tk-holes">${at(false)}</g><text class="tk-no" x="${BOX.hookX}" y="26" text-anchor="middle">${esc(label)}</text><rect class="tk-tile" x="${TILE.x}" y="${TILE.y}" width="${TILE.size}" height="${TILE.size}"/><g class="tk-glyph">${glyphRects(rows)}</g></g>
+<rect class="tk-hatch" x="1" y="1" width="${BOX.w - 2}" height="${PERF - 5}" fill="url(#${hatch})"/>
 <g class="tk-pend" transform="translate(${BOX.hookX} 91) rotate(-3)"><rect class="tk-pend-box" x="-23" y="-6" width="46" height="11"/><text class="tk-pend-text" y="2.2" text-anchor="middle">${esc(pending)}</text></g>
 <g transform="translate(${BOX.hookX} 56)"><g class="tk-stamp"><rect class="tk-stamp-box" x="-33" y="-10" width="66" height="20"/><text class="tk-stamp-text" y="3.5" text-anchor="middle">${esc(admit)}</text></g></g>
 <rect class="tk-grab" width="${BOX.w}" height="${BOX.h}"/>`;

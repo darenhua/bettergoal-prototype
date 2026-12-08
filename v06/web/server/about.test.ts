@@ -33,7 +33,7 @@ describe('/about', () => {
     expect(title).toBeGreaterThan(0);
     expect(page.indexOf('data-tickets')).toBeGreaterThan(title);
     expect(page.indexOf('class="article"')).toBeGreaterThan(page.indexOf('data-tickets'));
-    expect(count('data-tickets')).toBe(1);
+    expect(count('data-tickets')).toBe(2); // the top string and the call to action's
   });
   it('ships a glyph for every ticket profile', () => {
     const glyphs = JSON.parse(/<script type="application\/json" id="ticket-glyphs">(.*?)<\/script>/.exec(page)![1]!) as Record<string, string[]>;
@@ -42,6 +42,15 @@ describe('/about', () => {
       expect(rows).toHaveLength(GLYPH_SIZE);
       for (const row of rows) expect(row).toMatch(new RegExp(`^[#.]{${GLYPH_SIZE}}$`));
     }
+  });
+  it('ends with a call to action: the copy and a second ticket string with the hint, replacing the old closing sentence', () => {
+    expect(count('data-tickets')).toBe(2);
+    expect(count('data-tickets data-hint')).toBe(1);
+    expect(page.indexOf('<section class="cta"')).toBeGreaterThan(page.indexOf('</main>'));
+    expect(page).toContain(copy.cta.title);
+    expect(page).toContain(copy.cta.body);
+    expect(page).toContain(copy.cta.note);
+    expect(page).not.toContain('smarter about what to do next');
   });
   it('lists one rail entry per essay section and keeps the cut ones out', () => {
     expect(count('<li><a href="#')).toBe(5);
