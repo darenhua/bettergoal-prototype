@@ -66,4 +66,4 @@ Last verified at `e856b24`: `replay ok: every frame passes K1-K8, every verdict 
 - This machine lacks some glyphs (⏎ ⎿ ❯ braille), so they are drawn as pixel SVG.
 
 ## Last commit
-`1ef46b5` (dashboard demo), on top of `e856b24` (core). Tag `v1-baseline` = `e61539d`. No agents are running.
+`HEAD` (dashboard text pass; see git log), after `1ef46b5` (dashboard demo), on top of `e856b24` (core). Tag `v1-baseline` = `e61539d`. No agents are running.
