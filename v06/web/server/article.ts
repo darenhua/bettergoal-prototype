@@ -1,8 +1,8 @@
-// A tiny markdown reader for the thesis article: h1, an italic lead, h2 sections, paragraphs and bullet lists, with `code`,
+// A tiny markdown reader for the thesis article: h1, h2 sections, paragraphs and bullet lists, with `code`,
 // **bold** and *italic* inline. The article text is the only content; this file adds no words.
 export type Block = { kind: 'p' | 'ul'; html: string };
 export type Section = { id: string; title: string; blocks: Block[] };
-export type Article = { title: string; lead: string; intro: Block[]; sections: Section[] };
+export type Article = { title: string; intro: Block[]; sections: Section[] };
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
@@ -17,7 +17,7 @@ const plain = (src: string) => src.replace(/[`*]/g, '');
 const slug = (s: string) => plain(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 export function parseArticle(md: string): Article {
-  const article: Article = { title: '', lead: '', intro: [], sections: [] };
+  const article: Article = { title: '', intro: [], sections: [] };
   let blocks = article.intro;
   let para: string[] = [];
   let list: string[] = [];
@@ -42,8 +42,6 @@ export function parseArticle(md: string): Article {
       list.push(text.slice(2));
     } else if (text === '') {
       flush();
-    } else if (!article.lead && article.title && /^\*[^*]+\*$/.test(text)) {
-      article.lead = inline(text.slice(1, -1));
     } else {
       if (list.length) flush();
       para.push(text);

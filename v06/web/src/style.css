@@ -296,11 +296,11 @@ a { color: inherit; text-decoration: none; }
 .rail ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .rail li a { display: block; padding: 4px 0; font: 400 13px/20px var(--sans); color: var(--ink-3); } .rail li a:hover { color: var(--ink); }
 .prose { font: 400 15px/24px var(--sans); color: var(--ink); }
-.prose h1 { margin: 0 0 12px; font: 500 28px/34px var(--sans); }
-.prose .lead { margin: 0 0 24px; font-style: italic; color: var(--ink-2); }
+.prose h1 { margin: 0 0 16px; font: 500 40px/44px var(--sans); letter-spacing: -0.01em; }
 .prose h2 { margin: 48px 0 12px; font: 500 20px/26px var(--sans); scroll-margin-top: 48px; }
 .prose p, .prose ul { margin: 0 0 12px; } .prose ul { padding-left: 20px; } .prose li { margin-bottom: 4px; }
 .prose code { font: 400 13px/20px var(--mono); padding: 0 4px; background: var(--bg-raised); border: 1px solid var(--line-soft); }
+@media (max-width: 759px) { .prose h1 { font-size: 28px; line-height: 32px; } }
 @media (max-width: 899px) {
   .article { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-top: 24px; }
   .rail { position: static; }
@@ -314,7 +314,6 @@ a { color: inherit; text-decoration: none; }
 .hier { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .hier .chip { height: 20px; padding: 0 8px; font-size: 12px; line-height: 18px; }
 .chip.tile { background: var(--tile); border-color: var(--tile); color: var(--tile-ink); }
-.px3 { display: inline-block; margin-left: 4px; vertical-align: -1px; }
 .stats .chip { margin: 0 2px; }
 .pchip { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border: 1px solid var(--line); font: 400 13px/18px var(--mono); white-space: nowrap; vertical-align: middle; }
 .pchip:hover { border-color: var(--accent); }
@@ -380,3 +379,89 @@ a { color: inherit; text-decoration: none; }
   .agrow .fnote { padding: 0 12px 4px 48px; }
   .agfig .aop { min-width: 0; }
 }
+
+/* ---------------------------------------------------------------- tickets (/about): a string of raffle tickets above the essay */
+.tk-top { padding: 48px 0 0; }
+.tk-title { margin: 0; padding: 0 20px; font: 400 24px/28px var(--mono); }
+.tk-stage { position: relative; height: 280px; margin-top: 12px; }
+@media (max-width: 759px) { .tk-top { padding-top: 24px; } .tk-stage { height: 292px; } }
+.tk-svg { display: block; overflow: hidden; }
+.tk-rope { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.tk-pull { fill: none; stroke: transparent; stroke-width: 28; cursor: grab; touch-action: none; pointer-events: stroke; }
+.tk-pull.held { cursor: grabbing; }
+.tk-thread { fill: none; stroke: var(--ink-3); stroke-width: 1; pointer-events: none; }
+.tk { cursor: pointer; outline: none; }
+.tk[data-state="filled"] { cursor: default; }
+.tk-grab { fill: transparent; }
+.tk-ring { fill: none; stroke: none; }
+.tk:focus-visible .tk-ring { stroke: var(--accent); stroke-width: 1; }
+.tk-paper, .tk-paper-fill { fill: var(--bg-raised); }
+.tk-paper, .tk-edge, .tk-perf { stroke: var(--ink); stroke-opacity: .38; stroke-width: 1; }
+.tk-edge { fill: none; }
+.tk-perf { fill: none; stroke-dasharray: 2 2; }
+.tk-bars, .tk-glyph { fill: var(--tile-ink); shape-rendering: crispEdges; }
+.tk-bars { opacity: .7; }
+.tk-hole { shape-rendering: crispEdges; }
+.tk-cut { fill: var(--ink-2); fill-opacity: .72; }
+.tk-rim { fill: var(--ink); fill-opacity: .85; }
+.tk-fleck { fill: var(--bg-raised); }
+.tk-tile { fill: var(--tile); }
+.tk-no { font: 400 11px var(--mono); fill: var(--ink-2); }
+.tk-hatch-px { fill: var(--ink-3); shape-rendering: crispEdges; }
+.tk-pend-box { fill: none; stroke: var(--ink-3); stroke-width: 1; }
+.tk-pend-text { font: 400 8px var(--mono); fill: var(--ink-3); letter-spacing: .04em; }
+.tk-stamp-box { fill: var(--tile); fill-opacity: .88; stroke: var(--accent); stroke-width: 1.5; }
+.tk-stamp-text { font: 500 11px var(--mono); fill: var(--accent); letter-spacing: .08em; }
+.tk[data-lit] .tk-paper, .tk[data-lit] .tk-edge { stroke-opacity: .8; }
+
+/* the states: every part is drawn; the ticket's data-state shows it. Punch 160ms, tear and stamp 360ms, ease-out. */
+.tk-punch.tk-new { transform-box: fill-box; transform-origin: center; animation: tk-punch 160ms var(--ease-out) both; }
+@keyframes tk-punch { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: none; } }
+.tk-pend { opacity: 0; transition: opacity 160ms var(--ease-out); }
+.tk[data-state="requested"] .tk-pend { opacity: 1; }
+.tk-whole { transition: opacity 360ms var(--ease-out); }
+.tk[data-state="filled"] .tk-whole { opacity: 0; }
+.tk-torn { opacity: 0; transition: opacity 360ms var(--ease-out); }
+.tk[data-state="filled"] .tk-torn { opacity: 1; }
+.tk-stub { transform-box: fill-box; transform-origin: 50% 0; transition: transform 360ms var(--ease-out), opacity 360ms var(--ease-out); }
+.tk[data-state="filled"] .tk-stub { transform: translate(12px, 30px) rotate(16deg); opacity: 0; }
+.tk-hatch { opacity: 0; transition: opacity 360ms var(--ease-out); }
+.tk[data-state="filled"] .tk-hatch { opacity: .3; }
+.tk-glyph, .tk-no { transition: opacity 360ms var(--ease-out); }
+.tk[data-state="filled"] .tk-glyph, .tk[data-state="filled"] .tk-no { opacity: .4; }
+.tk-stamp { opacity: 0; transform: rotate(-14deg) scale(1.35); transform-box: fill-box; transform-origin: center; transition: opacity 360ms var(--ease-out), transform 360ms var(--ease-out); }
+.tk[data-state="filled"] .tk-stamp { opacity: 1; transform: rotate(-14deg); }
+
+/* the hover card (design-system card with a legend tab) and the email prompt (design-system prompt box) */
+.tk-card, .tk-form { position: absolute; z-index: 5; }
+.tk-card { padding: 12px; background: var(--bg-raised); border: 1px solid var(--line); pointer-events: none; }
+.tk-tab { position: absolute; top: -8px; left: 8px; padding: 0 4px; background: var(--bg-raised); }
+.tk-card p { margin: 0; }
+.tk-card-title { font: 500 14px/20px var(--sans); color: var(--ink); }
+.tk-card-body { margin-top: 4px; font: 400 13px/20px var(--sans); color: var(--ink-2); }
+.tk-card-state { margin-top: 8px; }
+.tk-hint { font: 400 11px/16px var(--mono); color: var(--ink-3); }
+.tk-mark[data-state="filled"] { color: var(--ok); } .tk-mark[data-state="requested"] { color: var(--ink-2); }
+.tk-prompt { width: 100%; height: 28px; padding-top: 0; padding-bottom: 0; cursor: text; }
+.tk-prompt:focus-within { border-color: var(--accent); }
+.tk-email { flex: 1; min-width: 0; padding: 0; border: 0; outline: none; background: none; font: inherit; color: var(--ink); }
+.tk-email::placeholder { color: var(--ink-4); }
+.tk-note { margin: 4px 0 0; color: var(--ink-4); text-transform: none; letter-spacing: 0; }
+.tk-keys { color: var(--ink-4); }
+.tk-fail { position: absolute; left: 20px; bottom: 0; margin: 0; }
+@media (prefers-reduced-motion: reduce) { .tk-pull { cursor: default; } .tk-punch.tk-new { animation: none; } }
+
+/* the call to action that ends the essay: the same string again at full width, with a note and an arrow that fade in on hover */
+.cta { margin-top: 24px; padding: 48px 0 64px; border-top: 1px solid var(--line-soft); }
+/* the copy sits in the essay's column: the rail's 220px and its gap, then 64ch */
+.cta-copy { display: grid; grid-template-columns: 220px minmax(0, 64ch); gap: 48px; justify-content: center; margin-bottom: 12px; padding: 0 20px; font: 400 15px/24px var(--sans); }
+.cta-copy > div { grid-column: 2; }
+@media (max-width: 899px) { .cta-copy { grid-template-columns: minmax(0, 1fr); } .cta-copy > div { grid-column: 1; } }
+.cta-copy p { margin: 0; }
+.cta-title { font: 500 20px/26px var(--sans); margin-bottom: 4px; }
+.cta .tk-stage { margin-top: 0; }
+.tk-try, .tk-arrow { position: absolute; margin: 0; opacity: 0; pointer-events: none; transition: opacity 160ms var(--ease-out); white-space: nowrap; }
+.tk-try { z-index: 4; font: 400 12px/16px var(--mono); color: var(--ink-2); text-transform: none; letter-spacing: 0; }
+.tk-arrow { left: 0; top: 0; z-index: 4; overflow: visible; }
+.tk-arrow path { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.hinting .tk-try, .hinting .tk-arrow { opacity: 1; }

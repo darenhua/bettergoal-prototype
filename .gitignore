@@ -19,3 +19,4 @@ CLAUDE.local.md
 .env
 v06/web/dist/
 v06/web/dist-server/
+v06/web/.data/

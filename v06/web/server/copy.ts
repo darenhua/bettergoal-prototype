@@ -7,7 +7,26 @@ export const copy = {
     canvas: 'Frontier tree: color is status, shape is kind, size is weight',
     scrub: 'Chapter scrubber', speed: 'Speed', transport: 'Playback',
   },
-  about: { back: '← better-goal', onPage: 'on this page' },
+  about: { title: 'About', back: '← better-goal', onPage: 'on this page' },
+  // the /about ticket string; {n} and {total} are filled by src/tickets.js
+  tickets: {
+    aria: 'Raffle tickets hang from a string. Pull the string, or pick a ticket to ask for it.',
+    no: 'No. {n}/{total}',
+    stamp: { pending: 'PENDING', admit: 'ADMIT ONE' },
+    state: { open: 'open', requested: 'requested', filled: 'taken' },
+    hint: { open: 'click to ask for this ticket', requested: 'asked for, not confirmed yet. you can ask too', filled: 'this ticket is taken' },
+    email: { label: 'Your email', placeholder: 'you@example.com', hint: '↵ take · esc cancel' },
+    note: {
+      sent: 'asked for. we will email you if it is yours',
+      invalid: 'enter a valid email',
+      filled: 'this ticket was just taken',
+      limit: 'too many tries, wait a few minutes',
+      failed: 'could not save that, try again',
+    },
+    failed: 'the tickets did not load',
+  },
+  // the call to action that ends /about: a second string of the same tickets
+  cta: { title: 'Want to try it?', body: 'Take a ticket. If it is yours, we will email you.', note: 'click one of the cards to try' },
   link: { thesis: 'read better-goal thesis', thesisNav: 'thesis' },
   keys: { space: 'SPACE', esc: 'ESC' },
   glyph: { play: '▶', pause: '❚❚', replay: '↻', close: '×', legend: '?', ret: '↵', prompt: '>' },

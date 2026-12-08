@@ -5,6 +5,8 @@ import type { Copy } from './copy';
 import { favicon } from './shell';
 import { figures } from './figures';
 import { inlineHooks, matches, placements } from './accents';
+import { glyphFor } from './ticket-glyphs';
+import { profiles } from './ticket-profiles';
 
 const article = parseArticle(post);
 
@@ -17,6 +19,7 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 
 export function aboutPage(copy: Copy, product: string): string {
   const { about } = copy;
+  const cta = copy.cta;
   const blocks = (bs: Block[]) => bs.map(render(figures(copy))).join('\n');
   const toc = article.sections.map((s) => `<li><a href="#${s.id}">${esc(s.title)}</a></li>`).join('');
   const sections = article.sections
@@ -31,9 +34,14 @@ export function aboutPage(copy: Copy, product: string): string {
 <link rel="icon" href="${favicon}">
 <link rel="stylesheet" href="/src/style.css">
 <script type="application/json" id="copy">${JSON.stringify(copy).replace(/</g, '\\u003c')}</script>
+<script type="application/json" id="ticket-glyphs">${JSON.stringify(Object.fromEntries(profiles.map((p) => [p.id, glyphFor(p.id)])))}</script>
 <script type="module" src="/src/about.js"></script>
 </head>
 <body data-view="about">
+<header class="tk-top">
+  <p class="tk-title">${esc(about.title)}</p>
+  <div class="tk-stage" data-tickets></div>
+</header>
 <div class="article">
   <nav class="rail" aria-label="${esc(about.onPage)}">
     <a class="back" href="/">${esc(about.back)}</a>
@@ -42,11 +50,17 @@ export function aboutPage(copy: Copy, product: string): string {
   </nav>
   <main class="prose">
     <h1>${esc(article.title)}</h1>
-    <p class="lead">${article.lead}</p>
     ${blocks(article.intro)}
     ${sections}
   </main>
 </div>
+<section class="cta" aria-labelledby="cta-title">
+  <div class="cta-copy"><div>
+    <p class="cta-title" id="cta-title">${esc(cta.title)}</p>
+    <p>${esc(cta.body)}</p>
+  </div></div>
+  <div class="tk-stage" data-tickets data-hint></div>
+</section>
 </body>
 </html>`;
 }
