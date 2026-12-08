@@ -181,7 +181,7 @@ describe("toViewModel with the replay additions", () => {
     const full = toViewModel(input());
     const r = input();
     for (const f of r.frames) { delete f.graph; delete f.materializations; delete f.actors; f.changes = full.frames[f.i]!.changes; }
-    const vm = toViewModel({ ...r, tree: full.tree, workbench: full.workbench, plans: full.plans, agents: full.agents, meta: { ...r.meta, goal: "Add login + sessions", product } });
+    const vm = toViewModel({ ...r, tree: full.tree, workbench: full.workbench, plans: full.plans, agents: full.agents, labels: full.labels, meta: { ...r.meta, goal: "Add login + sessions", product } });
     expect(vm.lineages).toEqual(full.lineages);
     expect(vm.prototypes).toEqual(full.prototypes);
     expect(viewAt(vm, 15).workbench).toEqual(viewAt(full, 15).workbench);

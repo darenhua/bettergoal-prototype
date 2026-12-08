@@ -1,6 +1,11 @@
 // Subagents pane: a filesystem tree (├─ └─ glyphs). Each agent is a "file": a role chip, its id, and compact badges for
 // lifecycle, worker slot, budget and inbox. Closed agents dim, then collapse once they settle; a toggle shows them again.
+import { siClaude, siOpenai, siGooglegemini } from 'simple-icons';
 import { copy, esc, sync } from './dom.js';
+
+// which model an agent runs: a 12px monochrome mark (attribution only, not this product's brand)
+const LOGO = { neon: siGooglegemini.path, claude: siClaude.path, codex: siOpenai.path };
+const logo = (role) => `<svg class="logo" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${LOGO[role]}"/></svg>`;
 
 const SETTLE_FRAMES = 8; // a closed agent stays visible, dimmed, this many frames before it collapses
 
@@ -41,19 +46,16 @@ export function createAgents({ body, vm, onHover, onSelect }) {
       if (a.depth > 0) tr += lastSib[r] ? '└─ ' : '├─ ';
       lastAt[a.depth] = lastSib[r];
       const b = a.budget ?? { free: 0, reserved: 0, spent: 0 };
-      const f = Math.max(0, b.free), rs = Math.max(0, b.reserved), sp = Math.max(0, b.spent), tot = f + rs + sp || 1;
-      const seg = (cls, x) => `<i class="${cls}" style="width:${((x / tot) * 100).toFixed(1)}%"></i>`;
+      const f = Math.max(0, b.free), rs = Math.max(0, b.reserved), sp = Math.max(0, b.spent);
       const life = a.life;
       // the root agent's tooltip carries the run's ledger
       const ledger = a.depth === 0 && L ? `${copy.tip.spent} ${L.spent} · ${copy.tip.reserved} ${L.reserved} · ${copy.tip.free} ${L.free} · ${copy.tip.fuel} ${L.fuel} · ${copy.tip.workers} ${L.workers.used}/${L.workers.max}` : '';
-      const sig = [tr, a.role, a.life, a.slot, f, rs, sp, a.inbox, a.assignment, a.target, ledger].join('|');
+      const sig = [tr, a.says, a.state, a.slot, f, rs, sp, a.inbox, a.target, ledger].join('|');
       return {
         key: a.id, sig,
-        html: `<div class="ag life-${life}" data-row="${esc(a.id)}" data-target="${esc(a.target ?? '')}" role="treeitem" title="${esc(ledger)}" aria-label="${esc(a.id)}">
-          <span class="tr">${tr}</span><span class="chip role-${a.role}">${a.role}</span><span class="aid">${esc(a.id)}</span>
-          <span class="aasg" title="${esc(a.assignment)}">${esc(a.assignment === '-' ? '' : a.assignment)}</span>
-          <span class="abadges"><i class="pip${a.slot ? ' on' : ''}" title="${a.slot ? copy.tip.slot : copy.tip.noSlot}"></i>
-          <span class="bud" title="${copy.tip.free} ${b.free} · ${copy.tip.reserved} ${b.reserved} · ${copy.tip.spent} ${b.spent}">${seg('b-spent', sp)}${seg('b-rsv', rs)}${seg('b-free', f)}</span>
+        html: `<div class="ag life-${life}" data-row="${esc(a.id)}" data-target="${esc(a.target ?? '')}" role="treeitem" title="${esc([a.id, a.assignment === '-' ? '' : a.assignment, ledger].filter(Boolean).join(' · '))}" aria-label="${esc(copy.agent.role[a.role] + ' ' + a.says)}">
+          <span class="tr">${tr}</span><span class="pill role-${a.role}">${logo(a.role)}<span>${copy.agent.role[a.role]}</span></span><span class="says">${esc(a.says)}</span>
+          <span class="abadges"><span class="astate st-${life}">${esc(a.state)}</span><i class="pip${a.slot ? ' on' : ''}" title="${a.slot ? copy.tip.slot : copy.tip.noSlot}"></i>
           <span class="inb${a.inbox ? ' has' : ''}" title="${copy.tip.inbox}">${a.inbox ? '↓' + a.inbox : ''}</span></span></div>`,
       };
     });

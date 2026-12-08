@@ -44,7 +44,7 @@ async function boot() {
     + ['accepted', 'trial', 'open', 'stale', 'rejected', 'discarded'].map((s) => legendItem(`<i class="sw s-${s}"></i>`, copy.status[s])).join('');
 
   // ---------------------------------------------------------------- panes
-  const frontier = createFrontier({ canvas: $('frontierCanvas'), wrap: $('canvasWrap'), tip: $('tip'), vm, onSelect: selectNode });
+  const frontier = createFrontier({ wrap: $('canvasWrap'), tip: $('tip'), vm, onSelect: selectNode });
   const choice = createChoice({ card: $('choice'), wrap: $('canvasWrap'), vm, nodeAt: (id) => frontier.screenPos(id), onTarget: (id) => frontier.setHighlight(id) });
   const mat = createMat({ body: $('matBody'), vm, onOpen: openConcepts });
   const agents = createAgents({ body: $('agentBody'), vm, onHover: (t) => frontier.setHighlight(t), onSelect: (t) => frontier.setHighlight(t) });
@@ -55,6 +55,7 @@ async function boot() {
   function openConcepts(ref) {
     concepts.open(ref, v, statusOf);
     $('paneMat').classList.add('with-concepts');
+    setMat(true);
   }
   function closeConcepts() { concepts.close(); $('paneMat').classList.remove('with-concepts'); }
 
@@ -99,6 +100,7 @@ async function boot() {
     agents.update(v, p.i);
     if (concepts.isOpen) concepts.update(v, statusOf);
     chrome.update(v, p);
+    matCount(v);
     const live = v.tree.length;
     caption();
     if (choice.isOpen && choice.frame !== p.i) choice.close();
@@ -114,10 +116,24 @@ async function boot() {
     if (perf.samples.length < 400) perf.samples.push([p.i, live, +(t1 - t0).toFixed(2), +(t2 - t1).toFixed(2), +(t3 - t0).toFixed(2)]);
   }
 
+  // the materializations tab counts artifact revisions so far and flashes each time it grows
+  let lastCount = 0;
+  function matCount(v) {
+    const n = v.workbench.reduce((acc, w) => acc + w.artifacts.reduce((m, a) => m + a.revisions.length, 0), 0);
+    $('matCount').textContent = String(n);
+    if (n > lastCount) flashEl($('bMat'), 'revised');
+    lastCount = n;
+  }
+  function setMat(on) {
+    document.body.classList.toggle('mat-open', on);
+    $('bMat').classList.toggle('active', on);
+    $('bMat').setAttribute('aria-pressed', String(on));
+  }
+  const matOpen = () => document.body.classList.contains('mat-open');
+
   function onChange(p) {
     if (!ui.started) return;
     render(p, { from: p.from, to: p.to, route: p.route, ms: p.ms, animate: p.animate, cancel: p.cancel });
-    chrome.toast(p.finding ?? null);
   }
 
   // ---------------------------------------------------------------- keyboard
@@ -144,20 +160,19 @@ async function boot() {
     else if (k === '[') act(() => player.chapter(-1));
     else if (k === 'Home') act(() => player.goFrame(0));
     else if (k === 'End') act(() => player.goFrame(player.last));
-    else if (k === 'c' || k === 'C') act(toggleClosed);
+    else if (k === 'c' || k === 'C') act(() => agents.setShowClosed(!agents.showClosed));
     else if (k === 't' || k === 'T') act(toggleScheme);
     else if (k === 'Backspace' && concepts.isOpen) act(() => concepts.collapseOne());
     else if (k === 'Escape') {
       if (choice.isOpen) choice.close();
       else if (concepts.isOpen) closeConcepts();
-      else if (!$('toast').hidden) $('toast').hidden = true;
+      else if (matOpen()) setMat(false);
       else { ui.sel = null; frontier.setSelected(null); caption(); }
     }
   });
   // a focused button would also click on Space keyup; the keydown above already acted
   document.addEventListener('keyup', (e) => { if (e.key === ' ' && ui.started) e.preventDefault(); });
 
-  function toggleClosed() { agents.setShowClosed(!agents.showClosed); $('bClosed').classList.toggle('active', agents.showClosed); $('bClosed').setAttribute('aria-pressed', String(agents.showClosed)); }
   function toggleScheme() {
     ui.scheme = ui.scheme === 'light' ? 'dark' : 'light';
     document.documentElement.dataset.scheme = ui.scheme;
@@ -166,12 +181,8 @@ async function boot() {
 
   const click = (id, fn) => $(id).addEventListener('click', (e) => { fn(e); e.currentTarget.blur(); });
   click('bPlay', () => player.toggle());
-  click('bPrev', () => player.stepBeat(-1));
-  click('bNext', () => player.stepBeat(1));
-  click('bChPrev', () => player.chapter(-1));
-  click('bChNext', () => player.chapter(1));
-  click('bClosed', toggleClosed);
-  click('bTheme', toggleScheme);
+  click('bMat', () => setMat(!matOpen()));
+  click('bMatClose', () => setMat(false));
   for (const b of document.querySelectorAll('#speeds .sp')) b.addEventListener('click', () => { player.setSpeed(Number(b.dataset.speed)); b.blur(); });
   for (const s of document.querySelectorAll('#scrub .seg')) s.addEventListener('keydown', (e) => e.stopPropagation());
 

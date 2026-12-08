@@ -3,18 +3,17 @@
 export function createPlayer(vm, emit) {
   const { beats, frames, chapters } = vm;
   const last = frames.length - 1;
-  let beat = -1, i = -1, playing = false, speed = 1, nextAt = 0;
+  let beat = -1, i = -1, playing = false, speed = 2, nextAt = 0;
   let acc = null; // what accumulated since the last emit: frames to flash, and the final beat's route
 
-  const begin = () => (acc ??= { from: null, to: null, route: null, ms: 0, animate: false, finding: null });
-  const settle = (extra = {}) => { const a = acc ?? {}; acc = null; emit({ i, beat, playing, ...a, ...extra }); };
+  const begin = () => (acc ??= { from: null, to: null, route: null, ms: 0, animate: false });
+  const settle = (extra = {}) => { const a = acc ?? {}; acc = null; emit({ i, beat, playing, speed, ...a, ...extra }); };
 
   function commit(k) {
     const b = beats[k];
     const a = begin();
     beat = k; i = b.to;
     a.from = a.from ?? b.from; a.to = b.to; a.route = b.route; a.ms = b.ms / speed; a.animate = true;
-    for (let f = b.from; f <= b.to; f++) if (frames[f].finding) a.finding = frames[f];
   }
   const dwell = (k) => beats[k].ms / speed;
 
@@ -29,7 +28,6 @@ export function createPlayer(vm, emit) {
         if (k >= beats.length) { playing = false; break; }
         commit(k); moved = true;
         nextAt = Math.max(nextAt, now - 50) + dwell(k);
-        if (acc.finding) { playing = false; break; } // pause at every finding frame
         if (k === beats.length - 1) { playing = false; }
       }
       if (moved || !playing) settle();

@@ -1,290 +1,225 @@
-// Frontier pane: a radial, textless tree on canvas. The layout is computed once over the final tree, so nodes never jump.
-// Encoding (ui-model 4): fill = status, shape = kind, size = weight, 1px ink ring = essential, dashed ring = trial lifetime.
-// The focus gets a faint Columbia-blue halo and a --accent ring; the frontier gets a fainter halo; a beat animates the
-// route from the previous focus to the new one (the "bounce").
-import { hierarchy, tree as d3tree } from 'd3';
-import { clamp, copy, reducedMotion } from './dom.js';
-import { addShape } from './shapes.js';
+// Frontier pane: vasturiano's 3d-force-graph on the warm paper background. Nodes enter incrementally as frames advance (the
+// graph is never rebuilt), carry no text, are colored by status and sized a little by kind. The focus gets a flat Columbia-blue
+// halo, the camera follows it, and the route to a newly focused node shows directional particles (the "bounce").
+import ForceGraph3D from '3d-force-graph';
+import { SphereGeometry, MeshLambertMaterial, Mesh, Sprite, SpriteMaterial, CanvasTexture, AmbientLight, DirectionalLight } from 'three';
+import { clamp, copy, esc, reducedMotion } from './dom.js';
 
-const TAU = Math.PI * 2;
-const R = 1000; // world radius of the outermost ring
-const STATUS = ['open', 'seed', 'trial', 'accepted', 'stale', 'rejected', 'blocked', 'discarded'];
-const CODE = Object.fromEntries(STATUS.map((s, i) => [s, i]));
-// status -> design token (ui-model 4)
+// status -> design token
 const FILL = { open: '--ink-4', seed: '--ink-4', trial: '--ink-2', accepted: '--ok', stale: '--warn', rejected: '--err', blocked: '--err', discarded: '--line' };
-const BASE_R = { 3: 6, 2: 4.5, 1: 3 };
-const FLASH_MS = 400;
+// subtle size difference by kind (volume units)
+const SIZE = { problem: 6, slice: 4.5, idea: 3.5, artifact: 3.5, node: 3, judgment: 2.5, attempt: 2 };
+const REL = 1.1;
+const PIXEL_RATIO_CAP = 1.5;
+const HALO = '#B9D9EB';
+const FOLLOW = 0.06; // fraction of the gap the camera closes per frame
 
-/** A tidy radial layout over the final tree. Several roots hang off an invisible centre. */
-function layout(nodes) {
-  const ROOT = '\0root', kids = new Map();
-  for (const n of nodes) { const k = n.parent ?? ROOT; if (!kids.has(k)) kids.set(k, []); kids.get(k).push(n.id); }
-  const root = hierarchy({ id: ROOT }, (d) => (kids.get(d.id) ?? []).map((id) => ({ id })));
-  d3tree().size([TAU, 1]).separation((a, b) => (a.parent === b.parent ? 1 : 2) / Math.max(a.depth, 1))(root);
-  const pos = new Map();
-  for (const d of root.descendants()) if (d.data.id !== ROOT) pos.set(d.data.id, [d.y * R * Math.cos(d.x - Math.PI / 2), d.y * R * Math.sin(d.x - Math.PI / 2)]);
-  return pos;
-}
+const disc = (draw) => {
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  draw(c.getContext('2d'));
+  return new CanvasTexture(c);
+};
+const sprite = (map, opacity, order) => {
+  const s = new Sprite(new SpriteMaterial({ map, transparent: true, opacity, depthWrite: false }));
+  s.renderOrder = order; s.visible = false;
+  return s;
+};
 
-export function createFrontier({ canvas, wrap, tip, vm, onSelect }) {
-  const nodes = vm.tree, n = nodes.length;
-  const idx = new Map(nodes.map((t, i) => [t.id, i]));
-  const pos = layout(nodes);
-  const X = new Float64Array(n), Y = new Float64Array(n), PARENT = new Int32Array(n);
-  const KIND = nodes.map((t) => t.kind), WEIGHT = nodes.map((t) => t.weight), TRIAL = nodes.map((t) => t.lifetime === 'trial');
-  nodes.forEach((t, i) => { [X[i], Y[i]] = pos.get(t.id) ?? [0, 0]; PARENT[i] = t.parent === null ? -1 : (idx.get(t.parent) ?? -1); });
-  const LIVE = new Uint8Array(n), ST = new Uint8Array(n), ESS = new Uint8Array(n);
-
-  const ctx = canvas.getContext('2d');
-  let T = {}; // design tokens, re-read when the scheme changes
-  const view = { k: 1, tx: 0, ty: 0, kFit: 1, adjusted: false };
-  let W = 0, H = 0, dpr = 1;
-  let highlight = null, selected = null;
-  let focusIdx = -1, frontier = [], liveCount = 0;
-  let bounce = null; // { pts, len, total, t0, dur, fade }
-  let flashes = []; // { i, kind, t0 }
-  let pan = null; // { tx, ty } smooth follow target
-  let raf = 0, hover = -1;
+export function createFrontier({ wrap, tip, vm, onSelect }) {
+  const info = new Map(vm.tree.map((t) => [t.id, t]));
+  const nodeOf = new Map(); // id -> persistent graph node object
+  const linkOf = new Map(); // child id -> persistent link object
+  let nodes = [], links = [];
+  let T = {};
+  let focusId = null, selected = null, highlight = null, liveCount = 0;
+  let particleTimer = 0;
+  let W = 0, H = 0;
 
   const readTokens = () => {
     const cs = getComputedStyle(document.documentElement);
-    T = Object.fromEntries(['--ink', '--ink-2', '--ink-3', '--ink-4', '--line', '--line-soft', '--accent', '--tile', '--ok', '--err', '--warn'].map((k) => [k, cs.getPropertyValue(k).trim()]));
+    T = Object.fromEntries(['--bg', '--ink', '--ink-3', '--ink-4', '--line', '--accent', '--ok', '--err', '--warn', '--ink-2'].map((k) => [k, cs.getPropertyValue(k).trim()]));
+  };
+  readTokens();
+
+  const geo = new SphereGeometry(1, 14, 10);
+  const mats = new Map();
+  const matFor = (color) => {
+    let m = mats.get(color);
+    if (!m) { m = new MeshLambertMaterial({ color, flatShading: false }); mats.set(color, m); }
+    return m;
+  };
+  const colorOf = (n) => T[FILL[n.status]] ?? T['--ink-4'];
+  const radius = (n) => Math.cbrt(SIZE[n.kind] ?? 3) * REL;
+
+  const host = document.createElement('div'); // the library empties its container, so it gets its own
+  host.className = 'scene-host';
+  wrap.prepend(host);
+  const graph = ForceGraph3D({ rendererConfig: { antialias: true, alpha: false, powerPreference: 'high-performance' } })(host)
+    .backgroundColor(T['--bg'])
+    .showNavInfo(false)
+    .nodeId('id')
+    .nodeResolution(10)
+    .nodeThreeObject((n) => { const m = new Mesh(geo, matFor(colorOf(n))); const r = radius(n); m.scale.set(r, r, r); return m; })
+    .nodeLabel((n) => `<b>${esc(copy.status[n.status] ?? n.status)}</b> ${esc(copy.kind[n.kind] ?? n.kind)}${n.role ? ' ' + esc(n.role) : ''} <i>${esc(n.id)}</i>`)
+    .linkColor(() => T['--ink-3'])
+    .linkOpacity(0.28)
+    .linkWidth(0)
+    .linkDirectionalParticles((l) => (l.bounce ? 3 : 0))
+    .linkDirectionalParticleWidth(1.6)
+    .linkDirectionalParticleSpeed(0.018)
+    .linkDirectionalParticleColor(() => T['--accent'])
+    .d3AlphaDecay(0.04)
+    .d3VelocityDecay(0.5)
+    .warmupTicks(0)
+    .cooldownTicks(120)
+    .cooldownTime(2500)
+    .enableNodeDrag(false)
+    .onNodeClick((n) => onSelect(n.id, n.id === focusId))
+    .onBackgroundClick(() => onSelect(null, false))
+    .onNodeHover((n) => { wrap.style.cursor = n ? 'pointer' : 'grab'; });
+  graph.renderer().setPixelRatio(Math.min(window.devicePixelRatio || 1, PIXEL_RATIO_CAP));
+  graph.d3Force('charge').strength(-12);
+  graph.d3Force('link').distance(9);
+  graph.cameraPosition({ x: 0, y: 0, z: 110 });
+  const scene = graph.scene();
+  const sun = new DirectionalLight(0xffffff, 1.2);
+  sun.position.set(1, 1.5, 2);
+  scene.add(new AmbientLight(0xffffff, 2.2), sun);
+
+  // halo, selection and highlight: flat sprites that sit on a node
+  const haloTex = disc((c) => { c.fillStyle = '#fff'; c.beginPath(); c.arc(32, 32, 31, 0, Math.PI * 2); c.fill(); });
+  const ringTex = disc((c) => { c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.arc(32, 32, 29, 0, Math.PI * 2); c.stroke(); });
+  const haloOuter = sprite(haloTex, 0.22, 1), haloInner = sprite(haloTex, 0.5, 2);
+  haloOuter.material.color.set(HALO); haloInner.material.color.set(HALO);
+  const selRing = sprite(ringTex, 0.9, 3), hiRing = sprite(ringTex, 0.9, 3);
+  scene.add(haloOuter, haloInner, selRing, hiRing);
+  const place = (s, id, scale, color) => {
+    const n = id ? nodeOf.get(id) : null;
+    if (!n || n.x === undefined || !nodes.includes(n)) { s.visible = false; return; }
+    s.visible = true; s.position.set(n.x, n.y, n.z);
+    const k = radius(n) * scale; s.scale.set(k, k, 1);
+    if (color) s.material.color.set(color);
   };
 
-  function bounds() {
-    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-    for (let i = 0; i < n; i++) { x0 = Math.min(x0, X[i]); x1 = Math.max(x1, X[i]); y0 = Math.min(y0, Y[i]); y1 = Math.max(y1, Y[i]); }
-    return n ? [x0, x1, y0, y1] : [-1, 1, -1, 1];
+  // camera follow: always on. The orbit target eases toward the focus node and the camera moves by the same step.
+  const controls = graph.controls();
+  let pulse = 0;
+  function frame() {
+    requestAnimationFrame(frame);
+    const f = focusId ? nodeOf.get(focusId) : null;
+    if (f && f.x !== undefined && W) {
+      const t = controls.target, cam = graph.camera();
+      const dx = (f.x - t.x) * FOLLOW, dy = (f.y - t.y) * FOLLOW, dz = (f.z - t.z) * FOLLOW;
+      t.x += dx; t.y += dy; t.z += dz;
+      cam.position.x += dx; cam.position.y += dy; cam.position.z += dz;
+    }
+    pulse = reducedMotion() ? 0 : Math.sin(performance.now() / 700) * 0.06;
+    place(haloOuter, focusId, 5.4 + pulse * 2);
+    place(haloInner, focusId, 3.3 + pulse);
+    place(selRing, selected, 3, T['--ink']);
+    place(hiRing, highlight, 3.6, T['--accent']);
   }
-  function fit() {
-    const [x0, x1, y0, y1] = bounds();
-    const pad = 28;
-    view.kFit = Math.min((W - pad * 2) / Math.max(x1 - x0, 1), (H - pad * 2) / Math.max(y1 - y0, 1));
-    view.k = view.kFit;
-    view.tx = W / 2 - ((x0 + x1) / 2) * view.k;
-    view.ty = H / 2 - ((y0 + y1) / 2) * view.k;
-    view.adjusted = false; pan = null;
-    draw();
-  }
+  frame();
+
   function resize() {
     const r = wrap.getBoundingClientRect();
-    W = Math.max(1, Math.floor(r.width)); H = Math.max(1, Math.floor(r.height));
-    dpr = window.devicePixelRatio || 1;
-    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-    canvas.style.width = `${W}px`; canvas.style.height = `${H}px`;
-    if (view.adjusted) draw(); else fit();
+    W = Math.floor(r.width); H = Math.floor(r.height);
+    if (W > 0 && H > 0) graph.width(W).height(H);
   }
-
-  const sizeScale = () => clamp(Math.sqrt(view.k / view.kFit), 1, 3) * clamp(Math.sqrt(400 / Math.max(liveCount, 1)), 0.6, 1.25);
-  const rOf = (i, s) => BASE_R[WEIGHT[i]] * s;
-  const sx = (i) => X[i] * view.k + view.tx, sy = (i) => Y[i] * view.k + view.ty;
-
-  function pick(px, py) {
-    const s = sizeScale();
-    let best = -1, bd = Infinity;
-    for (let i = 0; i < n; i++) {
-      if (!LIVE[i]) continue;
-      const dx = sx(i) - px, dy = sy(i) - py, d = dx * dx + dy * dy, lim = rOf(i, s) + 4;
-      if (d <= lim * lim && d < bd) { bd = d; best = i; }
-    }
-    return best;
-  }
-
-  // ---- bounce: a marker travels the route from the previous focus (first 30% of the beat), then the trail fades
-  function startBounce(route, ms) {
-    bounce = null;
-    const ids = route.map((id) => idx.get(id)).filter((i) => i !== undefined && LIVE[i]);
-    if (ids.length < 2 || ms < 40 || reducedMotion()) return;
-    const pts = ids.map((i) => [X[i], Y[i]]);
-    const len = [0];
-    for (let k = 1; k < pts.length; k++) len.push(len[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]));
-    bounce = { pts, len, total: len[len.length - 1] || 1, t0: performance.now(), dur: ms * 0.3, fade: Math.max(ms, 450) };
-    request();
-  }
-  function bounceAt(now) {
-    if (!bounce) return null;
-    const e = now - bounce.t0;
-    if (e > bounce.fade) { bounce = null; return null; }
-    const p = clamp(e / bounce.dur, 0, 1), d = p * bounce.total;
-    let k = 1;
-    while (k < bounce.len.length - 1 && bounce.len[k] < d) k++;
-    const a = bounce.pts[k - 1], b = bounce.pts[k], seg = bounce.len[k] - bounce.len[k - 1] || 1;
-    const t = clamp((d - bounce.len[k - 1]) / seg, 0, 1);
-    return { x: a[0] + (b[0] - a[0]) * t, y: a[1] + (b[1] - a[1]) * t, k, t, p, alpha: e < bounce.dur ? 1 : 1 - (e - bounce.dur) / (bounce.fade - bounce.dur) };
-  }
-
-  // ---- drawing
-  function draw() {
-    raf = 0;
-    if (!W) return;
-    const now = performance.now();
-    const s = sizeScale();
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, W, H);
-    ctx.lineJoin = 'round';
-
-    // edges: one path, hairline
-    ctx.beginPath();
-    for (let i = 0; i < n; i++) {
-      const p = PARENT[i];
-      if (!LIVE[i] || p < 0 || !LIVE[p]) continue;
-      ctx.moveTo(sx(p), sy(p)); ctx.lineTo(sx(i), sy(i));
-    }
-    ctx.strokeStyle = T['--line']; ctx.lineWidth = 1; ctx.stroke();
-
-    // faint halos: the frontier (ready targets), then the focus
-    ctx.fillStyle = T['--tile'];
-    ctx.globalAlpha = 0.5;
-    ctx.beginPath();
-    for (const i of frontier) if (LIVE[i] && i !== focusIdx) { ctx.moveTo(sx(i) + rOf(i, s) + 3, sy(i)); ctx.arc(sx(i), sy(i), rOf(i, s) + 3, 0, TAU); }
-    ctx.fill();
-    ctx.globalAlpha = 1;
-
-    // bounce trail, under the nodes
-    const bp = bounceAt(now);
-    if (bp) {
-      ctx.beginPath();
-      ctx.moveTo(bounce.pts[0][0] * view.k + view.tx, bounce.pts[0][1] * view.k + view.ty);
-      for (let k = 1; k < bp.k; k++) ctx.lineTo(bounce.pts[k][0] * view.k + view.tx, bounce.pts[k][1] * view.k + view.ty);
-      ctx.lineTo(bp.x * view.k + view.tx, bp.y * view.k + view.ty);
-      ctx.strokeStyle = T['--accent']; ctx.lineWidth = 1.5; ctx.globalAlpha = 0.65 * bp.alpha; ctx.stroke(); ctx.globalAlpha = 1;
-    }
-
-    // node fills, batched into one path per status
-    const paths = STATUS.map(() => null), ring = new Path2D(), dash = new Path2D();
-    for (let i = 0; i < n; i++) {
-      if (!LIVE[i]) continue;
-      const st = ST[i], x = sx(i), y = sy(i), r = rOf(i, s);
-      if (x < -12 || y < -12 || x > W + 12 || y > H + 12) continue;
-      (paths[st] ??= new Path2D());
-      addShape(paths[st], KIND[i], x, y, r);
-      if (ESS[i]) addShape(ring, KIND[i], x, y, r + 1.5);
-      else if (TRIAL[i] && KIND[i] !== 'attempt') addShape(dash, KIND[i], x, y, r + 1.5);
-    }
-    STATUS.forEach((name, c) => {
-      if (!paths[c]) return;
-      ctx.fillStyle = T[FILL[name]]; ctx.fill(paths[c]);
-      if (name === 'discarded') { ctx.strokeStyle = T['--ink-4']; ctx.lineWidth = 1; ctx.stroke(paths[c]); }
-    });
-    ctx.lineWidth = 1; ctx.strokeStyle = T['--ink']; ctx.stroke(ring);
-    ctx.strokeStyle = T['--ink-3']; ctx.setLineDash([2, 2]); ctx.stroke(dash); ctx.setLineDash([]);
-
-    // judged / rejected flashes: one tint that fades in 400 ms (a static ring under reduced motion)
-    flashes = flashes.filter((f) => reducedMotion() || now - f.t0 < FLASH_MS);
-    for (const f of flashes) {
-      const p = reducedMotion() ? 0 : (now - f.t0) / FLASH_MS;
-      ctx.globalAlpha = reducedMotion() ? 1 : 0.35 * (1 - p);
-      ctx.fillStyle = f.kind === 'rejected' ? T['--err'] : f.kind === 'stale' ? T['--warn'] : T['--accent'];
-      ctx.beginPath(); ctx.arc(sx(f.i), sy(f.i), rOf(f.i, s) * (reducedMotion() ? 1.8 : 2 + p), 0, TAU);
-      reducedMotion() ? (ctx.strokeStyle = ctx.fillStyle, ctx.lineWidth = 1, ctx.stroke()) : ctx.fill();
-      ctx.globalAlpha = 1;
-    }
-
-    // focus: faint Columbia-blue halo + --accent ring, at the travelling marker while a bounce plays
-    let fx = focusIdx >= 0 ? sx(focusIdx) : null, fy = focusIdx >= 0 ? sy(focusIdx) : null;
-    if (bp && bp.p < 1) { fx = bp.x * view.k + view.tx; fy = bp.y * view.k + view.ty; }
-    if (fx !== null) {
-      const fr = (focusIdx >= 0 ? rOf(focusIdx, s) : 4) + 3;
-      ctx.globalAlpha = 0.7; ctx.fillStyle = T['--tile']; ctx.beginPath(); ctx.arc(fx, fy, fr + 4, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
-      ctx.strokeStyle = T['--accent']; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(fx, fy, fr, 0, TAU); ctx.stroke();
-    }
-    const ringAt = (i, color, dashed) => {
-      if (i === null || i < 0 || !LIVE[i]) return;
-      ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.setLineDash(dashed ? [2, 2] : []);
-      ctx.beginPath(); ctx.arc(sx(i), sy(i), rOf(i, s) + 5, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
-    };
-    ringAt(selected, T['--ink'], false);
-    ringAt(highlight, T['--accent'], true);
-
-    // smooth follow
-    let more = !!bp || flashes.length > 0 && !reducedMotion();
-    if (pan) {
-      view.tx += (pan.tx - view.tx) * 0.2; view.ty += (pan.ty - view.ty) * 0.2;
-      if (Math.abs(pan.tx - view.tx) + Math.abs(pan.ty - view.ty) < 0.5) { view.tx = pan.tx; view.ty = pan.ty; pan = null; }
-      more = true;
-    }
-    if (more) request();
-  }
-  const request = () => { if (!raf) raf = requestAnimationFrame(draw); };
-
-  // ---- state in
-  /** Apply a resolved view (`viewAt`). `opts.route/ms` start the bounce; `opts.flash` lists { id, kind } tree flashes. */
-  function update(v, opts = {}) {
-    LIVE.fill(0);
-    for (const t of v.tree) {
-      const i = idx.get(t.id);
-      if (i === undefined) continue;
-      LIVE[i] = 1; ST[i] = CODE[t.status] ?? 0; ESS[i] = t.essential ? 1 : 0;
-    }
-    liveCount = v.tree.length;
-    focusIdx = v.frame?.focus ? (idx.get(v.frame.focus) ?? -1) : -1;
-    frontier = (v.frame?.frontier ?? []).map((id) => idx.get(id)).filter((i) => i !== undefined);
-    if (!v.frame) { bounce = null; flashes = []; }
-    const now = performance.now();
-    if (reducedMotion()) flashes = [];
-    for (const f of opts.flash ?? []) { const i = idx.get(f.id); if (i !== undefined && LIVE[i]) flashes.push({ i, kind: f.kind, t0: now }); }
-    if (opts.route) startBounce(opts.route, opts.ms ?? 0); else if (opts.cancel) bounce = null;
-    if (focusIdx >= 0 && view.adjusted) {
-      const x = sx(focusIdx), y = sy(focusIdx), mx = W * 0.15, my = H * 0.15;
-      if (x < mx || x > W - mx || y < my || y > H - my) pan = { tx: view.tx + (W / 2 - x), ty: view.ty + (H / 2 - y) };
-    }
-    request();
-  }
-
-  // ---- interaction
-  let drag = null;
-  canvas.addEventListener('pointerdown', (e) => {
-    canvas.setPointerCapture(e.pointerId);
-    drag = { x: e.clientX, y: e.clientY, tx: view.tx, ty: view.ty, moved: false };
-  });
-  canvas.addEventListener('pointermove', (e) => {
-    const r = canvas.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
-    if (drag) {
-      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-      if (drag.moved || Math.hypot(dx, dy) > 4) { drag.moved = true; view.tx = drag.tx + dx; view.ty = drag.ty + dy; view.adjusted = true; pan = null; tip.hidden = true; request(); }
-      return;
-    }
-    const i = pick(px, py);
-    if (i === hover) { if (i >= 0) place(px, py); return; }
-    hover = i;
-    canvas.style.cursor = i >= 0 ? 'pointer' : 'grab';
-    if (i < 0) { tip.hidden = true; return; }
-    const t = nodes[i];
-    tip.innerHTML = `<b>${copy.status[STATUS[ST[i]]]}</b><span>${copy.kind[t.kind]}${t.role ? ' ' + t.role : ''}${t.lifetime ? ' · ' + t.lifetime : ''}</span><span class="tid">${t.id}</span>`;
-    tip.hidden = false; place(px, py);
-  });
-  const place = (px, py) => {
-    const w = tip.offsetWidth, h = tip.offsetHeight;
-    tip.style.left = `${clamp(px + 12, 4, W - w - 4)}px`;
-    tip.style.top = `${clamp(py + 12, 4, H - h - 4)}px`;
-  };
-  canvas.addEventListener('pointerleave', () => { hover = -1; tip.hidden = true; });
-  canvas.addEventListener('pointerup', (e) => {
-    const was = drag; drag = null;
-    if (was?.moved) return;
-    const r = canvas.getBoundingClientRect(), i = pick(e.clientX - r.left, e.clientY - r.top);
-    onSelect(i >= 0 ? nodes[i].id : null, i >= 0 ? i === focusIdx : false);
-  });
-  canvas.addEventListener('wheel', (e) => {
-    e.preventDefault();
-    const r = canvas.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
-    const k = clamp(view.k * Math.pow(1.0018, -e.deltaY), view.kFit * 0.8, view.kFit * 80), f = k / view.k;
-    view.tx = px - (px - view.tx) * f; view.ty = py - (py - view.ty) * f; view.k = k; view.adjusted = true; pan = null;
-    request();
-  }, { passive: false });
-
   new ResizeObserver(resize).observe(wrap);
-  readTokens(); resize();
+  resize();
+
+  const seedNear = (n, parent) => {
+    const j = () => (Math.random() - 0.5) * 6;
+    const p = parent && nodeOf.get(parent);
+    if (p && p.x !== undefined) { n.x = p.x + j(); n.y = p.y + j(); n.z = p.z + j(); }
+  };
+
+  /** Apply a resolved view (`viewAt`). Only nodes that appear or disappear touch the graph data; status changes recolor in place. */
+  function update(v, opts = {}) {
+    const live = new Set(v.tree.map((t) => t.id));
+    liveCount = live.size;
+    let added = false, removed = false, recolor = false;
+    for (const t of v.tree) {
+      let n = nodeOf.get(t.id);
+      if (!n) {
+        n = { id: t.id, kind: t.kind, role: t.role, status: t.status, parent: t.parent };
+        nodeOf.set(t.id, n);
+      }
+      if (n.status !== t.status) { n.status = t.status; recolor = true; const o = n.__threeObj; if (o) o.material = matFor(colorOf(n)); }
+    }
+    for (const n of nodes) if (!live.has(n.id)) removed = true;
+    const fresh = v.tree.filter((t) => !nodes.includes(nodeOf.get(t.id)));
+    if (fresh.length || removed) {
+      // parents first, so a child is seeded at its parent's position
+      const have = new Set(removed ? [] : nodes.map((n) => n.id));
+      const next = removed ? [] : nodes.slice();
+      for (const t of v.tree) {
+        const n = nodeOf.get(t.id);
+        if (have.has(t.id)) continue;
+        seedNear(n, t.parent);
+        have.add(t.id); next.push(n); added = true;
+      }
+      nodes = next;
+      links = [];
+      for (const n of nodes) {
+        if (!n.parent || !live.has(n.parent)) continue;
+        let l = linkOf.get(n.id);
+        if (!l) { l = { source: n.parent, target: n.id, bounce: false }; linkOf.set(n.id, l); }
+        links.push(l);
+      }
+      graph.graphData({ nodes, links });
+    }
+    focusId = v.frame?.focus && nodeOf.has(v.frame.focus) ? v.frame.focus : null;
+    if (!v.frame) { clearTimeout(particleTimer); for (const l of links) l.bounce = false; }
+    if (opts.route && opts.ms >= 40 && !reducedMotion()) startBounce(opts.route, opts.ms);
+    else if (opts.cancel) endBounce();
+    if (recolor && !added) graph.nodeColor(graph.nodeColor());
+    void removed;
+  }
+
+  // ---- bounce: particles run along the links of the route to the new focus, then are removed
+  function endBounce() {
+    clearTimeout(particleTimer);
+    let any = false;
+    for (const l of links) if (l.bounce) { l.bounce = false; any = true; }
+    if (any) graph.linkDirectionalParticles(graph.linkDirectionalParticles());
+  }
+  function startBounce(route, ms) {
+    endBounce();
+    const pairs = new Set();
+    for (let k = 1; k < route.length; k++) pairs.add(`${route[k - 1]}>${route[k]}`).add(`${route[k]}>${route[k - 1]}`);
+    let any = false;
+    for (const l of links) {
+      const s = l.source.id ?? l.source, t = l.target.id ?? l.target;
+      if (pairs.has(`${s}>${t}`)) { l.bounce = true; any = true; }
+    }
+    if (!any) return;
+    graph.linkDirectionalParticles(graph.linkDirectionalParticles());
+    particleTimer = setTimeout(endBounce, clamp(ms * 1.2, 500, 2500));
+  }
+
+  function fit() { resize(); graph.cameraPosition({ x: 0, y: 0, z: 110 }, { x: 0, y: 0, z: 0 }, 0); }
 
   return {
     update, fit,
-    redraw: () => { readTokens(); request(); },
-    setHighlight: (id) => { highlight = id === null ? null : (idx.get(id) ?? null); request(); },
-    setSelected: (id) => { selected = id === null ? null : (idx.get(id) ?? null); request(); },
-    /** Screen position of a node inside the canvas wrapper, for anchoring the choice card. */
-    screenPos: (id) => { const i = idx.get(id); return i === undefined ? null : { x: sx(i), y: sy(i) }; },
-    stats: () => ({ nodes: n, live: liveCount, W, H, k: view.k }),
-    /** Draw once now and return the milliseconds it took (for the performance measurement). */
-    timeDraw: () => { const t = performance.now(); draw(); return performance.now() - t; },
+    redraw() {
+      readTokens();
+      graph.backgroundColor(T['--bg']);
+      mats.clear();
+      for (const n of nodes) { const o = n.__threeObj; if (o) o.material = matFor(colorOf(n)); }
+      graph.linkColor(graph.linkColor());
+    },
+    setHighlight: (id) => { highlight = id; },
+    setSelected: (id) => { selected = id; },
+    /** Screen position of a node inside the wrapper, for anchoring the choice card. */
+    screenPos(id) {
+      const n = nodeOf.get(id);
+      if (!n || n.x === undefined) return null;
+      const p = graph.graph2ScreenCoords(n.x, n.y, n.z);
+      return { x: p.x, y: p.y };
+    },
+    stats: () => ({ nodes: info.size, live: liveCount, W, H }),
   };
 }

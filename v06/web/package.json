@@ -8,8 +8,11 @@
   },
   "dependencies": {
     "@hono/vite-dev-server": "^0.26.1",
+    "3d-force-graph": "^1.80.3",
     "d3": "7.9.0",
     "hono": "^4.13.23",
+    "simple-icons": "13.21.0",
+    "three": "^0.187.0",
     "vite": "^8.4.1"
   }
 }

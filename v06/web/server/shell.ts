@@ -34,17 +34,13 @@ function mascot(px: number, fill = 'var(--tile)'): string {
 }
 const favicon = `data:image/svg+xml,${encodeURIComponent(mascot(16, '#B9D9EB').replace('class="mascot" ', 'xmlns="http://www.w3.org/2000/svg" '))}`;
 
-/** One bracketed key that is a button of its own: [←] */
-const keyBtn = (key: string, id: string, title: string, label = '', extra = '') =>
-  `<button type="button" class="nav-item" id="${id}" ${extra} title="${esc(title)}" aria-label="${esc(title)}"><span class="br">[</span><span class="key">${key}</span><span class="br">]</span>${label ? `<span class="lbl">${label}</span>` : ''}</button>`;
-
 export function shell(vm: Static, copy: Copy): string {
   const { product, start, chapters, frameCount } = vm;
-  const { aria, tip, glyph, keys } = copy;
+  const { aria, tip, glyph, label } = copy;
   const segs = chapters
     .map((c) => `<button type="button" class="seg" data-from="${c.from}" data-to="${c.to}" style="flex-grow:${c.to - c.from + 1}" title="${esc(c.id + ' · ' + c.title)}"><span class="segid">${esc(c.id)}</span></button>`)
     .join('');
-  const speeds = copy.speeds.map((x) => `<button type="button" class="sp${x === 1 ? ' on' : ''}" data-speed="${x}">${x}x</button>`).join('');
+  const speeds = copy.speeds.map((x) => `<button type="button" class="sp${x === 2 ? ' on' : ''}" data-speed="${x}">${x}x</button>`).join('');
   const json = JSON.stringify(copy).replace(/</g, '\\u003c');
   return `<!doctype html>
 <html lang="en" data-scheme="light">
@@ -73,13 +69,8 @@ export function shell(vm: Static, copy: Copy): string {
   <header class="nav" id="top">
     <div class="brand">${mascot(24)}<span class="wordmark-sm"><span class="hash">#</span>${esc(product.name)}</span></div>
     <div class="transport" role="group" aria-label="${aria.transport}">
-      <span class="spin" id="spin" aria-hidden="true"></span>
-      ${keyBtn(keys.space, 'bPlay', tip.play, glyph.play)}
-      <span class="grp">${keyBtn('←', 'bPrev', tip.prev)}${keyBtn('→', 'bNext', tip.next)}</span>
-      <span class="grp">${keyBtn('[', 'bChPrev', tip.chPrev)}${keyBtn(']', 'bChNext', tip.chNext)}</span>
+      <button type="button" class="play" id="bPlay" title="${esc(tip.play)}" aria-label="${esc(tip.play)}"><span class="lbl">${glyph.play}</span></button>
       <span class="grp speeds" id="speeds" role="group" aria-label="${aria.speed}">${speeds}</span>
-      ${keyBtn('C', 'bClosed', tip.closed, glyph.closed, 'aria-pressed="false"')}
-      ${keyBtn('T', 'bTheme', tip.theme, glyph.theme)}
     </div>
     <div class="scrub" id="scrub" role="slider" tabindex="0" aria-label="${aria.scrub}" aria-valuemin="0" aria-valuemax="${frameCount - 1}" aria-valuenow="0">
       <div class="segs">${segs}</div><div class="fill" id="scrubFill"></div><div class="head" id="scrubHead"></div><div class="marks" id="scrubMarks"></div>
@@ -87,23 +78,25 @@ export function shell(vm: Static, copy: Copy): string {
     <span class="pos" id="pos"></span>
   </header>
   <main class="shell" id="shell">
-    <section class="pane mat" id="paneMat" aria-label="${aria.mat}">
-      <div class="pane-body" id="matBody"></div>
-      <div class="concepts" id="concepts" hidden></div>
-    </section>
-    <div class="col">
-      <section class="pane frontier" id="paneFrontier" aria-label="${aria.frontier}">
-        <div class="canvas-wrap" id="canvasWrap"><canvas id="frontierCanvas" aria-label="${aria.canvas}"></canvas>
-          <div class="tip" id="tip" hidden></div><div class="choice" id="choice" hidden></div>
-          <div class="legend" id="legend"></div></div>
+    <section class="pane frontier" id="paneFrontier" aria-label="${aria.frontier}">
+      <div class="canvas-wrap" id="canvasWrap" aria-label="${aria.canvas}">
+        <div class="tip" id="tip" hidden></div><div class="choice" id="choice" hidden></div>
         <div class="caption" id="frontierCaption"></div>
-      </section>
-      <section class="pane agents" id="paneAgents" aria-label="${aria.agents}">
-        <div class="pane-body" id="agentBody"></div>
-      </section>
-    </div>
+        <div class="legend" id="legend"></div></div>
+    </section>
+    <section class="pane side" id="paneSide" aria-label="${aria.agents}">
+      <div class="side-head">
+        <span class="lbl">${label.agents}</span>
+        <button type="button" class="mat-tab" id="bMat" title="${esc(aria.mat)}" aria-pressed="false"><span class="lbl">${label.mat}</span><span class="cnt" id="matCount">0</span></button>
+      </div>
+      <div class="pane-body" id="agentBody" role="tree"></div>
+      <div class="matview" id="paneMat" aria-label="${aria.mat}">
+        <div class="sheet-head"><span class="lbl">${label.mat}</span><button type="button" class="sheet-close" id="bMatClose" title="${label.close}" aria-label="${label.close}"><span class="lbl">${glyph.close}</span></button></div>
+        <div class="pane-body" id="matBody"></div>
+        <div class="concepts" id="concepts" hidden></div>
+      </div>
+    </section>
   </main>
-  <div class="toast" id="toast" hidden></div>
 </div>
 <div class="loaderr" id="loadErr" hidden></div>
 </body>

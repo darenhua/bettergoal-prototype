@@ -8,7 +8,7 @@ export const copy = {
     scrub: 'Chapter scrubber', speed: 'Speed', transport: 'Playback',
   },
   keys: { space: 'SPACE', esc: 'ESC' },
-  glyph: { play: '▶', pause: '❚❚', replay: '↻', theme: '◐', closed: '◌', legend: '?', ret: '↵', prompt: '>' },
+  glyph: { play: '▶', pause: '❚❚', replay: '↻', close: '×', legend: '?', ret: '↵', prompt: '>' },
   tip: {
     play: 'Play or pause', replay: 'Replay', prev: 'Previous beat', next: 'Next beat', chPrev: 'Previous chapter', chNext: 'Next chapter',
     theme: 'Switch light and dark', closed: 'Show closed agents', legend: 'Legend',
@@ -25,6 +25,23 @@ export const copy = {
   kind: { problem: 'problem', idea: 'idea', artifact: 'artifact', node: 'plan node', slice: 'slice', judgment: 'judgment', attempt: 'attempt' },
   role: { spec: 'spec', dag: 'dag', results: 'results', trust: 'trust' },
   concepts: { plan: 'Plan', spec: 'Spec', sheet: 'Results', trust: 'Trust', controls: 'Controls', moved: 'Moved by' },
+  label: { agents: 'subagents', mat: 'materializations', close: 'close', back: 'agents' },
+  // plain-English agent sentences; view-model.ts fills the {slots} from the core's records
+  agent: {
+    role: { neon: 'Neon', claude: 'Claude', codex: 'Codex' },
+    life: { queued: 'queued', running: 'working', waiting: 'waiting on children', closed: 'done' },
+    noun: { problem: 'Problem', idea: 'Idea', spec: 'Spec', dag: 'DAG', results: 'Results sheet', trust: 'Trust ledger', output: 'output', node: 'DAG node', slice: 'slice', judgment: 'judgment', attempt: 'attempt', artifact: 'artifact' },
+    review: { faithful: 'faithfulness', interface: 'interface', review: 'quality', known: 'known-answer' },
+    relation: { trial: 'Exploring: ', rolling: '' },
+    scope: { root: 'root ', of: ' of {idea}' },
+    sentence: {
+      seed: '{relation}{objective}',
+      work: '{task} ({target})',
+      review: '{kind} review of {who}\'s work: {task} ({target}{rev})',
+      reviewAnon: '{kind} review of a candidate draft ({target}{rev})',
+      rev: ', revision {n}',
+    },
+  },
   speeds: [0.5, 1, 2, 4, 16],
 } as const;
 export type Copy = typeof copy;

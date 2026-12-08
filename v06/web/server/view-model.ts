@@ -5,6 +5,8 @@
 // large run supplies the additions and may then omit the per-frame graph, materializations and actors.
 // Output is plain JSON (no Map or Set) so Hono can c.json() it.
 
+import { copy } from "./copy";
+
 // ---------------------------------------------------------------- input (design §3 + optional additions)
 
 type Ref = { id: string; rev: number };
@@ -715,7 +717,7 @@ export function toViewModel(r: ReplayIn): ViewModel {
 // ---------------------------------------------------------------- resolve one frame for rendering
 
 export type TreeNodeAt = { id: string; parent: string | null; kind: NodeKind; role?: string; lifetime?: string; weight: 1 | 2 | 3; status: Status; essential: boolean };
-export type AgentAt = { id: string; role: AgentFile["role"]; parent: string | null; depth: number; life: string; slot: boolean; budget: Budget; inbox: number; assignment: string; target: string | null };
+export type AgentAt = { id: string; role: AgentFile["role"]; parent: string | null; depth: number; life: string; slot: boolean; budget: Budget; inbox: number; assignment: string; target: string | null; says: string; state: string };
 export type WorkbenchAt = {
   idea: string; depth: number; plan: string | null;
   artifacts: { id: string; role: string; path: string; revisions: { id: string; rev: number; snapshot: string; producer: string; head: Level[]; stale: boolean }[] }[];
@@ -727,6 +729,57 @@ export type ViewAt = {
   prototypes: { id: string; status: ProtoStatus }[];
 };
 
+// ---------------------------------------------------------------- agent sentences (templates live in copy.ts)
+
+type Index = { node: Map<string, TreeNode>; agent: Map<string, AgentFile>; art: Map<string, number[]> };
+const indexes = new WeakMap<ViewModel, Index>();
+function indexOf(vm: ViewModel): Index {
+  let x = indexes.get(vm);
+  if (!x) {
+    const art = new Map<string, number[]>();
+    for (const w of vm.workbench) for (const a of w.artifacts) art.set(a.id, a.revisions.map((r) => r.born));
+    x = { node: new Map(vm.tree.map((t) => [t.id, t])), agent: new Map(vm.agents.map((a) => [a.id, a])), art };
+    indexes.set(vm, x);
+  }
+  return x;
+}
+const fill = (tpl: string, v: Record<string, string>) => tpl.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? "");
+
+/** One plain sentence for an agent: its role, assignment kind (seed, plan step, review), the target's domain type and objective. */
+function agentSays(vm: ViewModel, ix: Index, a: AgentFile, assignment: string, target: string | null, i: number): string {
+  const c = copy.agent, role = c.role[a.role];
+  const label = (id: string) => (vm.labels[id] ?? id).replace(/`/g, "");
+  const n = target ? ix.node.get(target) : undefined;
+  // the nearest Idea that owns a node: the node itself, or its parent chain
+  const owner = (id: string | undefined): TreeNode | undefined => { let t = id ? ix.node.get(id) : undefined; while (t && t.kind !== "idea") t = t.parent ? ix.node.get(t.parent) : undefined; return t; };
+  const isRoot = (idea: TreeNode | undefined) => !!idea && ix.node.get(idea.parent ?? "")?.parent === null;
+  const describe = (t: TreeNode | undefined): string => {
+    if (!t) return "";
+    const noun = (c.noun as Record<string, string>)[t.role ?? t.kind] ?? t.kind;
+    if (t.kind === "node" || t.kind === "slice") return `${noun}: ${label(t.id)}`;
+    const o = owner(t.id);
+    return `${isRoot(o) ? c.scope.root : ""}${noun}${isRoot(o) || !o ? "" : fill(c.scope.of, { idea: label(o.parent && ix.node.get(o.parent) ? o.parent : o.id) })}`;
+  };
+  const review = /^(\w+) review of B:([\w.]+)/.exec(assignment);
+  if (review) {
+    const batch = review[2]!;
+    const writer = [...ix.agent.values()].find((x) => x.id.endsWith(`:${batch}`) || x.id.endsWith(`:${batch.split(".")[0]}`));
+    const wt = writer && at(writer.target, i) !== undefined ? ix.node.get(at(writer.target, i) ?? "") : ix.node.get(target ?? "");
+    const revs = wt && ix.art.get(wt.id)?.filter((b) => b <= i).length;
+    return fill(writer ? c.sentence.review : c.sentence.reviewAnon, {
+      role, kind: (c.review as Record<string, string>)[review[1]!] ?? review[1]!,
+      who: writer ? c.role[writer.role] : "", task: writer ? (at(writer.assignment, i) ?? batch) : "",
+      target: describe(wt), rev: revs ? fill(c.sentence.rev, { n: String(revs) }) : "",
+    });
+  }
+  if (n?.kind === "idea") {
+    const prob = n.parent ? ix.node.get(n.parent) : undefined;
+    const rel = (c.relation as Record<string, string>)[n.lifetime ?? "rolling"] ?? "";
+    return fill(c.sentence.seed, { role, relation: rel, objective: label(prob?.kind === "problem" ? prob.id : n.id) });
+  }
+  return fill(c.sentence.work, { role, task: assignment === "-" ? "" : assignment, target: describe(n) });
+}
+
 /** The panes at frame i. i = -1 is the blank screen before the seed (start screen). */
 export function viewAt(vm: ViewModel, i: number): ViewAt {
   const live = new Set(vm.tree.filter((t) => t.born <= i).map((t) => t.id));
@@ -734,10 +787,15 @@ export function viewAt(vm: ViewModel, i: number): ViewAt {
     id: t.id, parent: t.parent && live.has(t.parent) ? t.parent : null, kind: t.kind, role: t.role, lifetime: t.lifetime,
     weight: t.weight, status: at(t.status, i) ?? "open", essential: at(t.essential, i) ?? false,
   }));
-  const agents = vm.agents.filter((a) => a.born <= i).map((a) => ({
-    id: a.id, role: a.role, parent: a.parent, depth: a.depth, life: at(a.life, i)!, slot: at(a.slot, i)!, budget: at(a.budget, i)!,
-    inbox: at(a.inbox, i)!, assignment: at(a.assignment, i)!, target: at(a.target, i) ?? null,
-  }));
+  const ix = indexOf(vm);
+  const agents = vm.agents.filter((a) => a.born <= i).map((a) => {
+    const life = at(a.life, i)!, assignment = at(a.assignment, i)!, target = at(a.target, i) ?? null;
+    return {
+      id: a.id, role: a.role, parent: a.parent, depth: a.depth, life, slot: at(a.slot, i)!, budget: at(a.budget, i)!,
+      inbox: at(a.inbox, i)!, assignment, target, says: agentSays(vm, ix, a, assignment, target, i),
+      state: (copy.agent.life as Record<string, string>)[life] ?? life,
+    };
+  });
   const born = <T extends { born: number }>(xs: T[]) => xs.filter((x) => x.born <= i);
   const workbench = born(vm.workbench).map((w) => ({
     idea: w.idea, depth: w.depth, plan: at(w.plan, i) ?? null,
