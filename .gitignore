@@ -6,3 +6,16 @@ formal/**/*.bin
 .claude/worktrees/
 v06/replay/replay*.json
 v06/replay/replay*.js
+
+# release-local-project
+infra/.terraform/
+infra/*.tfplan
+infra/tfplan
+infra/plan.txt
+infra/summary*.txt
+.worktree-instance
+.worktree-banner
+CLAUDE.local.md
+.env
+v06/web/dist/
+v06/web/dist-server/

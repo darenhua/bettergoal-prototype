@@ -1,0 +1,24 @@
+# Release config for the release-local-project skill (render: python3 ~/.claude/skills/release-local-project/scripts/render.py)
+project = "coding-agent"
+port_base = 3010
+
+[github]
+repository = "darenhua/bettergoal-prototype"
+owner_id = 59425042
+repo_id = 1487854271
+
+[build]
+command = "cd v06/web && npm ci --include=dev --no-audit --no-fund --loglevel=error && node_modules/.bin/vite build --manifest && node_modules/.bin/vite build --ssr server/prod.ts --outDir dist-server"
+
+[[servers]]
+name = "web"
+start = "/usr/bin/node v06/web/dist-server/prod.js"
+health_path = "/health"
+dev_command = "npm run dev"
+
+[[servers.routes]]
+path = "/*"
+origin_check = false
+
+[slots]
+enabled = false
