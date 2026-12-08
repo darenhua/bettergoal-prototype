@@ -1,0 +1,45 @@
+TLC2 Version 2026.12.06.053005 (rev: ee917f6)
+Running breadth-first search Model-Checking with fp 15 and seed -335154470123655354 with 1 worker on 8 cores with 7013MB heap and 64MB offheap memory [pid: 499785] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Linting of module Reducer
+line 68, col 44 to line 68, col 45 of module Reducer
+
+The field name "st" in the record constructor is identical to the existing definition or declaration
+named st, located at line 57, col 65 to line 57, col 66 of module Reducer.
+The field in the record will not take the value of the st definition or declaration.
+In TLA+, field names in records are strings, regardless of any similarly named declarations or definitions.
+Therefore, DOMAIN [st |-> ...] = {"st"} holds true.
+
+
+
+line 68, col 92 to line 68, col 93 of module Reducer
+
+The field name "st" in the record constructor is identical to the existing definition or declaration
+named st, located at line 57, col 65 to line 57, col 66 of module Reducer.
+The field in the record will not take the value of the st definition or declaration.
+In TLA+, field names in records are strings, regardless of any similarly named declarations or definitions.
+Therefore, DOMAIN [st |-> ...] = {"st"} holds true.
+
+
+
+line 115, col 34 to line 115, col 35 of module Reducer
+
+The field name "st" in the record constructor is identical to the existing definition or declaration
+named st, located at line 57, col 65 to line 57, col 66 of module Reducer.
+The field in the record will not take the value of the st definition or declaration.
+In TLA+, field names in records are strings, regardless of any similarly named declarations or definitions.
+Therefore, DOMAIN [st |-> ...] = {"st"} holds true.
+
+
+
+Starting... (2026-12-08 00:55:52)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-08 00:55:53.
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 2.9E-6
+  based on the actual fingerprints:  val = 7.9E-7
+16073764 states generated, 4786566 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 33.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 14 and the 95th percentile is 4).
+Finished in 07min 42s at (2026-12-08 01:03:35)

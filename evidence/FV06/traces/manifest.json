@@ -1,0 +1,483 @@
+[
+  {
+    "name": "W_RebasedIntegrated",
+    "kind": "witness",
+    "config": "rebase",
+    "file": "W_RebasedIntegrated.json",
+    "disabled": []
+  },
+  {
+    "name": "W_OtherAttemptIntegrated",
+    "kind": "witness",
+    "config": "race",
+    "file": "W_OtherAttemptIntegrated.json",
+    "disabled": []
+  },
+  {
+    "name": "W_DependentIntegrated",
+    "kind": "witness",
+    "config": "race",
+    "file": "W_DependentIntegrated.json",
+    "disabled": []
+  },
+  {
+    "name": "W_RevocationCascade",
+    "kind": "witness",
+    "config": "race",
+    "file": "W_RevocationCascade.json",
+    "disabled": []
+  },
+  {
+    "name": "W_Rejected",
+    "kind": "witness",
+    "config": "race",
+    "file": "W_Rejected.json",
+    "disabled": []
+  },
+  {
+    "name": "W_Observation",
+    "kind": "witness",
+    "config": "race",
+    "file": "W_Observation.json",
+    "disabled": []
+  },
+  {
+    "name": "W_SteeredIntegrated",
+    "kind": "witness",
+    "config": "race",
+    "file": "W_SteeredIntegrated.json",
+    "disabled": []
+  },
+  {
+    "name": "W_RetryLimit",
+    "kind": "witness",
+    "config": "race",
+    "file": "W_RetryLimit.json",
+    "disabled": []
+  },
+  {
+    "name": "W_HaltRootAccepted",
+    "kind": "witness",
+    "config": "race",
+    "file": "W_HaltRootAccepted.json",
+    "disabled": []
+  },
+  {
+    "name": "W_DelegatedAccepted",
+    "kind": "witness",
+    "config": "deleg",
+    "file": "W_DelegatedAccepted.json",
+    "disabled": []
+  },
+  {
+    "name": "W_RevokeDelegated",
+    "kind": "witness",
+    "config": "deleg",
+    "file": "W_RevokeDelegated.json",
+    "disabled": []
+  },
+  {
+    "name": "W_BothWaiting",
+    "kind": "witness",
+    "config": "deleg",
+    "file": "W_BothWaiting.json",
+    "disabled": []
+  },
+  {
+    "name": "W_SlotsFull",
+    "kind": "witness",
+    "config": "deleg",
+    "file": "W_SlotsFull.json",
+    "disabled": []
+  },
+  {
+    "name": "W_NestedRefund",
+    "kind": "witness",
+    "config": "deleg",
+    "file": "W_NestedRefund.json",
+    "disabled": []
+  },
+  {
+    "name": "W_ReserveDrained",
+    "kind": "witness",
+    "config": "deleg",
+    "file": "W_ReserveDrained.json",
+    "disabled": []
+  },
+  {
+    "name": "W_CancelledReturn",
+    "kind": "witness",
+    "config": "deleg",
+    "file": "W_CancelledReturn.json",
+    "disabled": []
+  },
+  {
+    "name": "W_HaltBudgetExhausted",
+    "kind": "witness",
+    "config": "deleg",
+    "file": "W_HaltBudgetExhausted.json",
+    "disabled": []
+  },
+  {
+    "name": "mutant-attempt-judged",
+    "kind": "mutant",
+    "config": "race",
+    "file": "mutant-attempt-judged.json",
+    "disabled": [
+      "attempt-judged"
+    ],
+    "invariant": "I10_6",
+    "clause": "I10.6"
+  },
+  {
+    "name": "mutant-attempt-judged-rebase",
+    "kind": "mutant",
+    "config": "rebase",
+    "file": "mutant-attempt-judged-rebase.json",
+    "disabled": [
+      "attempt-judged"
+    ],
+    "invariant": "I10_6",
+    "clause": "I10.6"
+  },
+  {
+    "name": "mutant-integration-base",
+    "kind": "mutant",
+    "config": "race",
+    "file": "mutant-integration-base.json",
+    "disabled": [
+      "integration-base"
+    ],
+    "invariant": "I10_1_2",
+    "clause": "I10.1"
+  },
+  {
+    "name": "mutant-settle-once",
+    "kind": "mutant",
+    "config": "race",
+    "file": "mutant-settle-once.json",
+    "disabled": [
+      "settle-once"
+    ],
+    "invariant": "I09_2",
+    "clause": "I09.2"
+  },
+  {
+    "name": "mutant-budget-escrow",
+    "kind": "mutant",
+    "config": "deleg",
+    "file": "mutant-budget-escrow.json",
+    "disabled": [
+      "budget-escrow"
+    ],
+    "invariant": "I09_6",
+    "clause": "I09.6"
+  },
+  {
+    "name": "mutant-slot-release",
+    "kind": "mutant",
+    "config": "race",
+    "file": "mutant-slot-release.json",
+    "disabled": [
+      "slot-release"
+    ],
+    "invariant": "I12_1",
+    "clause": "I12.1"
+  },
+  {
+    "name": "mutant-veto",
+    "kind": "mutant",
+    "config": "race",
+    "file": "mutant-veto.json",
+    "disabled": [
+      "veto"
+    ],
+    "invariant": "I04_3",
+    "clause": "I04.3"
+  },
+  {
+    "name": "mutant-stale-commit-recheck",
+    "kind": "mutant",
+    "config": "race",
+    "file": "mutant-stale-commit-recheck.json",
+    "disabled": [
+      "stale-commit-recheck"
+    ],
+    "invariant": "I06_1",
+    "clause": "I06.1"
+  },
+  {
+    "name": "mutant-child-integration",
+    "kind": "mutant",
+    "config": "deleg",
+    "file": "mutant-child-integration.json",
+    "disabled": [
+      "child-integration"
+    ],
+    "invariant": "I12_2",
+    "clause": "I12.2"
+  },
+  {
+    "name": "mutant-invalidation",
+    "kind": "mutant",
+    "config": "race",
+    "file": "mutant-invalidation.json",
+    "disabled": [
+      "invalidation"
+    ],
+    "invariant": "I06_2",
+    "clause": "I06.2"
+  },
+  {
+    "name": "mutant-retry-bound",
+    "kind": "mutant",
+    "config": "retry",
+    "file": "mutant-retry-bound.json",
+    "disabled": [
+      "retry-bound"
+    ],
+    "invariant": "I11_2",
+    "clause": "I11.2"
+  },
+  {
+    "name": "mutant-epoch-check",
+    "kind": "mutant",
+    "config": "race",
+    "file": "mutant-epoch-check.json",
+    "disabled": [
+      "epoch-check"
+    ],
+    "invariant": "I06_T1",
+    "clause": "I06.T1"
+  },
+  {
+    "name": "mutant-honest-halt",
+    "kind": "mutant",
+    "config": "race",
+    "file": "mutant-honest-halt.json",
+    "disabled": [
+      "honest-halt"
+    ],
+    "invariant": "I11_7",
+    "clause": "I11.7"
+  },
+  {
+    "name": "walk-race-1",
+    "kind": "witness",
+    "config": "race",
+    "file": "walk-race-1.json",
+    "disabled": []
+  },
+  {
+    "name": "walk-race-2",
+    "kind": "witness",
+    "config": "race",
+    "file": "walk-race-2.json",
+    "disabled": []
+  },
+  {
+    "name": "walk-race-3",
+    "kind": "witness",
+    "config": "race",
+    "file": "walk-race-3.json",
+    "disabled": []
+  },
+  {
+    "name": "walk-race-4",
+    "kind": "witness",
+    "config": "race",
+    "file": "walk-race-4.json",
+    "disabled": []
+  },
+  {
+    "name": "walk-race-5",
+    "kind": "witness",
+    "config": "race",
+    "file": "walk-race-5.json",
+    "disabled": []
+  },
+  {
+    "name": "walk-race-6",
+    "kind": "witness",
+    "config": "race",
+    "file": "walk-race-6.json",
+    "disabled": []
+  },
+  {
+    "name": "walk-race-7",
+    "kind": "witness",
+    "config": "race",
+    "file": "walk-race-7.json",
+    "disabled": []
+  },
+  {
+    "name": "walk-race-8",
+    "kind": "witness",
+    "config": "race",
+    "file": "walk-race-8.json",
+    "disabled": []
+  },
+  {
+    "name": "walk-race-9",
+    "kind": "witness",
+    "config": "race",
+    "file": "walk-race-9.json",
+    "disabled": []
+  },
+  {
+    "name": "walk-race-10",
+    "kind": "witness",
+    "config": "race",
+    "file": "walk-race-10.json",
+    "disabled": []
+  },
+  {
+    "name": "walk-deleg-1",
+    "kind": "witness",
+    "config": "deleg",
+    "file": "walk-deleg-1.json",
+    "disabled": []
+  },
+  {
+    "name": "walk-deleg-2",
+    "kind": "witness",
+    "config": "deleg",
+    "file": "walk-deleg-2.json",
+    "disabled": []
+  },
+  {
+    "name": "walk-deleg-3",
+    "kind": "witness",
+    "config": "deleg",
+    "file": "walk-deleg-3.json",
+    "disabled": []
+  },
+  {
+    "name": "walk-deleg-4",
+    "kind": "witness",
+    "config": "deleg",
+    "file": "walk-deleg-4.json",
+    "disabled": []
+  },
+  {
+    "name": "walk-deleg-5",
+    "kind": "witness",
+    "config": "deleg",
+    "file": "walk-deleg-5.json",
+    "disabled": []
+  },
+  {
+    "name": "walk-deleg-6",
+    "kind": "witness",
+    "config": "deleg",
+    "file": "walk-deleg-6.json",
+    "disabled": []
+  },
+  {
+    "name": "walk-deleg-7",
+    "kind": "witness",
+    "config": "deleg",
+    "file": "walk-deleg-7.json",
+    "disabled": []
+  },
+  {
+    "name": "walk-deleg-8",
+    "kind": "witness",
+    "config": "deleg",
+    "file": "walk-deleg-8.json",
+    "disabled": []
+  },
+  {
+    "name": "walk-deleg-9",
+    "kind": "witness",
+    "config": "deleg",
+    "file": "walk-deleg-9.json",
+    "disabled": []
+  },
+  {
+    "name": "walk-deleg-10",
+    "kind": "witness",
+    "config": "deleg",
+    "file": "walk-deleg-10.json",
+    "disabled": []
+  },
+  {
+    "name": "walk-rebase-1",
+    "kind": "witness",
+    "config": "rebase",
+    "file": "walk-rebase-1.json",
+    "disabled": []
+  },
+  {
+    "name": "walk-rebase-2",
+    "kind": "witness",
+    "config": "rebase",
+    "file": "walk-rebase-2.json",
+    "disabled": []
+  },
+  {
+    "name": "walk-rebase-3",
+    "kind": "witness",
+    "config": "rebase",
+    "file": "walk-rebase-3.json",
+    "disabled": []
+  },
+  {
+    "name": "walk-rebase-4",
+    "kind": "witness",
+    "config": "rebase",
+    "file": "walk-rebase-4.json",
+    "disabled": []
+  },
+  {
+    "name": "walk-rebase-5",
+    "kind": "witness",
+    "config": "rebase",
+    "file": "walk-rebase-5.json",
+    "disabled": []
+  },
+  {
+    "name": "walk-rebase-6",
+    "kind": "witness",
+    "config": "rebase",
+    "file": "walk-rebase-6.json",
+    "disabled": []
+  },
+  {
+    "name": "walk-rebase-7",
+    "kind": "witness",
+    "config": "rebase",
+    "file": "walk-rebase-7.json",
+    "disabled": []
+  },
+  {
+    "name": "walk-rebase-8",
+    "kind": "witness",
+    "config": "rebase",
+    "file": "walk-rebase-8.json",
+    "disabled": []
+  },
+  {
+    "name": "walk-rebase-9",
+    "kind": "witness",
+    "config": "rebase",
+    "file": "walk-rebase-9.json",
+    "disabled": []
+  },
+  {
+    "name": "walk-rebase-10",
+    "kind": "witness",
+    "config": "rebase",
+    "file": "walk-rebase-10.json",
+    "disabled": []
+  },
+  {
+    "name": "finding-review-orchestrator",
+    "kind": "finding",
+    "config": "resorch",
+    "file": "finding-review-orchestrator.json",
+    "disabled": [],
+    "invariant": "I09_7",
+    "clause": "I09.7"
+  }
+]

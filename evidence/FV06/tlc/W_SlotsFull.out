@@ -1,0 +1,424 @@
+TLC2 Version 2026.12.06.053005 (rev: ee917f6)
+Running breadth-first search Model-Checking with fp 115 and seed -5981820805489710566 with 1 worker on 8 cores with 7013MB heap and 64MB offheap memory [pid: 513352] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Linting of module Reducer
+Linting of module TLCExt
+Linting of module Json
+Linting of module _JsonTrace
+Linting of module Witnesses
+line 68, col 44 to line 68, col 45 of module Reducer
+
+The field name "st" in the record constructor is identical to the existing definition or declaration
+named st, located at line 57, col 65 to line 57, col 66 of module Reducer.
+The field in the record will not take the value of the st definition or declaration.
+In TLA+, field names in records are strings, regardless of any similarly named declarations or definitions.
+Therefore, DOMAIN [st |-> ...] = {"st"} holds true.
+
+
+
+line 68, col 92 to line 68, col 93 of module Reducer
+
+The field name "st" in the record constructor is identical to the existing definition or declaration
+named st, located at line 57, col 65 to line 57, col 66 of module Reducer.
+The field in the record will not take the value of the st definition or declaration.
+In TLA+, field names in records are strings, regardless of any similarly named declarations or definitions.
+Therefore, DOMAIN [st |-> ...] = {"st"} holds true.
+
+
+
+line 115, col 34 to line 115, col 35 of module Reducer
+
+The field name "st" in the record constructor is identical to the existing definition or declaration
+named st, located at line 57, col 65 to line 57, col 66 of module Reducer.
+The field in the record will not take the value of the st definition or declaration.
+In TLA+, field names in records are strings, regardless of any similarly named declarations or definitions.
+Therefore, DOMAIN [st |-> ...] = {"st"} holds true.
+
+
+
+Starting... (2026-12-08 01:03:48)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-08 01:03:49.
+Error: Invariant W_SlotsFull is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ att = [ o2 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  c1 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  rv |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  neon |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0] ]
+/\ ag = [ o2 |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
+  c1 |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
+  rv |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
+  neon |-> [st |-> "running", ep |-> 0, cr |-> FALSE] ]
+/\ steer = [o2 |-> "none", c1 |-> "none", rv |-> "none", neon |-> "none"]
+/\ dagJ = [dagr |-> FALSE, dagc |-> FALSE]
+/\ free = 135
+/\ holders = {"neon"}
+/\ res = [ o2 |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
+  c1 |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
+  rv |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
+  neon |-> [st |-> "open", charged |-> 0, src |-> "free", held |-> 100] ]
+/\ mail = [o2 |-> FALSE, c1 |-> FALSE, rv |-> FALSE, neon |-> FALSE]
+/\ lastEv = [kind |-> "init"]
+/\ st = [ d |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  a |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  b |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  c |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  dagr |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  dagc |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ] ]
+/\ halted = "none"
+/\ revoked = FALSE
+/\ base = [c1 |-> "none"]
+/\ spent = 0
+/\ ws = [c |-> <<>>, root |-> <<>>]
+/\ reserve = 5
+/\ judg = {}
+
+State 2: <Spawn("o2") line 112, col 6 to line 121, col 97 of module Reducer>
+/\ att = [ o2 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  c1 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  rv |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  neon |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0] ]
+/\ ag = [ o2 |-> [st |-> "queued", ep |-> 0, cr |-> FALSE],
+  c1 |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
+  rv |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
+  neon |-> [st |-> "running", ep |-> 0, cr |-> FALSE] ]
+/\ steer = [o2 |-> "none", c1 |-> "none", rv |-> "none", neon |-> "none"]
+/\ dagJ = [dagr |-> FALSE, dagc |-> FALSE]
+/\ free = 135
+/\ holders = {"neon"}
+/\ res = [ o2 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 20],
+  c1 |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
+  rv |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
+  neon |-> [st |-> "open", charged |-> 0, src |-> "free", held |-> 80] ]
+/\ mail = [o2 |-> FALSE, c1 |-> FALSE, rv |-> FALSE, neon |-> FALSE]
+/\ lastEv = [base |-> "ss0", kind |-> "requestSpawn", agent |-> "o2"]
+/\ st = [ d |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  a |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  b |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  c |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  dagr |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  dagc |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ] ]
+/\ halted = "none"
+/\ revoked = FALSE
+/\ base = [c1 |-> "none"]
+/\ spent = 0
+/\ ws = [c |-> <<>>, root |-> <<>>]
+/\ reserve = 5
+/\ judg = {}
+
+State 3: <Spawn("rv") line 112, col 6 to line 121, col 97 of module Reducer>
+/\ att = [ o2 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  c1 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  rv |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  neon |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0] ]
+/\ ag = [ o2 |-> [st |-> "queued", ep |-> 0, cr |-> FALSE],
+  c1 |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
+  rv |-> [st |-> "queued", ep |-> 0, cr |-> FALSE],
+  neon |-> [st |-> "running", ep |-> 0, cr |-> FALSE] ]
+/\ steer = [o2 |-> "none", c1 |-> "none", rv |-> "none", neon |-> "none"]
+/\ dagJ = [dagr |-> FALSE, dagc |-> FALSE]
+/\ free = 135
+/\ holders = {"neon"}
+/\ res = [ o2 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 20],
+  c1 |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
+  rv |-> [st |-> "open", charged |-> 0, src |-> "reserve", held |-> 5],
+  neon |-> [st |-> "open", charged |-> 0, src |-> "free", held |-> 80] ]
+/\ mail = [o2 |-> FALSE, c1 |-> FALSE, rv |-> FALSE, neon |-> FALSE]
+/\ lastEv = [base |-> "ss0", kind |-> "requestSpawn", agent |-> "rv"]
+/\ st = [ d |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  a |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  b |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  c |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  dagr |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  dagc |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ] ]
+/\ halted = "none"
+/\ revoked = FALSE
+/\ base = [c1 |-> "none"]
+/\ spent = 0
+/\ ws = [c |-> <<>>, root |-> <<>>]
+/\ reserve = 0
+/\ judg = {}
+
+State 4: <Dispatch("o2") line 124, col 3 to line 129, col 99 of module Reducer>
+/\ att = [ o2 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  c1 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  rv |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  neon |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0] ]
+/\ ag = [ o2 |-> [st |-> "running", ep |-> 0, cr |-> FALSE],
+  c1 |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
+  rv |-> [st |-> "queued", ep |-> 0, cr |-> FALSE],
+  neon |-> [st |-> "running", ep |-> 0, cr |-> FALSE] ]
+/\ steer = [o2 |-> "none", c1 |-> "none", rv |-> "none", neon |-> "none"]
+/\ dagJ = [dagr |-> FALSE, dagc |-> FALSE]
+/\ free = 135
+/\ holders = {"o2", "neon"}
+/\ res = [ o2 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 20],
+  c1 |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
+  rv |-> [st |-> "open", charged |-> 0, src |-> "reserve", held |-> 5],
+  neon |-> [st |-> "open", charged |-> 0, src |-> "free", held |-> 80] ]
+/\ mail = [o2 |-> FALSE, c1 |-> FALSE, rv |-> FALSE, neon |-> FALSE]
+/\ lastEv = [kind |-> "dispatch", agent |-> "o2"]
+/\ st = [ d |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  a |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  b |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  c |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  dagr |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  dagc |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ] ]
+/\ halted = "none"
+/\ revoked = FALSE
+/\ base = [c1 |-> "none"]
+/\ spent = 0
+/\ ws = [c |-> <<>>, root |-> <<>>]
+/\ reserve = 0
+/\ judg = {}
+
+State 5: <Spawn("c1") line 112, col 6 to line 121, col 97 of module Reducer>
+/\ att = [ o2 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  c1 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  rv |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  neon |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0] ]
+/\ ag = [ o2 |-> [st |-> "running", ep |-> 0, cr |-> FALSE],
+  c1 |-> [st |-> "queued", ep |-> 0, cr |-> FALSE],
+  rv |-> [st |-> "queued", ep |-> 0, cr |-> FALSE],
+  neon |-> [st |-> "running", ep |-> 0, cr |-> FALSE] ]
+/\ steer = [o2 |-> "none", c1 |-> "none", rv |-> "none", neon |-> "none"]
+/\ dagJ = [dagr |-> FALSE, dagc |-> FALSE]
+/\ free = 135
+/\ holders = {"o2", "neon"}
+/\ res = [ o2 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 12],
+  c1 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 8],
+  rv |-> [st |-> "open", charged |-> 0, src |-> "reserve", held |-> 5],
+  neon |-> [st |-> "open", charged |-> 0, src |-> "free", held |-> 80] ]
+/\ mail = [o2 |-> FALSE, c1 |-> FALSE, rv |-> FALSE, neon |-> FALSE]
+/\ lastEv = [base |-> "ss0", kind |-> "requestSpawn", agent |-> "c1"]
+/\ st = [ d |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  a |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  b |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  c |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  dagr |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  dagc |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ] ]
+/\ halted = "none"
+/\ revoked = FALSE
+/\ base = [c1 |-> "ss0"]
+/\ spent = 0
+/\ ws = [c |-> <<>>, root |-> <<>>]
+/\ reserve = 0
+/\ judg = {}
+
+State 6: <Dispatch("c1") line 124, col 3 to line 129, col 99 of module Reducer>
+/\ att = [ o2 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  c1 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  rv |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
+  neon |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0] ]
+/\ ag = [ o2 |-> [st |-> "running", ep |-> 0, cr |-> FALSE],
+  c1 |-> [st |-> "running", ep |-> 0, cr |-> FALSE],
+  rv |-> [st |-> "queued", ep |-> 0, cr |-> FALSE],
+  neon |-> [st |-> "running", ep |-> 0, cr |-> FALSE] ]
+/\ steer = [o2 |-> "none", c1 |-> "none", rv |-> "none", neon |-> "none"]
+/\ dagJ = [dagr |-> FALSE, dagc |-> FALSE]
+/\ free = 135
+/\ holders = {"o2", "c1", "neon"}
+/\ res = [ o2 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 12],
+  c1 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 8],
+  rv |-> [st |-> "open", charged |-> 0, src |-> "reserve", held |-> 5],
+  neon |-> [st |-> "open", charged |-> 0, src |-> "free", held |-> 80] ]
+/\ mail = [o2 |-> FALSE, c1 |-> FALSE, rv |-> FALSE, neon |-> FALSE]
+/\ lastEv = [kind |-> "dispatch", agent |-> "c1"]
+/\ st = [ d |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  a |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  b |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  c |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  dagr |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ],
+  dagc |->
+      [ ig |-> FALSE,
+        batt |-> "none",
+        inv |-> "none",
+        acc |-> FALSE,
+        bj |-> [n |-> "none", att |-> "none", v |-> "none"] ] ]
+/\ halted = "none"
+/\ revoked = FALSE
+/\ base = [c1 |-> "ss0"]
+/\ spent = 0
+/\ ws = [c |-> <<>>, root |-> <<>>]
+/\ reserve = 0
+/\ judg = {}
+
+"CounterExample written: ../../evidence/FV06/traces/W_SlotsFull.json"
+710 states generated, 352 distinct states found, 234 states left on queue.
+The depth of the complete state graph search is 6.
+Finished in 04s at (2026-12-08 01:03:50)

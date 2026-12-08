@@ -1,0 +1,22 @@
+# FV06 Lean build, 2026-12-08T00:43:12Z
+# toolchain: leanprover/lean4:v4.36.0
+# command: rm -rf .lake && /home/ubuntu/.elan/bin/lake build -v
+
+✔ [0/4] Ran job computation
+✔ [1/4] Ran budget:extraDep
+ℹ [2/4] Built Budget (1.5s)
+trace: .> LEAN_PATH=/home/ubuntu/code/coding-agent/fv-prototype/.claude/worktrees/agent-a9ceae83b858c0c6b/formal/lean/.lake/build/lib/lean /home/ubuntu/.elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /home/ubuntu/code/coding-agent/fv-prototype/.claude/worktrees/agent-a9ceae83b858c0c6b/formal/lean/Budget.lean -o /home/ubuntu/code/coding-agent/fv-prototype/.claude/worktrees/agent-a9ceae83b858c0c6b/formal/lean/.lake/build/lib/lean/Budget.olean -i /home/ubuntu/code/coding-agent/fv-prototype/.claude/worktrees/agent-a9ceae83b858c0c6b/formal/lean/.lake/build/lib/lean/Budget.ilean -c /home/ubuntu/code/coding-agent/fv-prototype/.claude/worktrees/agent-a9ceae83b858c0c6b/formal/lean/.lake/build/ir/Budget.c --setup /home/ubuntu/code/coding-agent/fv-prototype/.claude/worktrees/agent-a9ceae83b858c0c6b/formal/lean/.lake/build/ir/Budget.setup.json --json
+info: Budget.lean:583:0: 'Budget.step_preserves' depends on axioms: [propext, Quot.sound]
+info: Budget.lean:584:0: 'Budget.step_conserves' depends on axioms: [propext, Quot.sound]
+info: Budget.lean:585:0: 'Budget.reachable_refund_exact' depends on axioms: [propext, Quot.sound]
+info: Budget.lean:586:0: 'Budget.reachable_I09_6' depends on axioms: [propext, Quot.sound]
+info: Budget.lean:587:0: 'Budget.reachable_conserves' depends on axioms: [propext, Quot.sound]
+✔ [3/4] Ran Budget:irArts
+✔ [4/4] Ran budget/Budget:default
+Build completed successfully (4 jobs).
+
+# exit status of lake build: 0
+
+# grep -nwE 'sorry|admit|axiom|native_decide' *.lean
+# (-w: the word 'axioms' in '#print axioms' does not match 'axiom')
+(no hits)

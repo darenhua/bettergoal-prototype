@@ -15,7 +15,9 @@
     "fv04:scenarios": "tsx scripts/fv04-scenarios.ts",
     "scenario": "tsx scripts/scenario.ts",
     "verify:quick": "npm run typecheck && npm test && npm run fv04:scenarios -- --quick && npm run fv04:diff && npm run fv05:props -- --quick",
-    "fv05:props": "tsx scripts/fv05-props.ts"
+    "fv05:props": "tsx scripts/fv05-props.ts",
+    "fv06:tlc": "tsx scripts/fv06-tlc.ts",
+    "fv06:replay": "tsx scripts/fv06-replay.ts && tsx scripts/fv06-coverage.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

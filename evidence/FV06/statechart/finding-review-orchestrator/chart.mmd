@@ -1,0 +1,29 @@
+---
+title: "Review reserve funding a review-purpose orchestrator (D-FV06-1)"
+---
+stateDiagram-v2
+  state "Legend" as legend {
+    lg0: ok
+    lg1: suspect
+    lg2: Breaks I09_7
+    lg3: Path to the I09_7 bug
+  }
+  class lg0 blue
+  class lg1 orange
+  class lg2 breaks
+  class lg3 bugPath
+  s0: Reserve untouched
+  s1: Orchestrator funded by the reserve
+  s2: Child carved from reserve-funded escrow
+  [*] --> s0
+  s0 --> s1: the root spawns a review-purpose orchestrator
+  s1 --> s1: the controller dispatches it
+  s1 --> s2: the orchestrator spawns a work child
+  classDef breaks fill:#ffecee,stroke:#e72e3b,stroke-width:2.5px,color:#cd2834
+  class s0 blue
+  class s0 bugPath
+  class s1 blue
+  class s1 bugPath
+  class s2 orange
+  class s2 breaks
+  class s2 bugPath
