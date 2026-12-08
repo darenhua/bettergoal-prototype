@@ -130,5 +130,5 @@ A step that cannot be expressed with the five actions is emitted as a `finding` 
 ## 5. Acceptance for this prototype (before verification starts)
 
 - `npm run v06:typecheck`, `npm run v06:test` (unit tests per guard: one accept and one near-neighbor reject) and `npm run v06:replay`, which regenerates `replay.json` and fails if any frame has a K-group violation or an unexpected verdict.
-- The dashboard: `v06/viewer/index.html` with D3 v7 vendored. It has three panes as above, a scrubber with chapters, play and pause, and a detail drawer on click. It opens with zero console errors. Screenshots go in `evidence/v06/`.
+- The dashboard (user decision, 2026-12-08): a Vite app in `v06/web/` with a Hono backend via `@hono/vite-dev-server`. The server imports the core (`runReplay` from `v06/export/run.ts`) and the synthetic input `v06/world/replay.json`, folds `reduce` over it, and serves the SSR shell at `/` and the frames at `/api/replay/*` and `/api/frame/:i`. The client renders the D3 panes from those endpoints. It has three panes as above, a scrubber with chapters, play and pause, and a detail drawer on click. It opens with zero console errors. Screenshots go in `evidence/v06/`.
 - A test that every frame's `event` matches the reducer log, and that each frame's projections equal `project(state_i)`.
