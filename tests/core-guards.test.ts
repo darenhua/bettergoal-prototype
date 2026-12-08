@@ -108,6 +108,8 @@ const scenarios: Scenario[] = [
   // contract v3.4 (G1 round 1)
   of("attempt-judged", caseOf("integrate", "missing_required_slot", "an accept that names another attempt")),
   of("sender-running", caseOf("reportDivergence", "agent_not_active", "a queued actor reporting divergence")),
+  // contract v3.5 (FV05): the spawn pin (D107) and the two judgment channels `sheet-scope` now covers (D105, D106)
+  of("spawn-contract-pin", caseOf("requestSpawn", "stale_contract", "an assignment contract that is not the node")),
   // evidence-produced is one half of the DAG commit's evidence check, which `aggregate-independent` also gates, so it is not the only guard that rejects here
   { guard: "evidence-produced", name: "committing the root DAG on the untouched seed head ws:root@1", kills: true,
     pre: () => { const s = spikeIntegrated(); return andThen(s, hjudge(s, { kind: "artifact", ref: { id: "dag:root", v: 2 } }, "sheet:root", "slot:human", "j:dag-seed", { evidence: [{ id: "ws:root", v: 1 }] })); },
@@ -117,6 +119,8 @@ const scenarios: Scenario[] = [
       const s1 = run([ev(s, "recordJudgment", VER, { judgment: judgment({ id: "j:foreign-t", subject: sub, contract: { id: "sheet:spike", v: 1 }, slot: "slot:test", assessor: { kind: "external", source: "test-runner", id: "vitest" }, assessorKey: KEY.vitest, qualification: "q:vitest" }) }), hjudge(s, sub, "sheet:spike", "slot:pref", "j:foreign-p")], { from: s, disabled: off ?? new Set(), collect: true }).final;
       return s1; },
     event: (s) => ev(s, "commit", CTL, { subject: node(2, "n:research"), sheet: "sheet:spike" }) },
+  { guard: "sheet-scope", name: "a submitFeedback answer filed under another node's sheet (D105)", rejects: true, kills: true, pre: () => prefix(14),
+    event: (s) => ev(s, "submitFeedback", ROOT, { review: "rq:dag:root@2/cp:spike", answers: [{ question: "qn:interpretation", judgment: { id: "j:fb-scope", subject: node(2, "n:spike"), contract: { id: "sheet:research", v: 1 }, slot: "slot:pref", assessor: { kind: "external", source: "human", id: "root" }, assessorKey: KEY.human, qualification: "q:human", verdict: "accept", evidence: [], findings: [], reason: "tok:pref" } }] }) },
   of("stale-commit-recheck", caseOf("integrate", "invalid_lifecycle", "integrating a node that is already accepted"), false), // off: stale_base still rejects it
   { guard: "stale-commit-recheck", name: "integrating an attempt under an older contract than the sheet's current version (G0 r4 N-C)", pre: () => refinedPastAttempt("N-C"),
     event: (s) => ev(s, "integrate", CTL, { integration: "ig:x", workspace: "ws:root", node: { dag: { id: "dag:root", v: 2 }, node: "n:spike" }, attempt: "at:spike", sheet: "sheet:spike" }), rejects: true, kills: true },
@@ -149,8 +153,8 @@ const others = (g: GuardId): ReadonlySet<GuardId> => new Set(GUARD_IDS.filter((x
 const signature = (r: { state: State; rejection?: { reason: string } }): string => `${r.rejection?.reason ?? r.state.log.at(-1)!.disposition.kind}|${stateHash(r.state)}`;
 
 describe("guards", () => {
-  it("the contract names 40 guards, every one has a scenario, and every one but no-self-acceptance (D058) has a scenario its mutant dies on", () => {
-    expect(GUARD_IDS).toHaveLength(40);
+  it("the contract names 41 guards, every one has a scenario, and every one but no-self-acceptance (D058) has a scenario its mutant dies on", () => {
+    expect(GUARD_IDS).toHaveLength(41);
     for (const g of GUARD_IDS) expect(scenarios.some((s) => s.guard === g), g).toBe(true);
     for (const g of GUARD_IDS.filter((x) => x !== "no-self-acceptance")) expect(scenarios.some((s) => s.guard === g && s.kills === true), `${g} has no killing scenario`).toBe(true);
     expect(Object.keys(GUARD_INVARIANTS).sort()).toEqual([...GUARD_IDS].sort());

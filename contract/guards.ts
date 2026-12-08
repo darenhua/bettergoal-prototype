@@ -48,11 +48,13 @@ export const GUARD_IDS = [
   // contract v2 (G0 round 2)
   "assessor-stamp", // a judgment's assessor and key are the sender's: verifier key, root human key, reviewer spawn-fixed key
   // contract v3 (G0 round 3)
-  "sheet-scope", // commit, integrate and recordJudgment use the subject's own sheet (sheetOf, contract §6.1); no sheet → malformed
+  "sheet-scope", // commit, integrate and every judgment channel (recordJudgment, a reviewer's submitReturn, a submitFeedback answer) use the subject's own sheet (sheetOf, contract §6.1); no sheet → malformed
   // contract v3.4 (G1 round 1)
   "attempt-judged", // integrate needs an applicable accept naming the integrated attempt on every required slot (D094)
   "sender-running", // only a running actor authors an agent event; queued and waiting actors do no work (D095)
   "evidence-produced", // a DAG's independent evidence is a produced workspace version of its plan, not any version no node listed (D096)
+  // contract v3.5 (FV05)
+  "spawn-contract-pin", // a spawn's assignment.contract is the node's own contract, so an attempt never runs under a stale pin (G0 r5 F2, D107)
 ] as const;
 
 export type GuardId = (typeof GUARD_IDS)[number];
@@ -95,10 +97,11 @@ export const GUARD_INVARIANTS = {
   "trust-evidence": ["I05"],
   "falsify-authority": ["I07"],
   "assessor-stamp": ["I04", "I05"],
-  "sheet-scope": ["I04", "I06"],
+  "sheet-scope": ["I04", "I06", "I13"],
   "attempt-judged": ["I10", "I04"],
   "sender-running": ["I03", "I12"],
   "evidence-produced": ["I13"],
+  "spawn-contract-pin": ["I03"],
 } as const satisfies { readonly [G in GuardId]: readonly InvariantId[] };
 
 /** Guards whose disabled form substitutes a named faulty branch rather than skipping a check. */

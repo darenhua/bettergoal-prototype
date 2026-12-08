@@ -46,6 +46,7 @@ export const CLAUSES = {
   "I03.5": { kind: "state", text: "One reservation per actor and at most one terminal attempt per reservation." },
   "I03.6": { kind: "state", text: "An actor is returned/closed iff its reservation has its single attempt; active actors have none." },
   "I03.7": { kind: "state", text: "Every Spec and DAG version is authored by seed, root or an orchestrator agent (executors and reviewers never plan)." },
+  "I03.8": { kind: "state", text: "Every actor's assignment names a node of its assigned DAG revision, and assignment.contract is that node's contract (contract v3.5, G0 r5 F2): a spawn pins node.contract, so an attempt of a refined sheet cannot be made under a stale pin." },
   "I03.T1": { kind: "transition", text: "An accepted event's actor kind and agent role are permitted for its kind; spawn children and steering targets are the sender's children." },
   "I03.T2": { kind: "transition", text: "An accepted agent-authored event was sent by an actor that was running in the pre-state (contract §8.1 rule 7): a queued or waiting actor does no work until dispatch makes it running." },
   "I04.1": { kind: "state", text: "Every valid accepted subject has a basis whose contract has at least one required slot, and the basis names a judgment for every required slot." },
@@ -63,7 +64,8 @@ export const CLAUSES = {
   "I06.2": { kind: "state", text: "No valid accepted subject relies on a revoked qualification." },
   "I06.3": { kind: "state", text: "A valid accepted subject's basis contract is the current version of its own sheet (sheetOf, contract §6.1): a node's results sheet, a DAG's aggregate sheet, an other artifact's producing node's sheet. A subject with no sheet is never accepted." },
   "I06.4": { kind: "state", text: "A valid accepted subject's basis.deps equals its validity edges (an artifact's dependsOn, an Idea's problem, deps and reuses, a node's prerequisites in the same revision, and the premises: a node's Idea, a DAG's target Spec, a Spec's selected Ideas and assumptions), plus exactly one child-DAG aggregate key for a delegating node, and nothing else." },
-  "I06.T1": { kind: "transition", text: "Every standing a step newly accepts is accepted by a commit or integrate whose ID is basis.event, and was fresh in the pre-state: not invalid, not already valid accepted, current, acceptance dependencies accepted and current, premises not invalid, contract current, qualifications unrevoked, epoch current, base = head, attempt not an observation." },
+  "I06.T1": { kind: "transition", text: "Every standing a step newly accepts is accepted by a commit or integrate whose ID is basis.event, and was fresh in the pre-state: not invalid, not already valid accepted, current, acceptance dependencies accepted and current, premises not invalid, contract current, qualifications unrevoked, epoch current, base = head, attempt not an observation. For an integrate the attempt is also a completed attempt of the payload's node on a work reservation (contract v3.5, G0 r5 F3)." },
+  "I06.T2": { kind: "transition", text: "An accepted commit newly accepts only its payload subject, and an accepted integrate only its node (G0 r3 N4, contract v3.5): a commit of X never also accepts Y." },
   "I07.1": { kind: "state", text: "Every stale subject's cause is in its own basis (a dependency that is invalid or superseded, a qualification it used, or its superseded contract), or, with no basis, an invalid structural dependency; a node is never stale for the supersession of a node in its own DAG revision or of the Idea it realizes: no over-invalidation." },
   "I07.2": { kind: "state", text: "Every falsification names a different, accepted experiment, every authority judgment is an applicable accept on a required slot of that experiment, and the cause cites an invalidated_assumption finding on the exact subject inside one authority judgment." },
   "I07.3": { kind: "state", text: "A hypothesis tested by an experiment node is never accepted by the same event that accepted the experiment." },
@@ -75,6 +77,7 @@ export const CLAUSES = {
   "I08.T1": { kind: "transition", text: "History is append-only: versions, judgments, attempts, snapshots, integrations, qualifications, revocations, ledgers and log keep their prefix; an invalidation is never cleared." },
   "I08.T2": { kind: "transition", text: "A rejected or duplicate event leaves the protected state unchanged." },
   "I08.T3": { kind: "transition", text: "An event whose ID was already processed is recorded as a duplicate." },
+  "I08.T4": { kind: "transition", text: "A review item moves only as contract §8.2 says (contract v3.5): checkpoint sets status collecting and replaces its evidence, tick makes a planned or collecting item due at due <= to ready, raiseQuestion appends one open question and sets blocked, submitFeedback answers open questions (open to answered only) and sets decided when none remain open. No other event changes an item; items are never removed; id, dag, checkpoint, createdBy and due never change; questions are never removed or reordered." },
   "I08.D1": { kind: "deferred", text: "Replaying the log from the seed yields the same canonical state.", reason: "Needs the reducer; checked by FV04 S10 and FV05 replay." },
   "I09.1": { kind: "state", text: "free, reserve, spent and every held/charged amount are non-negative integers." },
   "I09.2": { kind: "state", text: "free + reserve + Σ held(open) + Σ charged = initial." },
@@ -98,6 +101,7 @@ export const CLAUSES = {
   "I11.5": { kind: "state", text: "Actor delegation depth ≤ policy.maxDepth." },
   "I11.6": { kind: "state", text: "halt is set exactly by the halting log entry: the first accepted halt event (its reason, never fuel_exhausted) or the entry that spends the last fuel (fuel_exhausted); every later entry is not accepted and charges 0 fuel." },
   "I11.7": { kind: "state", text: "The halt reason holds mechanically (haltReasonHolds): fuel_exhausted, budget_exhausted, deadline, root_accepted, no_legal_action, blocked_on_human or cancelled, each per contract §8.2." },
+  "I11.8": { kind: "state", text: "A quiet halt (no_legal_action, blocked_on_human) leaves no integrable completed attempt of a workspace-writing node that no judgment names on every required deterministic slot (contract v3.5, G1 r1): stated from attempts and judgments, without the halt frontier, so it cross-checks the frontier's verify row." },
   "I11.T1": { kind: "transition", text: "While not halted, each step strictly decreases remaining fuel and appends exactly one log entry." },
   "I11.T2": { kind: "transition", text: "After halt, a step is never accepted (so I08.T2 keeps the protected state), charges 0 fuel and leaves halt unchanged." },
   "I11.T3": { kind: "transition", text: "An accepted halt's reason holds in the pre-state, before clock = at (cancelled: the actor is root), and the step changes nothing protected except clock = at and appending its one halted effect to pendingEffects." },
@@ -111,6 +115,7 @@ export const CLAUSES = {
   "I13.3": { kind: "state", text: "Every checkpoint in a current DAG revision has a review-queue item (created at planning)." },
   "I13.4": { kind: "state", text: "At least one basis judgment of a valid accepted DAG d@v cites a produced workspace version: version k ≥ 2 of a Workspace whose producing integration is of a node of d@v or of any revision of a DAG that d@v delegates to, transitively (the seed head, other-artifact versions, the Spec, the DAG, sheets and primitives are not evidence). That it uses its aggregate sheet is I06.3." },
   "I13.5": { kind: "state", text: "Every judgment in a sheet ledger targets that sheet." },
+  "I13.6": { kind: "state", text: "Every recorded judgment's contract.id is sheetOf(subject), whichever event recorded it (recordJudgment, a reviewer's submitReturn, a submitFeedback answer; contract v3.5, contract v3 §18)." },
   "I13.D1": { kind: "deferred", text: "Projected node statuses and Results views match the log.", reason: "Needs projectResults (FV02); compared against the oracle in FV03/FV05." },
 } as const satisfies Readonly<Record<string, ClauseSpec>>;
 
@@ -1087,6 +1092,39 @@ export function invariantViolations(s: State): Violation[] {
     }
   }
 
+  // ---- I03.8 an actor's assignment pins its node's contract (contract v3.5, G0 r5 F2)
+  for (const [aid, a] of entries(s.agents)) {
+    const d = s.artifacts.dag[a.assignment.dag.id]?.[a.assignment.dag.v - 1];
+    const n = d?.content.nodes.find((x) => x.id === a.assignment.node);
+    if (!d || !n || !sameRef(n.contract, a.assignment.contract)) flag("I03.8", `${aid} assigned ${a.assignment.dag.id}@${a.assignment.dag.v}/${a.assignment.node} under ${a.assignment.contract.id}@${a.assignment.contract.v}, not that node's contract`);
+  }
+
+  // ---- I11.8 a quiet halt leaves no unjudged integrable attempt (contract v3.5, G1 r1; independent of haltFrontier)
+  if (s.halt === "no_legal_action" || s.halt === "blocked_on_human") {
+    for (const d of currentDags(s)) {
+      const ws = s.artifacts.workspace[d.content.workspace];
+      const head = ws?.[ws.length - 1]?.content.head;
+      for (const n of d.content.nodes) {
+        if (n.target.allowedWrites.length === 0) continue;
+        const nk = `node:${d.id}@${d.v}/${n.id}`;
+        if (isValidAccepted(s.standing[nk]) || s.standing[nk]?.invalid !== undefined) continue;
+        const sheets = s.artifacts.results[n.results];
+        const cur = sheets?.[sheets.length - 1];
+        if (!cur) continue;
+        const required = cur.content.slots.filter((x) => x.required && x.kind === "deterministic");
+        if (required.length === 0) continue;
+        for (const t of Object.values(s.attempts)) {
+          if (t.node.node !== n.id || t.node.dag.id !== d.id || t.node.dag.v !== d.v || t.outcome !== "completed" || t.disposition !== "work" || s.reservations[t.reservation]?.purpose !== "work") continue;
+          const cand = t.candidateSnapshot ? s.snapshots[t.candidateSnapshot] : undefined;
+          const agent = s.agents[t.agent];
+          if (!cand || cand.parent !== head || !agent || agent.epoch !== t.epoch || !sameRef(t.contract, { id: cur.id, v: cur.v }) || !cand.writeSet.every((w) => n.target.allowedWrites.includes(w))) continue; // not integrable
+          const judged = required.every((slot) => Object.values(s.judgments).some((j) => j.slot === slot.id && j.attempt === t.id && subjectKey(j.subject) === nk && j.contract.id === cur.id && j.contract.v === cur.v));
+          if (!judged) flag("I11.8", `${s.halt} leaves ${t.id} of ${nk} integrable and unjudged on a required deterministic slot`);
+        }
+      }
+    }
+  }
+
   // ---- I13 evidence and projection fidelity
   {
     for (const [sh, l] of entries(s.sheets)) {
@@ -1097,6 +1135,7 @@ export function invariantViolations(s: State): Violation[] {
       }
       for (const jid of l.judgments) if (s.judgments[jid]?.contract.id !== sh) flag("I13.5", `ledger ${sh} judgment ${jid} targets another sheet`);
     }
+    for (const [jid, j] of entries(s.judgments)) if (sheetOf(s, j.subject) !== j.contract.id) flag("I13.6", `${jid} judges ${subjectKey(j.subject)} under ${j.contract.id}, but its sheet is ${sheetOf(s, j.subject) ?? "none"}`);
     for (const [tid, t] of entries(s.attempts)) {
       if (!t.candidateSnapshot) continue;
       const sn = s.snapshots[t.candidateSnapshot];
@@ -1252,7 +1291,48 @@ export function transitionViolations(prev: State, next: State): Violation[] {
         if (t && !sameRef(t.contract, b.contract)) integrationStale = true;
       }
       if (stale || integrationStale) flag("I06.T1", `${e.id} accepted ${k} from a stale pre-state`);
+      // contract v3.5 (G0 r5 F3): the integrated attempt is a completed attempt of the payload's node on a work reservation
+      if (e.kind === "integrate") {
+        const t = prev.attempts[e.payload.attempt];
+        const n = e.payload.node;
+        if (t && t.outcome !== "completed") flag("I06.T1", `${e.id} integrated ${t.id}, whose outcome is ${t.outcome}`);
+        if (t && (t.node.dag.id !== n.dag.id || t.node.dag.v !== n.dag.v || t.node.node !== n.node)) flag("I06.T1", `${e.id} integrated ${t.id}, an attempt of ${t.node.node}, not of ${n.node}`);
+        if (t && prev.reservations[t.reservation]?.purpose !== "work") flag("I06.T1", `${e.id} integrated ${t.id}, whose reservation does not have purpose work`);
+      }
     }
+  }
+
+  // I06.T2 a commit newly accepts only its own subject, an integrate only its node (G0 r3 N4, contract v3.5)
+  if (e.kind === "commit" || e.kind === "integrate") {
+    const own = e.kind === "commit" ? subjectKey(e.payload.subject) : subjectKey({ kind: "node", dag: e.payload.node.dag, node: e.payload.node.node });
+    for (const [k, st] of entries(next.standing)) {
+      if (k === own || !isValidAccepted(st)) continue;
+      const was = prev.standing[k];
+      if (!(isValidAccepted(was) && canonical(was!.basis) === canonical(st.basis))) flag("I06.T2", `${e.id} newly accepted ${k} besides its own subject ${own}`);
+    }
+  }
+
+  // I08.T4 review items move only as §8.2 says (contract v3.5)
+  for (const [id, it] of entries(prev.reviewQueue)) {
+    const n = next.reviewQueue[id];
+    if (n === undefined) { flag("I08.T4", `${e.id} removed review item ${id}`); continue; }
+    if (canonical([it.id, it.dag, it.checkpoint, it.createdBy, it.due]) !== canonical([n.id, n.dag, n.checkpoint, n.createdBy, n.due])) flag("I08.T4", `${e.id} changed the identity or due time of ${id}`);
+    const keptQuestions = n.questions.length >= it.questions.length && it.questions.every((q, i) => {
+      const m = n.questions[i];
+      return m !== undefined && canonical({ ...q, status: 0 }) === canonical({ ...m, status: 0 }) && (q.status === m.status || (q.status === "open" && m.status === "answered"));
+    });
+    if (!keptQuestions) flag("I08.T4", `${e.id} removed, reordered or reopened a question of ${id}`);
+    if (canonical(it) === canonical(n)) continue;
+    const evidenceSame = canonical(it.evidence) === canonical(n.evidence);
+    const added = n.questions.length - it.questions.length;
+    const ok =
+      e.kind === "checkpoint" ? id === `rq:${e.payload.dag.id}@${e.payload.dag.v}/${e.payload.checkpoint}` && n.status === "collecting" && added === 0 && canonical(it.questions) === canonical(n.questions)
+      : e.kind === "tick" ? (it.status === "planned" || it.status === "collecting") && it.due <= e.payload.to && n.status === "ready" && evidenceSame && added === 0 && canonical(it.questions) === canonical(n.questions)
+      : e.kind === "raiseQuestion" ? id === e.payload.review && n.status === "blocked" && evidenceSame && added === 1 && n.questions[n.questions.length - 1]!.id === e.payload.question.id && n.questions[n.questions.length - 1]!.status === "open"
+      : e.kind === "submitFeedback" ? id === e.payload.review && evidenceSame && added === 0 && n.questions.every((q, i) => q.status === it.questions[i]!.status || e.payload.answers.some((a) => a.question === q.id))
+        && n.status === (n.questions.some((q) => q.status === "open") ? it.status : "decided")
+      : false;
+    if (!ok) flag("I08.T4", `${e.id} (${e.kind}) changed review item ${id} (${it.status} to ${n.status}) in a way §8.2 does not give that event`);
   }
 
   // I11.T3 the halting step: its reason held before it, and it changes only the clock and pendingEffects (contract v2, D017)

@@ -1,0 +1,41 @@
+{
+  "runs": 2400,
+  "shards": 8,
+  "perShard": 300,
+  "hostilePerThousand": 220,
+  "seeds": [
+    {
+      "seed": 5050,
+      "numRuns": 300
+    },
+    {
+      "seed": 5051,
+      "numRuns": 300
+    },
+    {
+      "seed": 5052,
+      "numRuns": 300
+    },
+    {
+      "seed": 5053,
+      "numRuns": 300
+    },
+    {
+      "seed": 5054,
+      "numRuns": 300
+    },
+    {
+      "seed": 5055,
+      "numRuns": 300
+    },
+    {
+      "seed": 5056,
+      "numRuns": 300
+    },
+    {
+      "seed": 5057,
+      "numRuns": 300
+    }
+  ],
+  "maxOps": 100
+}

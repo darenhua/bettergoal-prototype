@@ -228,6 +228,8 @@ describe("I13.4 (§6, D096): a produced workspace version of the plan, delegated
   /** dag:root@1 and @2 (@2 delegates to dag:kid); dag:kid@1 delegates to dag:grand, dag:kid@2 does not; dag:other is not delegated. */
   function plan(): M {
     const m = world();
+    // D100: the oracle now asks whether a DAG's target Spec is current, so the hand-built world holds the Spec every real state has
+    put(m, { id: "spec:root", v: 1, kind: "spec", dependsOn: [], content: { selected: {}, assumptions: [] } });
     put(m, dagArt("dag:root", 2, [node("n:e", "sheet:e", ["f.ts"]), node("n:p", "sheet:p", [], "dag:kid")]));
     put(m, dagArt("dag:kid", 1, [node("n:q", "sheet:q", ["f.ts"], "dag:grand")], "sheet:kid", "ws:kid"));
     put(m, dagArt("dag:kid", 2, [node("n:q2", "sheet:q", ["f.ts"])], "sheet:kid", "ws:kid"));

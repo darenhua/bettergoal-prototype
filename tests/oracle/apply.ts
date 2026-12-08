@@ -30,7 +30,8 @@ function drain(m: M, pred: (p: PE) => boolean): void {
 
 function cancelAgent(m: M, id: string, out: PE[]): void {
   const a = m.agents.get(id);
-  if (a === undefined || !isActive(a)) return;
+  // contract §3 choices: an actor is flagged and its `cancelActor` emitted once (D099: every emitter, not only `cancel`)
+  if (a === undefined || !isActive(a) || a.cancelRequested) return;
   m.agents.set(id, { ...a, cancelRequested: true });
   out.push({ kind: "cancelActor", agent: id });
 }
@@ -344,8 +345,15 @@ function applyAccepted(m: M, e: A): void {
       const s = p.subject;
       if (standingOf(m, s) === undefined) addStanding(m, s, "proposed");
       invalidate(m, keyOf(s), { kind: "falsified", cause: { kind: "falsification", experiment: keyOf(p.experiment), authority: p.authority, finding: p.finding }, event: e.id }, e.id);
-      if (s.kind === "problem" || s.kind === "idea" || s.kind === "artifact") {
-        for (const a of m.agents.values()) if (isActive(a) && (m.res.get(a.reservation)?.inputRefs ?? []).some((r) => refKey(r) === refKey(s.ref))) cancelAgent(m, a.id, out);
+      // D103: an actor reads the subject when it is in its reservation's inputs or is what its assignment names (contract v3.5, §8.2 `falsify`)
+      for (const a of m.agents.values()) {
+        if (!isActive(a)) continue;
+        const inputs = (m.res.get(a.reservation)?.inputRefs ?? []).some((r) => s.kind !== "node" && s.kind !== "judgment" && refKey(r) === refKey(s.ref));
+        const named = s.kind === "problem" ? refKey(a.assignment.problem) === refKey(s.ref)
+          : s.kind === "idea" ? refKey(a.assignment.idea) === refKey(s.ref)
+          : s.kind === "artifact" ? refKey(a.assignment.dag) === refKey(s.ref)
+          : s.kind === "node" ? refKey(a.assignment.dag) === refKey(s.dag) && a.assignment.node === s.node : false;
+        if (inputs || named) cancelAgent(m, a.id, out);
       }
       break;
     }

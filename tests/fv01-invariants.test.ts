@@ -168,7 +168,8 @@ const stateCases: StateCase[] = [
     s.standing["node:dag:root@2/n:build"] = { subject: { kind: "node", dag: { id: "dag:root", v: 2 }, node: "n:build" }, tier: "accepted",
       basis: { contract: { id: "sheet:build", v: 1 }, judgments: { "slot:test": "j:build" }, deps: ["node:dag:root@2/n:spike", "idea:i:root@1"], qualifications: ["q:vitest"], event: "ev:auto" } };
   }) },
-  { clause: "I12.3", only: true, why: "obsolete child keeps running unmarked", state: () => mut((s) => { s.agents["ag:neon2"]!.assignment.node = "n:removed"; }) },
+  // also I03.8 (the example moves the agent's pin off its node)
+  { clause: "I12.3", only: false, why: "obsolete child keeps running unmarked", state: () => mut((s) => { s.agents["ag:neon2"]!.assignment.node = "n:removed"; }) },
   { clause: "I12.4", only: true, why: "a waiting actor with nothing to wait for", state: () => mut((s) => { s.agents["ag:neon2"]!.status = "waiting"; s.slots.holders = []; }) },
   { clause: "I13.1", only: true, why: "ledger links an attempt made under another contract", state: () => mut((s) => { s.sheets["sheet:build"]!.attempts.push("at:claude"); }) },
   { clause: "I13.2", only: true, why: "attempt links the wrong base snapshot", state: () => mut((s) => { s.reservations["rs:claude"]!.baseSnapshot = "ss:c0"; }) },
@@ -359,11 +360,13 @@ const stateCases: StateCase[] = [
     delete s.judgments["j:unq"]!.qualification;
     s.qualifications["q:new"] = { id: "q:new", key: { assessor: "neon2", version: 1, scopeTag: "review" }, evidence: [], grantedBy: { kind: "controller" }, judgments: ["j:unq"] };
   }) },
-  { clause: "I05.4", only: true, why: "a controller qualification supported by a qualified reject", state: () => mut((s) => {
+  // also I13.6 (the supporting judgment is filed under a sheet that does not judge its subject)
+  { clause: "I05.4", only: false, why: "a controller qualification supported by a qualified reject", state: () => mut((s) => {
     s.judgments["j:rej"] = { ...clone(s.judgments["j:research"]!), id: "j:rej", verdict: "reject", subject: { kind: "artifact", ref: { id: "art:obs", v: 1 } } };
     s.qualifications["q:new"] = { id: "q:new", key: { assessor: "neon2", version: 1, scopeTag: "review" }, evidence: [], grantedBy: { kind: "controller" }, judgments: ["j:rej"] };
   }) },
-  { clause: "I05.4", only: true, why: "a controller qualification supported by an accept whose qualification is revoked", state: () => mut((s) => {
+  // also I13.6 (as above)
+  { clause: "I05.4", only: false, why: "a controller qualification supported by an accept whose qualification is revoked", state: () => mut((s) => {
     s.qualifications["q:old"] = { id: "q:old", key: { assessor: "old", version: 1, scopeTag: "x" }, evidence: [], grantedBy: { kind: "seed" }, judgments: [] };
     s.revocations["rv:old"] = { id: "rv:old", qualification: "q:old", evidence: [{ id: "ws:root", v: 1 }], judgments: [] };
     s.judgments["j:old"] = { ...clone(s.judgments["j:research"]!), id: "j:old", subject: { kind: "artifact", ref: { id: "art:obs", v: 1 } }, assessorKey: { assessor: "old", version: 1, scopeTag: "x" }, qualification: "q:old" };
@@ -373,7 +376,8 @@ const stateCases: StateCase[] = [
   { clause: "I05.4", only: true, why: "a controller qualification supported only by the root Problem ref, tier proposed (R2-3)", state: () => mut((s) => {
     s.qualifications["q:new2"] = { id: "q:new2", key: { assessor: "claude", version: 1, scopeTag: "review" }, evidence: [{ id: "p:root", v: 1 }], grantedBy: { kind: "controller" }, judgments: [] };
   }) },
-  { clause: "I05.4", only: true, why: "a controller qualification supported by an accept whose qualification has another key", state: () => mut((s) => {
+  // also I13.6 (as above)
+  { clause: "I05.4", only: false, why: "a controller qualification supported by an accept whose qualification has another key", state: () => mut((s) => {
     s.judgments["j:wq"] = { ...clone(s.judgments["j:research"]!), id: "j:wq", subject: { kind: "artifact", ref: { id: "art:obs", v: 1 } }, qualification: "q:vitest" };
     s.qualifications["q:new"] = { id: "q:new", key: { assessor: "neon2", version: 1, scopeTag: "review" }, evidence: [], grantedBy: { kind: "controller" }, judgments: ["j:wq"] };
   }) },
@@ -420,18 +424,23 @@ const stateCases: StateCase[] = [
     delete s.integrations["ig:1"]; s.artifacts.workspace["ws:root"]!.pop();
     delete s.standing[spikeKey]!.basis!.integration; delete s.standing[spikeKey]!.basis!.base;
   }) },
-  { clause: "I06.3", only: true, why: "a node accepted under another node's weaker sheet (P1)", state: () => mut((s) => {
+  // also I13.6 (the judgment filed under the other node's sheet)
+  { clause: "I06.3", only: false, why: "a node accepted under another node's weaker sheet (P1)", state: () => mut((s) => {
     const research = { kind: "node", dag: { id: "dag:root", v: 2 }, node: "n:research" } as const;
     s.judgments["j:wrongsheet"] = { ...clone(s.judgments["j:test"]!), id: "j:wrongsheet", subject: research, contract: { id: "sheet:build", v: 1 }, findings: [] };
     s.sheets["sheet:build"]!.judgments.push("j:wrongsheet");
     s.standing["node:dag:root@2/n:research"]!.basis = { contract: { id: "sheet:build", v: 1 }, judgments: { "slot:test": "j:wrongsheet" }, deps: ["idea:i:root@1"], qualifications: ["q:vitest"], event: "ev:commit-research" };
   }) },
-  { clause: "I06.3", only: true, why: "an artifact authored by an agent whose attempt is on another node is accepted under the lister's sheet (D038)", state: () => from(libAccepted, (s) => {
+  // also I13.6 (as above)
+  { clause: "I06.3", only: false, why: "an artifact authored by an agent whose attempt is on another node is accepted under the lister's sheet (D038)", state: () => from(libAccepted, (s) => {
     s.artifacts.other["art:lib"]![0]!.authoredBy = { kind: "agent", agent: "ag:claude", role: "executor" };
   }) },
-  { clause: "I06.3", only: true, why: "an artifact its author's attempt does not list is accepted", state: () => from(libAccepted, (s) => { s.attempts["at:x"]!.outputRefs = []; }) },
-  { clause: "I06.3", only: true, why: "an artifact only an observation attempt produced is accepted", state: () => from(libAccepted, (s) => { s.attempts["at:x"]!.disposition = "observation"; }) },
-  { clause: "I06.3", only: true, why: "an artifact only a blocked attempt produced is accepted", state: () => from(libAccepted, (s) => { s.attempts["at:x"]!.outcome = "blocked"; }) },
+  // also I13.6 (as above)
+  { clause: "I06.3", only: false, why: "an artifact its author's attempt does not list is accepted", state: () => from(libAccepted, (s) => { s.attempts["at:x"]!.outputRefs = []; }) },
+  // also I13.6 (as above)
+  { clause: "I06.3", only: false, why: "an artifact only an observation attempt produced is accepted", state: () => from(libAccepted, (s) => { s.attempts["at:x"]!.disposition = "observation"; }) },
+  // also I13.6 (as above)
+  { clause: "I06.3", only: false, why: "an artifact only a blocked attempt produced is accepted", state: () => from(libAccepted, (s) => { s.attempts["at:x"]!.outcome = "blocked"; }) },
 ];
 
 const dispatchNeon: Event = { id: "ev:t-dispatch", at: 1, kind: "dispatch", actor: { kind: "controller" }, payload: { agent: "ag:neon" } };
@@ -610,8 +619,48 @@ function integrateCases(): StepCase[] {
       s.snapshots["ss:h"] = { id: "ss:h", workspace: "ws:root", parent: "ss:0", writeSet: [], fingerprint: "fh" };
       s.artifacts.workspace["ws:root"]![0]!.content.head = "ss:h";
     })) },
+    // contract v3.5 (G0 r5 F3): the three conjuncts the integrate row needs beside freshness
+    { clause: "I06.T1", why: "integrate accepts an attempt whose outcome is not completed (G0 r5 F3)", step: () => integrate(before((s) => { s.attempts["at:claude"]!.outcome = "partial"; })) },
+    { clause: "I06.T1", why: "integrate accepts an attempt of another node than the payload's (G0 r5 F3)", step: () => integrate(before((s) => { s.attempts["at:claude"]!.node = { dag: { id: "dag:root", v: 2 }, node: "n:build" }; })) },
+    { clause: "I06.T1", why: "integrate accepts an attempt whose reservation has purpose review (G0 r5 F3)", step: () => integrate(before((s) => { s.reservations["rs:claude"]!.purpose = "review"; })) },
   ];
 }
+
+// ---- contract v3.5 (FV05): clauses added from the carry-forward rows
+const reviewItemId = Object.keys(populatedState.reviewQueue)[0]! as keyof typeof populatedState.reviewQueue;
+stateCases.push(
+  { clause: "I03.8", only: true, why: "an actor's assignment pins a contract version its node does not carry (G0 r5 F2)", state: () => mut((s) => { const cur = s.agents["ag:claude"]!.assignment.contract.id; s.agents["ag:claude"]!.assignment.contract = { id: (Object.keys(s.artifacts.results) as `sheet:${string}`[]).find((id) => id !== cur)!, v: 1 }; }) },
+  { clause: "I03.8", only: true, why: "an actor's assignment names a node its DAG revision does not have", state: () => mut((s) => { s.agents["ag:claude"]!.assignment.node = "n:ghost"; }) },
+  { clause: "I13.6", only: true, why: "a judgment of a Problem is filed under a sheet (no subject but a node, a DAG or a produced artifact has one)", state: () => mut((s) => {
+    const j = { ...clone(s.judgments["j:test"]!), id: "j:p" as const, subject: { kind: "problem" as const, ref: { id: "p:root" as const, v: 1 } } };
+    s.judgments["j:p"] = j;
+    s.sheets[j.contract.id]!.judgments.push("j:p");
+  }) },
+  { clause: "I13.6", only: true, why: "a judgment of one node is filed under another node's sheet and sits in that sheet's ledger", state: () => mut((s) => {
+    const j = { ...clone(s.judgments["j:test"]!), id: "j:w" as const, contract: { id: "sheet:build" as const, v: 1 } };
+    s.judgments["j:w"] = j;
+    s.sheets["sheet:build"]!.judgments.push("j:w");
+  }) },
+  // also I11.7: with an actor still active the halt does not hold; the clause under test is the unjudged integrable attempt
+  { clause: "I11.8", only: false, why: "a quiet halt leaves a completed attempt of the spike integrable and judged by nobody", state: () => halted(mut((s) => {
+    delete s.standing[spikeKey]; delete s.integrations["ig:1"]; s.artifacts.workspace["ws:root"]!.pop();
+    for (const j of Object.values(s.judgments)) delete (j as { attempt?: string }).attempt;
+  }), "no_legal_action") },
+);
+stepCases.push(
+  { clause: "I06.T2", why: "a commit of one DAG also newly accepts an unrelated artifact (G0 r3 N4, P3)", step: () => {
+    const other = Object.entries(populatedState.standing).find(([k, st]) => k !== "artifact:dag:child@1" && st.tier === "accepted" && st.invalid === undefined)![0];
+    const prev = mut((s) => { delete s.standing["artifact:dag:child@1"]; delete s.standing[other]; });
+    const e: Event = { id: "ev:commit-child", at: 130, kind: "commit", actor: { kind: "controller" }, payload: { subject: { kind: "artifact", ref: { id: "dag:child", v: 1 } }, sheet: "sheet:child" } };
+    return [prev, stepTo(prev, e, { kind: "accepted" }, 2, (n) => { n.standing["artifact:dag:child@1"] = clone(populatedState.standing["artifact:dag:child@1"]!); n.standing[other] = clone(populatedState.standing[other]!); })];
+  } },
+  { clause: "I08.T4", why: "a dispatch rewrites a review item's evidence", step: () => [populatedState, stepTo(populatedState, dispatchNeon, { kind: "accepted" }, 1, (n) => { n.reviewQueue[reviewItemId]!.evidence = [{ id: "spec:root", v: 1 }]; })] },
+  { clause: "I08.T4", why: "a settle turns a planned or blocked item decided", step: () => {
+    const e: Event = { id: "ev:t-settle", at: 130, kind: "settle", actor: { kind: "controller" }, payload: { reservation: "rs:claude" } };
+    return [populatedState, stepTo(populatedState, e, { kind: "accepted" }, 1, (n) => { n.reviewQueue[reviewItemId]!.status = populatedState.reviewQueue[reviewItemId]!.status === "decided" ? "planned" : "decided"; })];
+  } },
+  { clause: "I08.T4", why: "a dispatch removes a review item", step: () => [populatedState, stepTo(populatedState, dispatchNeon, { kind: "accepted" }, 1, (n) => { delete n.reviewQueue[reviewItemId]; })] },
+);
 
 describe("FV01 valid states pass every predicate", () => {
   it("seed state has no violation", () => expect(invariantViolations(seedState)).toEqual([]));

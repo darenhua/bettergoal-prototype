@@ -9,7 +9,7 @@
 import type { Event } from "../../contract/index.js";
 import {
   type Aggregate, type M, ACTIVE, acceptanceDeps, aggregate, childAggregate, contractPin, descendants, dagAt,
-  acceptsNaming, applicable, hasIndependentAccept, isActive, isCurrent, isInvalid, keyListed, latestV, nodeAt, refExists, sheetAt, sheetLatest, sheetOf,
+  acceptsNaming, applicable, hasIndependentAccept, isActive, isCurrent, isInvalid, keyListed, latestV, premises, nodeAt, refExists, sheetAt, sheetLatest, sheetOf,
   standingOf, subjectExists, validAccepted,
 } from "./model.js";
 import { AUTHOR_KINDS, FUEL, ROLES_FOR, type Reason, keyOf, refKey, stable } from "./tables.js";
@@ -32,11 +32,11 @@ type T = "int" | "str" | "obj" | "arr" | "ref" | "tok" | `id:${string}` | `enum:
 const SHAPE: Record<string, Record<string, T>> = {
   seed: { problem: "obj", idea: "obj", spec: "obj", dag: "obj", workspace: "obj", rootSnapshot: "obj", results: "arr", trust: "obj", qualifications: "arr", policy: "obj", budget: "obj", fuel: "int", slots: "int", rootAgent: "obj", rootEnvelope: "int" },
   proposeProblem: { problem: "obj" },
-  proposeIdea: { idea: "obj", evidence: "arr", reason: "str" },
+  proposeIdea: { idea: "obj", evidence: "arr", reason: "enum:complexity|evidence_insufficient|falsified|unqualified|ambiguous_intent|transient|conflict|authorized_alternative|new_evidence|root_directive" },
   selectIdea: { spec: "id:spec:", next: "obj" },
-  decompose: { idea: "ref", diagnosis: "str", evidence: "arr", induced: "arr", nextIdea: "obj" },
-  refine: { target: "ref", next: "obj", evidence: "arr", reason: "str" },
-  proposePlan: { dag: "obj", results: "arr", evidence: "arr", reason: "str" },
+  decompose: { idea: "ref", diagnosis: "enum:complexity|evidence_insufficient|falsified|unqualified|ambiguous_intent|transient|conflict", evidence: "arr", induced: "arr", nextIdea: "obj" },
+  refine: { target: "ref", next: "obj", evidence: "arr", reason: "enum:complexity|evidence_insufficient|falsified|unqualified|ambiguous_intent|transient|conflict|authorized_alternative|new_evidence|root_directive" },
+  proposePlan: { dag: "obj", results: "arr", evidence: "arr", reason: "enum:complexity|evidence_insufficient|falsified|unqualified|ambiguous_intent|transient|conflict|authorized_alternative|new_evidence|root_directive" },
   requestSpawn: { child: "id:ag:", role: "enum:orchestrator|executor|reviewer", assignment: "obj", reservation: "id:rs:", purpose: "enum:work|review", envelope: "int", deadline: "int", inputRefs: "arr", baseSnapshot: "id:ss:" },
   checkpoint: { dag: "ref", checkpoint: "id:cp:", artifacts: "arr", evidence: "arr" },
   reportDivergence: { finding: "obj" },
@@ -52,7 +52,7 @@ const SHAPE: Record<string, Record<string, T>> = {
   qualify: { qualification: "obj" },
   revoke: { revocation: "obj" },
   settle: { reservation: "id:rs:" },
-  cancel: { agent: "id:ag:", reason: "str" },
+  cancel: { agent: "id:ag:", reason: "enum:complexity|evidence_insufficient|falsified|unqualified|ambiguous_intent|transient|conflict|authorized_alternative|new_evidence|root_directive" },
   fail: { reservation: "id:rs:", failure: "enum:adapter_error|malformed_output|timeout" },
   tick: { to: "int" },
   raiseQuestion: { review: "id:rq:", question: "obj" },
@@ -143,7 +143,15 @@ function judgmentsOf(e: any): any[] {
 const attemptWellFormed = (j: unknown): boolean => !isObj(j) || j.attempt === undefined || (typeof j.attempt === "string" && j.attempt.startsWith("at:") && j.attempt.length > 3);
 
 /** §8.1 rule 8 (v3.4, D094): a judgment's `attempt`, when present, names an attempt already in the pre-state, whichever event carries the judgment. */
-const attemptMissing = (m: M, e: any): boolean => judgmentsOf(e).some((j) => isObj(j) && typeof j.attempt === "string" && !m.attempts.has(j.attempt));
+/**
+ * §8.1 rule 8 for the judgments an event carries (recordJudgment, a reviewer's submitReturn, a submitFeedback answer): the attempt it names, its
+ * pinned `contract`, its `qualification` (D102), and each finding's `target` and `evidence` must exist. `subject` and `evidence` are checked beside it.
+ */
+const judgmentRefMissing = (m: M, e: any): boolean => judgmentsOf(e).some((j) => isObj(j) && (
+  (typeof j.attempt === "string" && !m.attempts.has(j.attempt)) ||
+  (isRef(j.contract) && !refExists(m, j.contract as never)) ||
+  (typeof j.qualification === "string" && !m.quals.has(j.qualification)) ||
+  (Array.isArray(j.findings) && j.findings.some((f: any) => isObj(f) && ((isObj(f.target) && !subjectExists(m, f.target as any)) || (Array.isArray(f.evidence) && evidenceMissing(m, f.evidence)))))));
 
 /** §6: the assessor and key a judgment must carry, given the sender. */
 function judgmentStampBad(m: M, e: any, j: any): boolean {
@@ -281,6 +289,9 @@ function sheetChecksFor(m: M, s: A, sheet: string, kind: "commit" | "integrate")
 /** Acceptance-dependency checks shared by commit and integrate (the checks marked v3 in §8.2). */
 function depsFail(m: M, s: any): Reason | undefined {
   for (const d of acceptanceDeps(m, s)) if (!(validAccepted(m, d) && isCurrent(m, d))) return "stale_dependency";
+  // D100: a premise (a node's Idea, a DAG's target Spec, a Spec's selections) is a dependency too: it must not be invalid, and a DAG's target Spec must also be current
+  const isDag = s.kind === "artifact" && s.ref.id.startsWith("dag:");
+  for (const p of premises(m, s)) if (isInvalid(m, p) || (isDag && p.kind === "artifact" && !isCurrent(m, p))) return "stale_dependency";
   const agg = childAggregate(m, s);
   if (s.kind === "node" && nodeAt(m, s.dag, s.node)?.childDag !== undefined && (agg === undefined || !validAccepted(m, agg))) return "stale_dependency";
   return undefined;
@@ -686,7 +697,7 @@ const KIND: Record<string, Check[]> = {
     // v3.4, D095: the D064 rule on a waiting sender is gone; a waiting sender is refused by rule 7.
   ],
   submitReturn: [
-    (m, e: A) => bad(!m.res.has(e.payload.reservation) || (e.payload.judgments as A[]).some((j) => evidenceMissing(m, j.evidence ?? [])) || attemptMissing(m, e), "unknown_ref"),
+    (m, e: A) => bad(!m.res.has(e.payload.reservation) || (e.payload.judgments as A[]).some((j) => evidenceMissing(m, j.evidence ?? [])) || judgmentRefMissing(m, e), "unknown_ref"),
     (m, e: A) => { const r = m.res.get(e.payload.reservation)!; return bad(r.actor !== e.actor.agent || r.state !== "open", "reservation_settled"); },
     (m, e: A) => bad([...m.attempts.values()].some((t) => t.reservation === e.payload.reservation), "duplicate_return"),
     (m, e: A) => bad(e.payload.actual > m.res.get(e.payload.reservation)!.held, "overrun"),
@@ -698,6 +709,7 @@ const KIND: Record<string, Check[]> = {
       if (a.role !== "reviewer" || a.reviews === undefined) return "role_not_permitted";
       return bad(js.some((j) => stable(j.subject) !== stable(a.reviews!.target) || refKey(j.contract) !== refKey(a.assignment.contract)), "role_not_permitted");
     },
+    (m, e: A) => bad((e.payload.judgments as any[]).some((j) => sheetOf(m, j.subject) !== j.contract.id), "malformed_payload"), // D106 (contract v3.5): every judgment channel files under sheetOf(subject)
     (m, e: A) => bad((e.payload.judgments as any[]).length > 0 && (e.payload.judgments as any[]).some((j) => vetoOnAccepted(m, j)), "invalid_lifecycle"), // D080
     (m, e: A) => {
       const a = agentOf(m, e)!;
@@ -715,7 +727,7 @@ const KIND: Record<string, Check[]> = {
     (m, e: A) => artifactsBad(m, e.payload.artifacts), // D052
   ],
   recordJudgment: [
-    (m, e: A) => bad(!subjectExists(m, e.payload.judgment.subject) || evidenceMissing(m, e.payload.judgment.evidence) || attemptMissing(m, e), "unknown_ref"),
+    (m, e: A) => bad(!subjectExists(m, e.payload.judgment.subject) || evidenceMissing(m, e.payload.judgment.evidence) || judgmentRefMissing(m, e), "unknown_ref"),
     (m, e: A) => bad(sheetOf(m, e.payload.judgment.subject) !== e.payload.judgment.contract.id, "malformed_payload"),
     // D061: an applicable reject or uncertain on a required slot of a valid accepted subject, under its basis contract
     (m, e: A) => {
@@ -782,11 +794,12 @@ const KIND: Record<string, Check[]> = {
     (m, e: A) => bad(m.items.get(e.payload.review)!.status === "decided", "invalid_lifecycle"),
   ],
   submitFeedback: [
-    (m, e: A) => bad(!m.items.has(e.payload.review) || attemptMissing(m, e), "unknown_ref"),
+    (m, e: A) => bad(!m.items.has(e.payload.review) || judgmentRefMissing(m, e), "unknown_ref"),
     (m, e: A) => {
       const it = m.items.get(e.payload.review)!;
       return bad(e.payload.answers.some((a: A) => !it.questions.some((q) => q.id === a.question && q.status === "open")), "invalid_lifecycle");
     },
+    (m, e: A) => bad(e.payload.answers.some((a: A) => sheetOf(m, a.judgment.subject) !== a.judgment.contract.id), "malformed_payload"), // D105 (contract v3.5)
     (m, e: A) => bad(e.payload.answers.some((a: A) => vetoOnAccepted(m, a.judgment)), "invalid_lifecycle"), // D080
   ],
   halt: [
@@ -830,7 +843,7 @@ export const COVERAGE: Record<string, { modelled: readonly Reason[]; abstains: r
   reportDivergence: { modelled: ["invalid_lifecycle"], abstains: [] },
   proposeSteering: { modelled: ["unknown_ref", "not_parent", "agent_not_active", "stale_contract"], abstains: [] },
   ackSteering: { modelled: ["unknown_ref", "invalid_lifecycle"], abstains: [] },
-  submitReturn: { modelled: ["unknown_ref", "reservation_settled", "duplicate_return", "overrun", "reviewer_write", "role_not_permitted", "self_judgment", "snapshot_lineage"], abstains: [] },
+  submitReturn: { modelled: ["unknown_ref", "reservation_settled", "duplicate_return", "overrun", "reviewer_write", "role_not_permitted", "self_judgment", "snapshot_lineage", "malformed_payload"], abstains: [] },
   recordJudgment: { modelled: ["unknown_ref", "malformed_payload", "self_judgment"], abstains: [] },
   commit: { modelled: ["unknown_ref", "invalid_lifecycle", "stale_version", "malformed_payload", "stale_contract", "empty_contract", "stale_dependency", "missing_required_slot", "required_uncertain", "required_unqualified"], abstains: [] },
   integrate: { modelled: ["unknown_ref", "invalid_lifecycle", "stale_version", "stale_epoch", "stale_base", "write_outside_target", "malformed_payload", "stale_contract", "empty_contract", "stale_dependency", "missing_required_slot", "required_uncertain", "required_unqualified"], abstains: [] },
@@ -842,7 +855,7 @@ export const COVERAGE: Record<string, { modelled: readonly Reason[]; abstains: r
   fail: { modelled: ["unknown_ref", "duplicate_return"], abstains: [] },
   tick: { modelled: ["malformed_payload"], abstains: [] },
   raiseQuestion: { modelled: ["unknown_ref", "invalid_lifecycle"], abstains: [] },
-  submitFeedback: { modelled: ["unknown_ref", "invalid_lifecycle", "self_judgment"], abstains: [] },
+  submitFeedback: { modelled: ["unknown_ref", "invalid_lifecycle", "self_judgment", "malformed_payload"], abstains: [] },
   halt: { modelled: ["malformed_payload", "invalid_lifecycle"], abstains: [] },
 };
 

@@ -191,6 +191,19 @@ const muts = [
   [I, "Z12 acceptsAttempt: an accept of any attempt counts", "j.verdict === \"accept\" && j.attempt === attemptId && applicable(", "j.verdict === \"accept\" && j.attempt !== undefined && applicable("],
   [I, "Z13 acceptsAttempt: the accept need not be applicable", "j.verdict === \"accept\" && j.attempt === attemptId && applicable(s, j, slot, revoked) && ", "j.verdict === \"accept\" && j.attempt === attemptId && "],
   [I, "Z14 acceptsAttempt: the work's own author may judge it", "applicable(s, j, slot, revoked) && !(j.assessor.kind === \"agent\" && authors.has(j.assessor.agent))));\n}", "applicable(s, j, slot, revoked)));\n}"],
+  // contract v3.5 (FV05): I03.8, I06.T2, the three integrate conjuncts of I06.T1, I08.T4, I11.8, I13.6
+  [I, "P01 I03.8 the node must exist in the pinned revision", "if (!d || !n || !sameRef(n.contract, a.assignment.contract)) flag(\"I03.8\"", "if (!sameRef(n?.contract ?? a.assignment.contract, a.assignment.contract)) flag(\"I03.8\""],
+  [I, "P02 I03.8 the pin need not be the node's contract", "if (!d || !n || !sameRef(n.contract, a.assignment.contract)) flag(\"I03.8\"", "if (!d || !n) flag(\"I03.8\""],
+  [I, "P03 I06.T1 integrate: the attempt need not be completed", "if (t && t.outcome !== \"completed\") flag(", "if (false) flag("],
+  [I, "P04 I06.T1 integrate: the attempt may be another node's", "if (t && (t.node.dag.id !== n.dag.id || t.node.dag.v !== n.dag.v || t.node.node !== n.node)) flag(", "if (false) flag("],
+  [I, "P05 I06.T1 integrate: the reservation need not be work", "if (t && prev.reservations[t.reservation]?.purpose !== \"work\") flag(", "if (false) flag("],
+  [I, "P06 I06.T2 a commit may accept other subjects", "if (!(isValidAccepted(was) && canonical(was!.basis) === canonical(st.basis))) flag(\"I06.T2\"", "if (false) flag(\"I06.T2\""],
+  [I, "P07 I08.T4 an item may vanish", "if (n === undefined) { flag(\"I08.T4\"", "if (n === undefined) { void ((\"I08.T4\") as string); if (false) flag(\"I08.T4\""],
+  [I, "P08 I08.T4 questions may be rewritten", "if (!keptQuestions) flag(\"I08.T4\"", "if (false) flag(\"I08.T4\""],
+  [I, "P09 I08.T4 any event may change an item", "if (!ok) flag(\"I08.T4\"", "if (false) flag(\"I08.T4\""],
+  [I, "P10 I11.8 judged by any judgment, not one naming the attempt", "j.slot === slot.id && j.attempt === t.id && subjectKey(j.subject) === nk", "j.slot === slot.id && subjectKey(j.subject) === nk"],
+  [I, "P11 I11.8 dropped", "if (!judged) flag(\"I11.8\"", "if (false) flag(\"I11.8\""],
+  [I, "P12 I13.6 judgments need not be filed under their subject's sheet", "if (sheetOf(s, j.subject) !== j.contract.id) flag(\"I13.6\"", "if (false) flag(\"I13.6\""],
 ];
 const args = process.argv.slice(2);
 const check = args.includes("--check");

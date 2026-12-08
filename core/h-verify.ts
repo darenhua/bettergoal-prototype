@@ -26,10 +26,15 @@ export function vetoesAccepted(c: Ctx, j: Judgment): boolean {
   return isValidAccepted(b) && b!.basis !== undefined && sameRef(b!.basis.contract, j.contract) && slot?.required === true && applicable(c.s, j, slot, revokedSet(c.s));
 }
 
+/**
+ * D105, D106 (contract v3.5): every channel that records a judgment files it under the sheet that judges its subject: `recordJudgment`, a reviewer's
+ * `submitReturn`, a `submitFeedback` answer. A subject with no sheet, or a contract that is another sheet, is `malformed_payload` (guard `sheet-scope`).
+ */
+export const outOfScope = (c: Ctx, j: Judgment): boolean => c.on("sheet-scope") && sheetOf(c.s, j.subject) !== j.contract.id;
+
 export function recordJudgment(c: Ctx<EventOf<"recordJudgment">>): R {
   const j = c.e.payload.judgment;
-  const sheet = sheetOf(c.s, j.subject);
-  if (c.on("sheet-scope") && (sheet === undefined || j.contract.id !== sheet)) return "malformed_payload";
+  if (outOfScope(c, j)) return "malformed_payload";
   if (vetoesAccepted(c, j)) return "invalid_lifecycle";
   c.d.judgments = put(c.d.judgments, j.id, j);
   const led = c.d.sheets[j.contract.id] ?? { attempts: [], judgments: [] };
