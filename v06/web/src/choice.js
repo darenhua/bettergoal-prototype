@@ -1,17 +1,19 @@
 // The choice prompt (design-system 7): Neon's options at the focus node. The option taken is marked ❯; disabled options show
 // the guard ids that disabled them. Read-only: arrows move a cursor that highlights the option's target in the frontier.
-import { $, clamp, esc } from './dom.js';
+import { clamp, copy, esc } from './dom.js';
 import { loadChoice } from './data.js';
 import { chevron, ret } from './icons.js';
+
+const keyHint = (k) => `<span class="br">[</span>${k}<span class="br">]</span>`;
 
 export function createChoice({ card, wrap, vm, nodeAt, onTarget }) {
   let data = null, cur = 0, frame = null, focus = null;
 
   function render() {
     if (!data) {
-      card.innerHTML = `<div class="c-tab"><span class="lbl">CHOICE</span> <span class="dim">frame ${frame} · at ${esc(focus)}</span></div>
-        <p class="why">No decision on this frame. <b>${esc(vm.frames[frame].event.kind)}</b> is a runtime event: nothing chose it.</p>
-        <p class="hint">esc close</p>`;
+      card.innerHTML = `<div class="c-tab"><span class="dim">f${frame} · ${esc(focus)}</span></div>
+        <p class="why"><b>${esc(vm.frames[frame].event.kind)}</b></p>
+        <p class="hint">${keyHint(copy.keys.esc)}</p>`;
       return;
     }
     const o = data.options;
@@ -19,13 +21,12 @@ export function createChoice({ card, wrap, vm, nodeAt, onTarget }) {
       const taken = k === data.taken, dis = !t.enabled;
       return `<li class="opt${taken ? ' taken' : ''}${dis ? ' dis' : ''}${k === cur ? ' cur' : ''}" data-i="${k}">
         <span class="mk">${taken ? chevron() : ''}</span><span class="num">${k + 1}</span><span class="kind">${esc(t.kind)}</span><span class="tg">${esc(t.target)}</span>${t.anchor ? `<span class="an">${esc(t.anchor)}</span>` : ''}
-        ${dis ? `<span class="gd"><span class="t-err">×</span> ${t.guards.map(esc).join(' · ')}</span>` : '<span class="gd ok"><span class="t-ok">✓</span> enabled</span>'}</li>`;
+        ${dis ? `<span class="gd"><span class="t-err">×</span> ${t.guards.map(esc).join(' · ')}</span>` : '<span class="gd ok"><span class="t-ok">✓</span></span>'}</li>`;
     }).join('');
-    card.innerHTML = `<div class="c-tab"><span class="lbl">CHOICE</span> <span>${esc(data.actor)}</span> <span class="dim">at ${esc(data.at ?? focus)} · frame ${frame}</span></div>
-      <ol class="opts">${rows || '<li class="opt dis"><span class="mk"></span>no templates exposed</li>'}</ol>
-      ${data.taken === null ? '<p class="why dim">The request taken is not among the listed templates: the core drops templates whose target is a batch or anchor id.</p>' : ''}
-      ${data.rationale.length ? `<p class="why"><span class="lbl">WHY</span> ${data.rationale.map((r) => `<span class="chip">${esc(r)}</span>`).join(' ')}</p>` : ''}
-      <p class="hint">↑↓ inspect · ${ret()} show target · esc close <span class="dim">· ${data.source}</span></p>`;
+    card.innerHTML = `<div class="c-tab"><span>${esc(data.actor)}</span> <span class="dim">${esc(data.at ?? focus)} · f${frame}</span>${data.taken === null ? `<span class="dim" title="${copy.tip.dropped}">?</span>` : ''}</div>
+      <ol class="opts">${rows || '<li class="opt dis"><span class="mk"></span>–</li>'}</ol>
+      ${data.rationale.length ? `<p class="why">${data.rationale.map((r) => `<span class="chip">${esc(r)}</span>`).join(' ')}</p>` : ''}
+      <p class="hint">${keyHint('↑↓')} ${keyHint(ret())} ${keyHint(copy.keys.esc)}</p>`;
   }
   function point() { onTarget(data?.options[cur]?.target ?? null); }
   function position() {

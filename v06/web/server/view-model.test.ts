@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import fixture from "./fixture.json";
 import coreFixture from "../../replay/fixture.json";
-import { at, toViewModel, viewAt, type ReplayIn, type TreeNode } from "./view-model";
+import { at, oneLine, toViewModel, viewAt, type ReplayIn, type TreeNode } from "./view-model";
 
-const input = () => JSON.parse(JSON.stringify(fixture)) as ReplayIn;
+const product = { name: "better-goal", command: "/better-goal", tagline: "Give the system a goal." };
+const input = () => { const r = JSON.parse(JSON.stringify(fixture)) as ReplayIn; return { ...r, meta: { ...r.meta, product } }; };
 
 describe("toViewModel on the viewer fixture", () => {
   const vm = toViewModel(input());
@@ -16,9 +17,9 @@ describe("toViewModel on the viewer fixture", () => {
     expect(JSON.parse(JSON.stringify(out))).toEqual(out);
   });
 
-  it("starts from a blank screen with /better-goal and the root goal", () => {
-    expect(vm.start.command).toBe("/better-goal");
-    expect(vm.start.goal).toBe("Add login + sessions");
+  it("starts from a blank screen with the product command and the root goal on one line", () => {
+    expect(vm.start.prompt).toBe("/better-goal add login + sessions");
+    expect(oneLine("Build `rt`,  a CLI.\n")).toBe("build rt, a CLI");
     const blank = viewAt(vm, -1);
     expect(blank.frame).toBeNull();
     expect(blank.tree).toEqual([]);
@@ -180,7 +181,7 @@ describe("toViewModel with the replay additions", () => {
     const full = toViewModel(input());
     const r = input();
     for (const f of r.frames) { delete f.graph; delete f.materializations; delete f.actors; f.changes = full.frames[f.i]!.changes; }
-    const vm = toViewModel({ ...r, tree: full.tree, workbench: full.workbench, plans: full.plans, agents: full.agents, meta: { ...r.meta, goal: full.start.goal } });
+    const vm = toViewModel({ ...r, tree: full.tree, workbench: full.workbench, plans: full.plans, agents: full.agents, meta: { ...r.meta, goal: "Add login + sessions", product } });
     expect(vm.lineages).toEqual(full.lineages);
     expect(vm.prototypes).toEqual(full.prototypes);
     expect(viewAt(vm, 15).workbench).toEqual(viewAt(full, 15).workbench);

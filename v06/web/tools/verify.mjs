@@ -93,7 +93,6 @@ const ch2 = await V(page, () => window.viewer.vm.chapters[1].from);
 await kb(']', (f) => f === ch2, `] did not jump to chapter 2 (${ch2})`);
 await kb('[', (f) => f === 0, '[ did not jump back to chapter 1');
 await kb('End', (f) => f === last, 'End did not go to the last frame');
-await page.keyboard.press('f'); check(!(await V(page, () => document.getElementById('bFollow').classList.contains('active'))), 'F did not turn follow off'); await page.keyboard.press('f');
 await page.keyboard.press('r');
 }
 // ------------------------------------------------------------------ flashes: step onto a stale and a rejected row, freeze the animations

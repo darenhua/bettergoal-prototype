@@ -102,8 +102,9 @@ describe("compact replay", () => {
     expect(c.trust.some((t) => (changeAt(t.reliedAt, replay.frames.length - 1) ?? 0) > 0 && t.reliedOn.length === changeAt(t.reliedAt, replay.frames.length - 1))).toBe(true);
     expect(c.trust.some((t) => t.rev > 1)).toBe(true);
   });
-  it("meta.goal is the root objective with the /better-goal prefix", () => {
-    expect(replay.meta.goal.startsWith("/better-goal: Build `rt`")).toBe(true);
+  it("meta.goal is the root objective and meta.product comes from the world input", () => {
+    expect(replay.meta.goal.startsWith("Build `rt`")).toBe(true);
+    expect(replay.meta.product?.command).toBe("/better-goal");
   });
   it("changes are derived by diff and attributed to routing rules", () => {
     const withRule = replay.frames.flatMap((f) => f.changes.filter((c) => c.rule));

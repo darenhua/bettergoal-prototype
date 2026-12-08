@@ -1,11 +1,10 @@
 // Subagents pane: a filesystem tree (├─ └─ glyphs). Each agent is a "file": a role chip, its id, and compact badges for
 // lifecycle, worker slot, budget and inbox. Closed agents dim, then collapse once they settle; a toggle shows them again.
-import { esc, sync } from './dom.js';
+import { copy, esc, sync } from './dom.js';
 
 const SETTLE_FRAMES = 8; // a closed agent stays visible, dimmed, this many frames before it collapses
-const LIFE = { running: 'running', queued: 'queued', waiting: 'waiting', closed: 'closed' };
 
-export function createAgents({ body, meta, vm, onHover, onSelect }) {
+export function createAgents({ body, vm, onHover, onSelect }) {
   const closedAt = new Map(); // agent id -> first frame of its last stretch as closed
   for (const a of vm.agents) {
     let at = null;
@@ -27,7 +26,7 @@ export function createAgents({ body, meta, vm, onHover, onSelect }) {
     return list.filter((a) => keep.get(a.id));
   }
 
-  function rows(list) {
+  function rows(list, L) {
     const lastSib = new Array(list.length), later = new Set();
     for (let r = list.length - 1; r >= 0; r--) {
       const d = list[r].depth;
@@ -44,16 +43,18 @@ export function createAgents({ body, meta, vm, onHover, onSelect }) {
       const b = a.budget ?? { free: 0, reserved: 0, spent: 0 };
       const f = Math.max(0, b.free), rs = Math.max(0, b.reserved), sp = Math.max(0, b.spent), tot = f + rs + sp || 1;
       const seg = (cls, x) => `<i class="${cls}" style="width:${((x / tot) * 100).toFixed(1)}%"></i>`;
-      const life = LIFE[a.life] ?? a.life;
-      const sig = [tr, a.role, a.life, a.slot, f, rs, sp, a.inbox, a.assignment, a.target].join('|');
+      const life = a.life;
+      // the root agent's tooltip carries the run's ledger
+      const ledger = a.depth === 0 && L ? `${copy.tip.spent} ${L.spent} · ${copy.tip.reserved} ${L.reserved} · ${copy.tip.free} ${L.free} · ${copy.tip.fuel} ${L.fuel} · ${copy.tip.workers} ${L.workers.used}/${L.workers.max}` : '';
+      const sig = [tr, a.role, a.life, a.slot, f, rs, sp, a.inbox, a.assignment, a.target, ledger].join('|');
       return {
         key: a.id, sig,
-        html: `<div class="ag life-${life}" data-row="${esc(a.id)}" data-target="${esc(a.target ?? '')}" role="treeitem" aria-label="${esc(a.id)} ${life}">
+        html: `<div class="ag life-${life}" data-row="${esc(a.id)}" data-target="${esc(a.target ?? '')}" role="treeitem" title="${esc(ledger)}" aria-label="${esc(a.id)}">
           <span class="tr">${tr}</span><span class="chip role-${a.role}">${a.role}</span><span class="aid">${esc(a.id)}</span>
           <span class="aasg" title="${esc(a.assignment)}">${esc(a.assignment === '-' ? '' : a.assignment)}</span>
-          <span class="abadges"><span class="life">${life}</span><i class="pip${a.slot ? ' on' : ''}" title="${a.slot ? 'holds a worker slot' : 'no worker slot'}"></i>
-          <span class="bud" title="budget: free ${b.free} · reserved ${b.reserved} · spent ${b.spent}">${seg('b-spent', sp)}${seg('b-rsv', rs)}${seg('b-free', f)}</span>
-          <span class="inb${a.inbox ? ' has' : ''}" title="inbox">${a.inbox ? 'in ' + a.inbox : 'in –'}</span></span></div>`,
+          <span class="abadges"><i class="pip${a.slot ? ' on' : ''}" title="${a.slot ? copy.tip.slot : copy.tip.noSlot}"></i>
+          <span class="bud" title="${copy.tip.free} ${b.free} · ${copy.tip.reserved} ${b.reserved} · ${copy.tip.spent} ${b.spent}">${seg('b-spent', sp)}${seg('b-rsv', rs)}${seg('b-free', f)}</span>
+          <span class="inb${a.inbox ? ' has' : ''}" title="${copy.tip.inbox}">${a.inbox ? '↓' + a.inbox : ''}</span></span></div>`,
       };
     });
   }
@@ -77,18 +78,15 @@ export function createAgents({ body, meta, vm, onHover, onSelect }) {
     update(v, i) {
       last = [v, i];
       const list = visible(v, i);
-      const all = v.agents;
-      const closed = all.filter((a) => a.life === 'closed').length, hidden = all.length - list.length;
-      meta.textContent = all.length ? `${all.length} agents · ${all.filter((a) => a.life === 'running').length} running · ${closed} closed` : '';
-      if (!all.length) { body.innerHTML = '<p class="empty">no agents yet</p>'; return { hidden: 0 }; }
-      body.querySelector('.empty')?.remove();
+      const all = v.agents, hidden = all.length - list.length;
+      if (!all.length) { body.innerHTML = ''; return { hidden: 0 }; }
       let list_ = body.querySelector('.aglist');
       if (!list_) { list_ = document.createElement('div'); list_.className = 'aglist'; list_.setAttribute('role', 'tree'); body.append(list_); }
-      sync(list_, rows(list));
+      sync(list_, rows(list, v.frame?.ledger));
       let more = body.querySelector('.agmore');
       if (hidden > 0 && !showClosed) {
         if (!more) { more = document.createElement('div'); more.className = 'agmore'; body.append(more); }
-        more.textContent = `… +${hidden} closed`;
+        more.textContent = `… +${hidden}`;
       } else more?.remove();
       for (const r of list_.children) r.classList.toggle('on', active !== null && r.dataset.target === active);
       return { hidden };

@@ -3,7 +3,7 @@
 // The focus gets a faint Columbia-blue halo and a --accent ring; the frontier gets a fainter halo; a beat animates the
 // route from the previous focus to the new one (the "bounce").
 import { hierarchy, tree as d3tree } from 'd3';
-import { clamp, reducedMotion } from './dom.js';
+import { clamp, copy, reducedMotion } from './dom.js';
 import { addShape } from './shapes.js';
 
 const TAU = Math.PI * 2;
@@ -39,7 +39,7 @@ export function createFrontier({ canvas, wrap, tip, vm, onSelect }) {
   let T = {}; // design tokens, re-read when the scheme changes
   const view = { k: 1, tx: 0, ty: 0, kFit: 1, adjusted: false };
   let W = 0, H = 0, dpr = 1;
-  let follow = true, highlight = null, selected = null;
+  let highlight = null, selected = null;
   let focusIdx = -1, frontier = [], liveCount = 0;
   let bounce = null; // { pts, len, total, t0, dur, fade }
   let flashes = []; // { i, kind, t0 }
@@ -224,7 +224,7 @@ export function createFrontier({ canvas, wrap, tip, vm, onSelect }) {
     if (reducedMotion()) flashes = [];
     for (const f of opts.flash ?? []) { const i = idx.get(f.id); if (i !== undefined && LIVE[i]) flashes.push({ i, kind: f.kind, t0: now }); }
     if (opts.route) startBounce(opts.route, opts.ms ?? 0); else if (opts.cancel) bounce = null;
-    if (follow && focusIdx >= 0 && view.adjusted) {
+    if (focusIdx >= 0 && view.adjusted) {
       const x = sx(focusIdx), y = sy(focusIdx), mx = W * 0.15, my = H * 0.15;
       if (x < mx || x > W - mx || y < my || y > H - my) pan = { tx: view.tx + (W / 2 - x), ty: view.ty + (H / 2 - y) };
     }
@@ -250,7 +250,7 @@ export function createFrontier({ canvas, wrap, tip, vm, onSelect }) {
     canvas.style.cursor = i >= 0 ? 'pointer' : 'grab';
     if (i < 0) { tip.hidden = true; return; }
     const t = nodes[i];
-    tip.innerHTML = `<b>${STATUS[ST[i]]}</b><span>${t.kind}${t.role ? ' ' + t.role : ''}${t.lifetime ? ' · ' + t.lifetime : ''}</span><span class="tid">${t.id}</span>`;
+    tip.innerHTML = `<b>${copy.status[STATUS[ST[i]]]}</b><span>${copy.kind[t.kind]}${t.role ? ' ' + t.role : ''}${t.lifetime ? ' · ' + t.lifetime : ''}</span><span class="tid">${t.id}</span>`;
     tip.hidden = false; place(px, py);
   });
   const place = (px, py) => {
@@ -279,7 +279,6 @@ export function createFrontier({ canvas, wrap, tip, vm, onSelect }) {
   return {
     update, fit,
     redraw: () => { readTokens(); request(); },
-    setFollow: (on) => { follow = on; if (on && focusIdx >= 0 && view.adjusted) pan = { tx: view.tx + (W / 2 - sx(focusIdx)), ty: view.ty + (H / 2 - sy(focusIdx)) }; request(); },
     setHighlight: (id) => { highlight = id === null ? null : (idx.get(id) ?? null); request(); },
     setSelected: (id) => { selected = id === null ? null : (idx.get(id) ?? null); request(); },
     /** Screen position of a node inside the canvas wrapper, for anchoring the choice card. */

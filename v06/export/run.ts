@@ -223,7 +223,7 @@ export function runReplayCompactChecked(input: WorldInput, opts: RunOptions = {}
   }
   const meta: Replay["meta"] = {
     specVersion: "0.6", generatedBy: opts.generatedBy ?? "v06/export/run.ts", commit: opts.commit ?? "uncommitted", scenario: input.scenario, frames: frames.length,
-    goal: `/better-goal: ${goal}`,
+    goal, ...(input.product ? { product: input.product } : {}),
   };
   return { compact: builder.finish(meta, chapters, frames), problems, ...(opts.keepStates ? { states } : {}), checked };
 }

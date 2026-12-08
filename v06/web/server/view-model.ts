@@ -52,8 +52,14 @@ export type PrototypeIn = {
   kept?: string[]; discarded?: string[];
   spec?: Anchor[]; trust?: { qualifications: { id: string; scope: string; active: boolean }[] };
 };
+export type Product = { name: string; command: string; tagline: string };
+/** One line: first letter lowercased, backticks and the trailing period dropped, whitespace collapsed. */
+export const oneLine = (s: string): string => {
+  const t = s.replace(/`/g, "").replace(/\s+/g, " ").trim().replace(/\.$/, "");
+  return t.charAt(0).toLowerCase() + t.slice(1);
+};
 export type ReplayIn = {
-  meta: { scenario: string; generatedBy?: string; frames: number; goal?: string };
+  meta: { scenario: string; generatedBy?: string; frames: number; goal?: string; product?: Product };
   chapters: { id: string; title: string; useCases: string[]; from: number; to: number }[];
   frames: FrameIn[];
   // additions (ui-model.md §8), each emitted once for the whole run
@@ -143,7 +149,9 @@ export type AgentFile = {
   assignment: Changes<string>; target: Changes<string | null>;
 };
 export type ViewModel = {
-  start: { command: "/better-goal"; goal: string; scenario: string };
+  product: Product;
+  /** The pre-filled start prompt: the product command, then the root objective on one line. */
+  start: { prompt: string };
   chapters: ReplayIn["chapters"];
   frames: FrameVM[];
   beats: Beat[];
@@ -692,10 +700,12 @@ export function toViewModel(r: ReplayIn): ViewModel {
   const workbench = r.workbench ?? buildWorkbench(F, plans, kindOf, depth);
   const { lineages, prototypes } = buildPrototypes(r, workbench, byId);
   const rootProblem = tree.find((t) => t.kind === "problem" && t.parent === null)?.id;
+  const product = r.meta.product;
+  if (!product) throw new Error("replay meta carries no product block (name, command, tagline)");
   const goal = r.meta.goal ?? F.find((f) => f.graph?.nodes.some((n) => n.id === rootProblem))?.graph?.nodes.find((n) => n.id === rootProblem)?.label ?? r.meta.scenario;
 
   return {
-    start: { command: "/better-goal", goal, scenario: r.meta.scenario },
+    product, start: { prompt: `${product.command} ${oneLine(goal)}` },
     chapters: r.chapters, frames, beats,
     timing: { rawMs, totalMs: beats.reduce((n, b) => n + b.ms, 0), targetMs: TARGET_MS },
     tree, labels, workbench, lineages, prototypes, plans, agents: r.agents ?? buildAgents(F, (id) => byId.has(id)),

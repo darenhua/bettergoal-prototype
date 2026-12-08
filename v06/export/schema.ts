@@ -1,5 +1,6 @@
 // Replay schema (design.md section 3 plus the coordinator's additions). The viewer reads exactly this shape.
 // Views come from core/views.ts so project(state) and the frame cannot drift. EXTRA marks fields beyond design.md section 3.
+import type { Product } from "../world/types.js";
 import type {
   ActorView, DagDoc, GraphNodeView, GraphView, LedgerView, MaterializationView, ProblemBranch, RevisionView, SectionStatus, SectionView, SpecDoc, TrustView,
 } from "../core/views.js";
@@ -41,7 +42,7 @@ export type Frame = {
 };
 
 export type Replay = {
-  meta: { specVersion: "0.6"; generatedBy: string; commit: string; scenario: string; frames: number; goal: string };
+  meta: { specVersion: "0.6"; generatedBy: string; commit: string; scenario: string; frames: number; goal: string; product?: Product };
   chapters: { id: string; title: string; useCases: string[]; from: number; to: number }[];
   frames: Frame[];
   prototypes?: PrototypeC[]; // EXTRA: output-revision lineage, derived over the whole run (also in the compact form)

@@ -12,6 +12,8 @@ import { ch9 } from "./ch9.js";
 import { ch10 } from "./ch10.js";
 import type { MockAgent, WorldInput } from "./types.js";
 
+const PRODUCT = { name: "better-goal", command: "/better-goal", tagline: "Give the system a goal, and watch it work." };
+
 export const AGENTS: MockAgent[] = [
   { id: "N0", role: "neon", persona: "Root orchestrator: prefers direct work, decomposes only where a risk or module boundary appears." },
   { id: "claude", role: "claude", persona: "Realizing leaf: returns candidates and checkpoints, never publishes." },
@@ -40,5 +42,5 @@ export function buildWorld(): WorldInput {
   ch9(dir);
   ch10(dir);
   finalHalt(dir);
-  return dir.toInput("rt: recurring-task CLI, nested modules, results-sheet design, falsification, replan and limits", AGENTS);
+  return { ...dir.toInput("rt: recurring-task CLI, nested modules, results-sheet design, falsification, replan and limits", AGENTS), product: PRODUCT };
 }

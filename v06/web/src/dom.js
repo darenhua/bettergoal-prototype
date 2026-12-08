@@ -1,5 +1,7 @@
 // Small DOM helpers shared by every pane. Rows are keyed and patched in place so a running flash is never replayed or lost.
 export const $ = (id) => document.getElementById(id);
+/** The chrome copy table (server/copy.ts), shipped in the shell as a JSON script tag. */
+export const copy = JSON.parse($('copy').textContent);
 export const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 const tpl = document.createElement('template');

@@ -1,6 +1,6 @@
 // A plan DAG as a small diagram: layers by longest path, `after` edges as orthogonal lines. A delegating node expands inline
 // into its child's DAG, recursively (DAG in DAG). Rebuilt only when its signature changes; the caller flashes rows after.
-import { esc } from './dom.js';
+import { copy, esc } from './dom.js';
 import { glyph, tone, nodeName } from './glyphs.js';
 
 function layers(nodes) {
@@ -27,23 +27,23 @@ export function planSignature(vm, planId, status, open, seen = []) {
 
 function planHtml(vm, planId, ctx, chain) {
   const p = vm.plans[planId];
-  if (!p) return '<p class="empty">no plan document</p>';
+  if (!p) return '';
   const key = (nodeId) => `${chain.join('>')}>${planId}/${nodeId}`;
   const rows = layers(p.nodes).map((layer) => {
     const btns = layer.map((n) => {
       const st = ctx.status(n.id) ?? 'open', del = n.delegate, k = key(n.id), isOpen = del && ctx.open.has(k);
       const tog = del ? `<span class="tg">${del.plan ? (isOpen ? '▾' : '▸') : '·'}</span>` : '';
       return `<button type="button" class="pn st-${st}${isOpen ? ' open' : ''}${ctx.picked === n.id ? ' picked' : ''}" data-row="${esc(n.id)}" data-node="${esc(n.id)}" data-key="${esc(k)}" ${del ? `data-del="${del.plan ? 1 : 0}" aria-expanded="${!!isOpen}"` : ''}
-        title="${esc(n.objective)} — ${st}${del ? ' · delegates to ' + del.idea : ''}"><span class="sg t-${tone(st)}">${glyph(st)}</span><span class="nm">${esc(nodeName(n.id))}</span>${tog}</button>`;
+        title="${esc(n.objective)} — ${copy.status[st] ?? st}${del ? ` · ${copy.tip.delegates} ${del.idea}` : ''}"><span class="sg t-${tone(st)}">${glyph(st)}</span><span class="nm">${esc(nodeName(n.id))}</span>${tog}</button>`;
     }).join('');
     const subs = layer.filter((n) => n.delegate?.plan && ctx.open.has(key(n.id)) && !chain.includes(n.delegate.plan) && n.delegate.plan !== planId).map((n) => {
       const cp = vm.plans[n.delegate.plan];
-      return `<div class="sub"><div class="sub-h"><span class="br">└─</span> ${esc(n.id)} delegates to <b>${esc(n.delegate.idea)}</b> · ${esc(n.delegate.plan)}${cp ? ` · ${cp.nodes.length} nodes` : ''}</div>${planHtml(vm, n.delegate.plan, ctx, [...chain, planId])}</div>`;
+      return `<div class="sub"><div class="sub-h"><span class="br">└─</span> ${esc(n.id)} ▸ <b>${esc(n.delegate.idea)}</b> · ${esc(n.delegate.plan)}${cp ? ` · ${cp.nodes.length}` : ''}</div>${planHtml(vm, n.delegate.plan, ctx, [...chain, planId])}</div>`;
     }).join('');
     return `<div class="layer">${btns}</div>${subs}`;
   }).join('');
-  return `<div class="plan" data-plan="${esc(planId)}"><div class="plan-h">${esc(planId)} · ${esc(p.idea)} · ${p.nodes.length} node${p.nodes.length === 1 ? '' : 's'}</div>
-    <div class="plan-g"><svg class="edges" aria-hidden="true"></svg>${rows || '<p class="empty">no plan nodes yet</p>'}</div></div>`;
+  return `<div class="plan" data-plan="${esc(planId)}"><div class="plan-h">${esc(planId)} · ${esc(p.idea)} · ${p.nodes.length}</div>
+    <div class="plan-g"><svg class="edges" aria-hidden="true"></svg>${rows}</div></div>`;
 }
 
 /** Orthogonal edges from each prerequisite (bottom centre) to the node that comes after it (top centre), per plan block. */

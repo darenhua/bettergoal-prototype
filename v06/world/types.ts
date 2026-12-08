@@ -12,4 +12,5 @@ export type InputItem = {
 };
 export type WorldChapter = { id: string; title: string; useCases: string[]; items: InputItem[] };
 export type MockAgent = { id: string; role: "neon" | "claude" | "codex" | "runner" | "human"; persona: string };
-export type WorldInput = { version: 1; scenario: string; agents: MockAgent[]; chapters: WorldChapter[] };
+export type Product = { name: string; command: string; tagline: string };
+export type WorldInput = { version: 1; product?: Product; scenario: string; agents: MockAgent[]; chapters: WorldChapter[] };

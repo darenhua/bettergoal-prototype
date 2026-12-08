@@ -17772,5 +17772,10 @@
     }
    ]
   }
- ]
+ ],
+ "product": {
+  "name": "better-goal",
+  "command": "/better-goal",
+  "tagline": "Give the system a goal, and watch it work."
+ }
 }
