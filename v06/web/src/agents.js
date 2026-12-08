@@ -5,6 +5,7 @@
 import { siClaude, siOpenai, siGooglegemini } from 'simple-icons';
 import { copy, el, esc, reducedMotion } from './dom.js';
 import { flashEl } from './flash.js';
+import { createStatusIcon, staticIcon } from './status-icon.js';
 
 // which model an agent runs: a monochrome mark (attribution only, not this product's brand)
 const LOGO = { neon: siGooglegemini.path, claude: siClaude.path, codex: siOpenai.path };
@@ -24,6 +25,8 @@ export function createAgents({ body, vm, onHover, onSelect }) {
   const foldOf = new Map(); // agent id -> fold key, while it sits inside a folded line
   const html = new Map(), heights = new Map();
   let last = null, active = null;
+  const icons = new Map(); // agent id -> its one status icon, alive while its row is on screen
+  const ICON_PX = 16, FOLD_PX = 8;
 
   /** The frame an agent's current stretch as closed began (`i` when it is not closed). */
   function closedFrom(id, i) {
@@ -57,25 +60,25 @@ export function createAgents({ body, vm, onHover, onSelect }) {
     // the root agent's tooltip carries the run's ledger
     const ledger = a.depth === 0 && L ? `${copy.tip.spent} ${L.spent} · ${copy.tip.reserved} ${L.reserved} · ${copy.tip.free} ${L.free} · ${copy.tip.fuel} ${L.fuel} · ${copy.tip.workers} ${L.workers.used}/${L.workers.max}` : '';
     const touch = [a.says, a.state, a.target, a.inbox, a.assignment].join('|');
-    const sig = [mode, tr, a.says, a.state, a.slot, f, rs, sp, a.inbox, a.target, ledger].join('|');
+    const sig = [mode, tr, a.says, a.state, a.op, f, rs, sp, a.inbox, a.target, ledger].join('|');
     let h = html.get(sig);
     if (h === undefined) {
-      h = `<div class="ag life-${a.life} mode-${mode}" data-row="${esc(a.id)}" data-target="${esc(a.target ?? '')}" role="treeitem" title="${esc([a.id, a.assignment === '-' ? '' : a.assignment, ledger].filter(Boolean).join(' · '))}" aria-label="${esc(copy.agent.role[a.role] + ' ' + a.says)}">
+      h = `<div class="ag life-${a.life} mode-${mode}" data-row="${esc(a.id)}" data-target="${esc(a.target ?? '')}" role="treeitem" title="${esc([a.id, a.assignment === '-' ? '' : a.assignment, ledger].filter(Boolean).join(' · '))}" aria-label="${esc(copy.agent.role[a.role] + ' ' + a.says + ', ' + a.state)}">
           <span class="tr">${tr}</span><span class="pill role-${a.role}">${logo(a.role)}<span>${copy.agent.role[a.role]}</span></span><span class="says">${esc(a.says)}</span>
-          <span class="abadges"><span class="astate st-${a.life}">${esc(a.state)}</span><i class="pip${a.slot ? ' on' : ''}" title="${a.slot ? copy.tip.slot : copy.tip.noSlot}"></i>
+          <span class="abadges"><span class="aop">${esc(a.op)}</span><span class="sicon" data-icon="${esc(a.id)}" style="width:${ICON_PX}px;height:${ICON_PX}px"></span>
           <span class="inb${a.inbox ? ' has' : ''}" title="${copy.tip.inbox}">${a.inbox ? '↓' + a.inbox : ''}</span></span></div>`;
       html.set(sig, h);
     }
-    return { key: a.id, sig, html: h, touch };
+    return { key: a.id, sig, html: h, touch, agent: a };
   }
 
   function foldItem(g, list, tr) {
     const members = list.slice(g.start, g.end);
-    const sig = `fold|${g.key}|${tr}|${members.map((m) => m.id + m.role).join(',')}`;
+    const sig = `fold|${g.key}|${tr}|${members.map((m) => m.id + m.role + m.icon).join(',')}`;
     let h = html.get(sig);
     if (h === undefined) {
-      h = `<button type="button" class="agfold" data-fold="${esc(g.key)}" title="${copy.tip.unfold}" aria-expanded="false"><span class="tr">${tr}</span><span class="fcount">${members.length} ${copy.agent.life.closed}</span>
-          <span class="fps">${members.map((m) => `<span class="fp role-${m.role}" title="${esc(copy.agent.role[m.role] + ' ' + m.says)}">${logo(m.role, 10)}</span>`).join('')}</span></button>`;
+      h = `<button type="button" class="agfold" data-fold="${esc(g.key)}" title="${copy.tip.unfold}" aria-expanded="false"><span class="tr">${tr}</span><span class="fcount">${members.length} ${copy.agent.settled}</span>
+          <span class="fps">${members.map((m) => `<span class="fp role-${m.role}" title="${esc(copy.agent.role[m.role] + ' ' + m.says)}">${staticIcon(m.icon, FOLD_PX, m.state)}</span>`).join('')}</span></button>`;
       html.set(sig, h);
     }
     return { key: `fold:${g.key}`, sig, html: h, touch: '' };
@@ -210,6 +213,20 @@ export function createAgents({ body, vm, onHover, onSelect }) {
     node._hotT = setTimeout(() => { node._hot = false; node.classList.remove('touch'); }, HOT_MS);
   }
 
+  /** Put the agent's one icon into its row's placeholder and move it toward the agent's status. A new icon starts at that status. */
+  function mount(node, it, fresh) {
+    const a = it.agent;
+    if (!a) return;
+    let icon = icons.get(a.id);
+    if (!icon) {
+      icon = createStatusIcon({ status: a.icon, label: a.state, size: ICON_PX, onSettle: () => { const row = listEl.querySelector(`[data-row="${CSS.escape(a.id)}"]`); if (row) flashEl(row, 'revised'); } });
+      icons.set(a.id, icon);
+    }
+    const slot = node.querySelector('.sicon[data-icon]');
+    if (slot && slot !== icon.el) slot.replaceWith(icon.el);
+    if (!fresh) icon.set(a.icon, a.state);
+  }
+
   function reconcile(items, allow) {
     const old = new Map();
     for (const c of listEl.children) old.set(c.dataset.key, c);
@@ -231,20 +248,24 @@ export function createAgents({ body, vm, onHover, onSelect }) {
         node = el(it.html);
         node.dataset.key = it.key;
         node._sig = it.sig; node._touch = it.touch;
+        mount(node, it, true);
         entered.push(node);
+      } else if (node._sig === it.sig) {
+        mount(node, it, false);
       } else if (node._sig !== it.sig) {
         const next = el(it.html);
         node.className = next.className;
         node.title = next.title;
         for (const a of ['data-target', 'data-fold', 'aria-label']) next.hasAttribute(a) ? node.setAttribute(a, next.getAttribute(a)) : node.removeAttribute(a);
         node.innerHTML = next.innerHTML;
+        mount(node, it, false);
         if (node._hot) node.classList.add('touch');
         node._sig = it.sig;
         if (node._touch !== it.touch) { node._touch = it.touch; woke.push(node); }
       }
       want.push(node);
     }
-    for (const n of old.values()) n.remove();
+    for (const n of old.values()) { n.remove(); const gone = icons.get(n.dataset.key); if (gone) { gone.destroy(); icons.delete(n.dataset.key); } }
     let cursor = listEl.firstElementChild;
     for (const n of want) {
       if (n === cursor) cursor = cursor.nextElementSibling;
@@ -294,7 +315,7 @@ export function createAgents({ body, vm, onHover, onSelect }) {
     /** An agent was reached (a message delivered, a change naming it): flash its row, or the folded line that holds it. */
     touch(id) {
       const row = listEl.querySelector(`[data-row="${CSS.escape(id)}"]`);
-      if (row) { flashEl(row, 'revised'); wake(row); return; }
+      if (row) { flashEl(row, 'revised'); wake(row); icons.get(id)?.pulse(); return; }
       const key = foldOf.get(id);
       const fold = key && [...listEl.querySelectorAll('.agfold')].find((f) => f.dataset.fold === key);
       if (fold) flashEl(fold, 'revised');

@@ -69,7 +69,7 @@ export type ReplayIn = {
   workbench?: Workbench[];
   prototypes?: PrototypeIn[];
   plans?: Record<string, PlanDoc>;
-  agents?: AgentFile[];
+  agents?: Omit<AgentFile, "op" | "failed">[];
   labels?: Record<string, string>; // node id -> label, for captions; the tree itself carries no text
 };
 
@@ -149,6 +149,8 @@ export type AgentFile = {
   id: string; role: "neon" | "claude" | "codex"; parent: string | null; depth: number; born: number;
   life: Changes<string>; slot: Changes<boolean>; budget: Changes<Budget>; inbox: Changes<number>;
   assignment: Changes<string>; target: Changes<string | null>;
+  /** The operation it last did (an `opKey`), and whether its last return or verdict went badly. Derived from the frames. */
+  op: Changes<string | null>; failed: Changes<boolean>;
 };
 export type ViewModel = {
   product: Product;
@@ -605,8 +607,8 @@ function buildPrototypes(r: ReplayIn, wbs: Workbench[], tree: Map<string, TreeNo
 
 // ---------------------------------------------------------------- agents
 
-function buildAgents(F: FrameIn[], has: (id: string) => boolean): AgentFile[] {
-  const files = new Map<string, AgentFile>();
+function buildAgents(F: FrameIn[], has: (id: string) => boolean): Omit<AgentFile, "op" | "failed">[] {
+  const files = new Map<string, Omit<AgentFile, "op" | "failed">>();
   for (const f of F)
     for (const a of f.actors ?? []) {
       let x = files.get(a.id);
@@ -618,17 +620,56 @@ function buildAgents(F: FrameIn[], has: (id: string) => boolean): AgentFile[] {
       push(x.life, f.i, a.life); push(x.slot, f.i, a.slot); push(x.budget, f.i, a.budget);
       push(x.inbox, f.i, a.inbox); push(x.assignment, f.i, a.assignment); push(x.target, f.i, actorTargets(a, has)[0] ?? null);
     }
-  const kids = new Map<string | null, AgentFile[]>();
+  const kids = new Map<string | null, Omit<AgentFile, "op" | "failed">[]>();
   for (const x of files.values()) {
     const p = x.parent && files.has(x.parent) ? x.parent : null;
     kids.set(p, [...(kids.get(p) ?? []), x]);
   }
-  const listing: AgentFile[] = [];
+  const listing: Omit<AgentFile, "op" | "failed">[] = [];
   const walk = (p: string | null, d: number) => {
     for (const x of kids.get(p) ?? []) { x.depth = d; listing.push(x); walk(x.id, d + 1); }
   };
   walk(null, 0);
   return listing;
+}
+
+// What an agent last did, read off the replay's frames by event kind and actor. The five tools keep their name (revise adds its
+// mode), `send` is Neon's steer, and the leaf runtimes' own events are checkpoint (Claude), result (Claude) and judgment (Codex).
+// dispatch, yield and tick are the scheduler's, not the agent's action, so they leave the label as it was.
+const BAD_OUTCOMES = new Set(["unresolved", "rejected", "failed"]);
+const BAD_VERDICTS = new Set(["reject", "rejected", "failed"]);
+const str = (o: unknown, k: string): string | undefined => {
+  const v = o && typeof o === "object" ? (o as Record<string, unknown>)[k] : undefined;
+  return typeof v === "string" ? v : undefined;
+};
+const obj = (o: unknown, k: string): unknown => (o && typeof o === "object" ? (o as Record<string, unknown>)[k] : undefined);
+
+function opOf(kind: string, request: unknown, role: AgentFile["role"] | undefined): string | null {
+  switch (kind) {
+    case "decompose": case "realize": case "review": case "return": case "send": return kind;
+    case "revise": { const m = str(request, "mode"); return m ? `revise.${m}` : "revise"; }
+    case "checkpoint": return role === "claude" ? kind : null;
+    case "effectResult": return role === "claude" ? "result" : role === "codex" ? "judgment" : null;
+    default: return null;
+  }
+}
+
+/** Per agent id: the Changes of its last operation, and of whether its last return or verdict was a bad one. */
+function buildOps(F: FrameIn[], roles: Map<string, AgentFile["role"]>): Map<string, Pick<AgentFile, "op" | "failed">> {
+  const out = new Map<string, Pick<AgentFile, "op" | "failed">>();
+  for (const f of F) {
+    const id = f.event.actor;
+    if (!id || !roles.has(id)) continue;
+    const x = out.get(id) ?? out.set(id, { op: [], failed: [] }).get(id)!;
+    const op = opOf(f.event.kind, f.event.request, roles.get(id));
+    if (op) push(x.op, f.i, op);
+    const outcome = f.event.kind === "return" ? str(f.event.request, "outcome") : undefined;
+    const verdict = f.event.kind === "effectResult" ? str(obj(f.event.request, "review"), "verdict") : undefined;
+    if (outcome) push(x.failed, f.i, BAD_OUTCOMES.has(outcome));
+    else if (verdict) push(x.failed, f.i, BAD_VERDICTS.has(verdict));
+    else if (f.event.kind === "timeout") push(x.failed, f.i, true);
+  }
+  return out;
 }
 
 function labelsFromGraph(F: FrameIn[]): Record<string, string> {
@@ -702,6 +743,9 @@ export function toViewModel(r: ReplayIn): ViewModel {
   const workbench = r.workbench ?? buildWorkbench(F, plans, kindOf, depth);
   const { lineages, prototypes } = buildPrototypes(r, workbench, byId);
   const rootProblem = tree.find((t) => t.kind === "problem" && t.parent === null)?.id;
+  const files = r.agents ?? buildAgents(F, (id) => byId.has(id));
+  const ops = buildOps(F, new Map(files.map((a) => [a.id, a.role])));
+  const agents = files.map((a) => ({ ...a, op: ops.get(a.id)?.op ?? [], failed: ops.get(a.id)?.failed ?? [] }));
   const product = r.meta.product;
   if (!product) throw new Error("replay meta carries no product block (name, command, tagline)");
   const goal = r.meta.goal ?? F.find((f) => f.graph?.nodes.some((n) => n.id === rootProblem))?.graph?.nodes.find((n) => n.id === rootProblem)?.label ?? r.meta.scenario;
@@ -710,14 +754,19 @@ export function toViewModel(r: ReplayIn): ViewModel {
     product, start: { prompt: `${product.command} ${oneLine(goal)}` },
     chapters: r.chapters, frames, beats,
     timing: { rawMs, totalMs: beats.reduce((n, b) => n + b.ms, 0), targetMs: TARGET_MS },
-    tree, labels, workbench, lineages, prototypes, plans, agents: r.agents ?? buildAgents(F, (id) => byId.has(id)),
+    tree, labels, workbench, lineages, prototypes, plans, agents,
   };
 }
 
 // ---------------------------------------------------------------- resolve one frame for rendering
 
 export type TreeNodeAt = { id: string; parent: string | null; kind: NodeKind; role?: string; lifetime?: string; weight: 1 | 2 | 3; status: Status; essential: boolean };
-export type AgentAt = { id: string; role: AgentFile["role"]; parent: string | null; depth: number; life: string; slot: boolean; budget: Budget; inbox: number; assignment: string; target: string | null; says: string; state: string };
+export type AgentAt = { id: string; role: AgentFile["role"]; parent: string | null; depth: number; life: string; slot: boolean; budget: Budget; inbox: number; assignment: string; target: string | null; says: string; state: string;
+  /** The operation it last did, in its display form (copy.op), or empty before its first. */
+  op: string;
+  /** The status icon: queued, working, idle (waiting on children), or done / failed once closed. */
+  icon: IconStatus };
+export type IconStatus = "idle" | "queued" | "working" | "done" | "failed";
 export type WorkbenchAt = {
   idea: string; depth: number; plan: string | null;
   artifacts: { id: string; role: string; path: string; revisions: { id: string; rev: number; snapshot: string; producer: string; head: Level[]; stale: boolean }[] }[];
@@ -780,6 +829,9 @@ function agentSays(vm: ViewModel, ix: Index, a: AgentFile, assignment: string, t
   return fill(c.sentence.work, { role, task: assignment === "-" ? "" : assignment, target: describe(n) });
 }
 
+const iconOf = (life: string, failed: boolean): IconStatus =>
+  life === "queued" ? "queued" : life === "running" ? "working" : life === "closed" ? (failed ? "failed" : "done") : "idle";
+
 /** The panes at frame i. i = -1 is the blank screen before the seed (start screen). */
 export function viewAt(vm: ViewModel, i: number): ViewAt {
   const live = new Set(vm.tree.filter((t) => t.born <= i).map((t) => t.id));
@@ -790,10 +842,13 @@ export function viewAt(vm: ViewModel, i: number): ViewAt {
   const ix = indexOf(vm);
   const agents = vm.agents.filter((a) => a.born <= i).map((a) => {
     const life = at(a.life, i)!, assignment = at(a.assignment, i)!, target = at(a.target, i) ?? null;
+    const icon = iconOf(life, at(a.failed, i) ?? false), op = at(a.op, i);
     return {
       id: a.id, role: a.role, parent: a.parent, depth: a.depth, life, slot: at(a.slot, i)!, budget: at(a.budget, i)!,
       inbox: at(a.inbox, i)!, assignment, target, says: agentSays(vm, ix, a, assignment, target, i),
-      state: (copy.agent.life as Record<string, string>)[life] ?? life,
+      // the life words are spoken (aria), never drawn
+      state: (copy.agent.icon as Record<string, string>)[life === "waiting" ? "idle" : icon] ?? life,
+      op: op ? ((copy.op as Record<string, string>)[op] ?? op) : "", icon,
     };
   });
   const born = <T extends { born: number }>(xs: T[]) => xs.filter((x) => x.born <= i);

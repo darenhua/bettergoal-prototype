@@ -214,8 +214,8 @@ button, a, .prompt, .scrub { transition: color var(--dur) var(--ease-out), backg
 .ag .pill span { color: inherit; font-weight: var(--ag-w); } .ag .logo { display: block; }
 .ag .says { flex: 1; min-width: 0; color: var(--ag-ink); font-weight: var(--ag-w); overflow-wrap: anywhere; transition: color 160ms var(--ease-out), font-weight 160ms var(--ease-out); }
 .abadges { display: inline-flex; align-items: center; gap: 8px; flex: none; margin-left: auto; height: 20px; font: 400 11px/16px var(--mono); }
-.astate { color: var(--ink-3); white-space: nowrap; transition: color 160ms var(--ease-out); } .astate.st-running { color: var(--accent); } .astate.st-closed { color: var(--ink-4); }
-.ag .pip { display: inline-block; width: 8px; height: 8px; border: 1px solid var(--ink-4); } .ag .pip.on { background: var(--ink); border-color: var(--ink); }
+.aop { min-width: 14ch; text-align: right; white-space: nowrap; color: var(--ink-3); }
+.sicon { display: inline-flex; flex: none; width: 16px; height: 16px; } .sicon .sico { display: block; }
 .ag .inb { min-width: 3ch; text-align: right; color: var(--ink-4); } .ag .inb.has { color: var(--ink); }
 /* compact: a settled subtree's row is one line, smaller, with a truncated description */
 .ag.mode-compact { align-items: center; min-height: 20px; height: 20px; padding-top: 0; padding-bottom: 0; font-size: 12px; }
@@ -223,14 +223,13 @@ button, a, .prompt, .scrub { transition: color var(--dur) var(--ease-out), backg
 .ag.mode-compact .says { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ag.mode-compact .pill { height: 16px; padding: 0 6px 0 4px; margin-right: 4px; font-size: 10px; line-height: 14px; }
 .ag.mode-compact .tr { line-height: 20px; }
-.ag.mode-compact .pip { width: 6px; height: 6px; }
 /* folded: a fully settled sibling group is one line listing each agent as a tiny pill; a click opens it */
 .agfold { display: flex; align-items: flex-start; flex-wrap: nowrap; gap: 8px; width: 100%; min-height: 24px; padding: 4px 12px; font: 400 11px/16px var(--mono); color: var(--ink-4); }
 .agfold:hover { background: var(--hover-row); color: var(--ink-3); }
 .agfold .tr { flex: none; white-space: pre; font: 400 12px/16px var(--mono); }
 .agfold .fcount { flex: none; white-space: nowrap; }
 .agfold .fps { display: flex; flex-wrap: wrap; gap: 2px; min-width: 0; }
-.agfold .fp { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border: 1px solid var(--line-soft); border-radius: 999px; }
+.agfold .fp { display: inline-flex; align-items: center; justify-content: center; width: 12px; height: 12px; }
 .agfold .fp svg { display: block; }
 
 /* header: transport and chapter scrubber */

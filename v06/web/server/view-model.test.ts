@@ -147,6 +147,19 @@ describe("toViewModel on the viewer fixture", () => {
     expect(last).toMatchObject({ role: "neon", life: "running", slot: true });
   });
 
+  it("names each agent's last operation and maps its lifecycle to a status icon", () => {
+    const end = viewAt(vm, vm.frames.length - 1).agents;
+    const by = (id: string) => end.find((a) => a.id === id)!;
+    expect(by("claude-1").op).toBe("revise·publish"); // the fixture's actors name their own actions; display form from copy.op
+    expect(by("codex-2").op).toBe("judgment"); // a Codex leaf's runtime event
+    expect(by("neon-0").icon).toBe("working");
+    expect(viewAt(vm, 0).agents[0]!.op).toBe("");
+    const icons = new Set(vm.frames.flatMap((_, i) => viewAt(vm, i).agents.map((a) => a.icon)));
+    for (const k of icons) expect(["idle", "queued", "working", "done", "failed"]).toContain(k);
+    const all = viewAt(vm, vm.frames.length - 1).agents;
+    for (const a of all.filter((x) => x.life === "closed")) expect(["done", "failed"]).toContain(a.icon);
+  });
+
   it("merges runtime frames into short beats and keeps a run inside the time target", () => {
     expect(vm.beats.length).toBeLessThanOrEqual(vm.frames.length);
     expect(vm.timing.totalMs).toBeLessThanOrEqual(vm.timing.targetMs);
