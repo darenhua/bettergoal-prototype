@@ -141,14 +141,14 @@ const muts = [
   // B1 halt frontier: haltFrontier, haltReasonHolds
   [I, "V34 halts ignore the frontier", " && haltFrontier(s).length === 0;", ";"],
   [I, "V35 no_legal_action ignores open questions", "return active.length === 0 && quiet() && !asked();", "return active.length === 0 && quiet();"],
-  [I, "V36 frontier: verify row dropped", "if (!Object.values(s.judgments).some((j) => subjectKey(j.subject) === k && sameRef(j.contract, c) && j.slot === slot.id)) out.push(", "if (false) out.push("],
+  [I, "V36 frontier: verify row dropped", "if ((writes ? integrable : done).some((t) => !covers(t))) out.push(", "if (false) out.push("],
   [I, "V37 frontier: verify row for any slot kind", "if (!slot.required || slot.kind !== \"deterministic\" || done.length === 0) continue;", "if (!slot.required || done.length === 0) continue;"],
   [I, "V38 frontier: integrate ignores the aggregate", "if (st?.invalid !== undefined || isValidAccepted(st) || aggregate(s, subj, c) !== \"accept\") return false;", "if (st?.invalid !== undefined || isValidAccepted(st)) return false;"],
   [I, "V39 frontier: integrate ignores invalid standing", "if (st?.invalid !== undefined || isValidAccepted(st) || aggregate(", "if (isValidAccepted(st) || aggregate("],
   [I, "V40 frontier: integrate includes accepted subjects", "if (st?.invalid !== undefined || isValidAccepted(st) || aggregate(", "if (st?.invalid !== undefined || aggregate("],
   [I, "V41 frontier: integrate ignores dependencies", "return validityEdges(s, subj).every((d) => depHolds(s, subj, d, true));", "return true;"],
   [I, "V42 frontier: integrate ignores the child DAG", "if (n.childDag !== undefined && !latestDagAccepted(s, n.childDag)) continue;", ""],
-  [I, "V43 frontier: integrate ignores workspace freshness", "        if (!fresh) continue;\n", ""],
+  [I, "V43 frontier: integrate ignores workspace freshness and attempt binding", "      if (writes && !integrable.some((t) => acceptsAttempt(s, subj, c, t.id))) continue;\n", ""],
   [I, "V44 frontier: DAG aggregates never counted", "if (ready(dagSubj, agg) && citesIndependentEvidence(s, d, accepts)) out.push(", "if (false) out.push("],
   [I, "V45 aggregate: reject does not outrank accept", "return js.some((j) => j.verdict === \"reject\") ? \"reject\" :", "return false ? \"reject\" :"],
   [I, "V46 aggregate: the work's own agent may accept", " && !(j.assessor.kind === \"agent\" && authors.has(j.assessor.agent)));", ");"],
@@ -157,7 +157,7 @@ const muts = [
   [I, "V48 I09.7 floor dropped", "if (seed.payload.budget.reserve < s.policy.reviewReserveMin) flag(", "if (false) flag("],
   [I, "V49 I09.8 dropped", "if (r.state === \"settled\" && ACTIVE.has(s.agents[r.actor]?.status ?? \"closed\")) flag(", "if (false) flag("],
   [I, "V50 I11.2 open reservations not counted", "if (r.purpose !== \"work\" || r.state !== \"open\" || attempted.has(r.id) || !a) continue;", "continue;"],
-  [I, "V51 I13.4 any ref is independent evidence", "(r.id.startsWith(\"ws:\") || r.id.startsWith(\"art:\")) && !nodeOutputs.has(", "!nodeOutputs.has("],
+  [I, "V51 I13.4 any ref is independent evidence", "(s.judgments[jid]?.evidence ?? []).some((r) => r.id.startsWith(\"ws:\") && produced.has(", "(s.judgments[jid]?.evidence ?? []).some((r) => true || produced.has("],
   [I, "V52 I03.7 executor may plan", "(a.authoredBy.kind === \"agent\" && a.authoredBy.role !== \"orchestrator\")", "false"],
   [I, "V53 I03.7 controller may plan", "(a.authoredBy.kind === \"controller\" || (", "(false || ("],
   // contract v3 (G0 round 3)
@@ -176,6 +176,21 @@ const muts = [
   // contract v3.1 (D039): the integrated attempt is under the sheet's current contract version
   [I, "Y01 I06.T1 integrate attempt contract unchecked", "if (t && !sameRef(t.contract, b.contract)) integrationStale = true;", ""],
   [I, "Y02 I06.T1 integrate attempt contract compares the sheet id only", "if (t && !sameRef(t.contract, b.contract)) integrationStale = true;", "if (t && t.contract.id !== b.contract.id) integrationStale = true;"],
+  // contract v3.4 (G1 round 1): D094 attempt binding, D095 running senders, D096 produced evidence
+  [I, "Z01 I10.6 dropped", "if (s.judgments[jid]?.attempt !== g.attempt) flag(\"I10.6\"", "if (false) flag(\"I10.6\""],
+  [I, "Z02 I10.6 any named attempt suffices", "if (s.judgments[jid]?.attempt !== g.attempt) flag(\"I10.6\"", "if (s.judgments[jid]?.attempt === undefined) flag(\"I10.6\""],
+  [I, "Z03 I03.T2 dropped", "if (e.actor.kind === \"agent\" && prev.agents[e.actor.agent]?.status !== \"running\") flag(\"I03.T2\"", "if (false) flag(\"I03.T2\""],
+  [I, "Z04 I03.T2 a queued or waiting actor may act (v3.3)", "prev.agents[e.actor.agent]?.status !== \"running\") flag(\"I03.T2\"", "!([\"queued\", \"running\", \"waiting\"] as string[]).includes(prev.agents[e.actor.agent]?.status ?? \"\")) flag(\"I03.T2\""],
+  [I, "Z05 I13.4 the seed head counts", "r.id.startsWith(\"ws:\") && produced.has(`${r.id}@${r.v}`)));", "r.id.startsWith(\"ws:\") && (produced.has(`${r.id}@${r.v}`) || r.v === 1)));"],
+  [I, "Z06 I13.4 any revision of the DAG counts", "(g.node.dag.id === dag.id && g.node.dag.v === dag.v) || below.has(g.node.dag.id))", "g.node.dag.id === dag.id || below.has(g.node.dag.id))"],
+  [I, "Z07 I13.4 a delegated DAG's versions never count", "|| below.has(g.node.dag.id))\n", ")\n"],
+  [I, "Z08 I13.4 delegation is followed one level only", "    for (const rev of s.artifacts.dag[id] ?? []) for (const n of rev.content.nodes) if (n.childDag) todo.push(n.childDag);\n", ""],
+  [I, "Z09 verify row: any judgment covers an attempt of a workspace-writing node", "(!writes || j.attempt === t.id));", "true);"],
+  [I, "Z10 verify row: an attempt that can never integrate still owes a judgment", "if ((writes ? integrable : done).some((t) => !covers(t))) out.push(", "if (done.some((t) => !covers(t))) out.push("],
+  [I, "Z11 halt integrate row needs no judgment of the attempt", "if (writes && !integrable.some((t) => acceptsAttempt(s, subj, c, t.id))) continue;", "if (writes && integrable.length === 0) continue;"],
+  [I, "Z12 acceptsAttempt: an accept of any attempt counts", "j.verdict === \"accept\" && j.attempt === attemptId && applicable(", "j.verdict === \"accept\" && j.attempt !== undefined && applicable("],
+  [I, "Z13 acceptsAttempt: the accept need not be applicable", "j.verdict === \"accept\" && j.attempt === attemptId && applicable(s, j, slot, revoked) && ", "j.verdict === \"accept\" && j.attempt === attemptId && "],
+  [I, "Z14 acceptsAttempt: the work's own author may judge it", "applicable(s, j, slot, revoked) && !(j.assessor.kind === \"agent\" && authors.has(j.assessor.agent))));\n}", "applicable(s, j, slot, revoked)));\n}"],
 ];
 const args = process.argv.slice(2);
 const check = args.includes("--check");

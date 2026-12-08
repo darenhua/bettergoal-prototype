@@ -1,6 +1,6 @@
 {
  "scenario": "S09j",
- "title": "Limits probe: a queued actor works without a worker slot",
+ "title": "Limits probe: a queued actor does no work without a worker slot",
  "designated": {
   "kind": "halted",
   "reason": "root_accepted"
@@ -13,29 +13,51 @@
  ],
  "reached": true,
  "finalHalt": "root_accepted",
- "finalStateSha256": "8a6b8d5ab02aa65a4b9f5fdcc3509341757167dc2d78890040b84c09363df74b",
- "events": 15,
+ "finalStateSha256": "2bf8ae3a84f242d863785f9d5cab90481b9a4fc07f561c9df7d07b64c9972fe2",
+ "events": 25,
  "marks": {
   "spawnSub": 2,
   "queuedSpawns": 3,
-  "queuedReturn": 4,
-  "verifyP": 5,
-  "integrateP": 6,
-  "queuedOrchestratorReturn": 8,
-  "retNeon": 10,
-  "judgeDag": 12,
-  "commitDag": 13,
-  "halt": 14
+  "queuedOrchestratorReturn": 4,
+  "dispatchSubBlocked": 5,
+  "yieldNeon": 6,
+  "dispatchSub": 7,
+  "subSpawns": 8,
+  "queuedReturn": 9,
+  "yieldSub": 10,
+  "dispatchC1": 11,
+  "retC1": 12,
+  "verifyP": 13,
+  "integrateP": 14,
+  "wakeSub": 16,
+  "retSub": 17,
+  "wakeNeon": 19,
+  "retNeon": 20,
+  "judgeDag": 22,
+  "commitDag": 23,
+  "halt": 24
  },
  "negatives": [
   {
-   "name": "skip the runner's judgment: the turnless candidate's integrate is refused",
+   "name": "skip the runner's judgment: the integrate is refused",
    "drop": [
     "verifyP"
    ],
    "gate": "integrateP",
    "expected": "missing_required_slot",
    "actual": "missing_required_slot",
+   "refused": true,
+   "designatedReached": false,
+   "allRequiredReached": false
+  },
+  {
+   "name": "neon never yields: the queued orchestrator can never be dispatched, so no child work is accepted (D095)",
+   "drop": [
+    "yieldNeon"
+   ],
+   "gate": "dispatchSub",
+   "expected": "no_worker_slot",
+   "actual": "no_worker_slot",
    "refused": true,
    "designatedReached": false,
    "allRequiredReached": false
@@ -606,7 +628,7 @@
      "baseSnapshot": "ss:0"
     }
    },
-   "disposition": "accepted",
+   "disposition": "REFUSED agent_not_active",
    "fuel": 1,
    "effects": []
   },
@@ -614,6 +636,229 @@
    "event": {
     "id": "ev:s09j-005",
     "at": 4,
+    "kind": "submitReturn",
+    "actor": {
+     "kind": "agent",
+     "agent": "ag:sub",
+     "epoch": 0
+    },
+    "payload": {
+     "reservation": "rs:sub",
+     "attempt": "at:sub",
+     "outcome": "completed",
+     "outputRefs": [],
+     "observations": [],
+     "artifacts": [],
+     "actual": 1,
+     "judgments": []
+    }
+   },
+   "disposition": "REFUSED agent_not_active",
+   "fuel": 1,
+   "effects": []
+  },
+  {
+   "event": {
+    "id": "ev:s09j-006",
+    "at": 5,
+    "kind": "dispatch",
+    "actor": {
+     "kind": "controller"
+    },
+    "payload": {
+     "agent": "ag:sub"
+    }
+   },
+   "disposition": "REFUSED no_worker_slot",
+   "fuel": 1,
+   "effects": []
+  },
+  {
+   "event": {
+    "id": "ev:s09j-007",
+    "at": 6,
+    "kind": "yield",
+    "actor": {
+     "kind": "agent",
+     "agent": "ag:neon",
+     "epoch": 0
+    },
+    "payload": {
+     "awaiting": "children"
+    }
+   },
+   "disposition": "accepted",
+   "fuel": 1,
+   "effects": []
+  },
+  {
+   "event": {
+    "id": "ev:s09j-008",
+    "at": 7,
+    "kind": "dispatch",
+    "actor": {
+     "kind": "controller"
+    },
+    "payload": {
+     "agent": "ag:sub"
+    }
+   },
+   "disposition": "accepted",
+   "fuel": 1,
+   "effects": [
+    "dispatchTurn"
+   ]
+  },
+  {
+   "event": {
+    "id": "ev:s09j-009",
+    "at": 8,
+    "kind": "requestSpawn",
+    "actor": {
+     "kind": "agent",
+     "agent": "ag:sub",
+     "epoch": 0
+    },
+    "payload": {
+     "child": "ag:c1",
+     "role": "executor",
+     "assignment": {
+      "dag": {
+       "id": "dag:root",
+       "v": 1
+      },
+      "node": "n:p",
+      "problem": {
+       "id": "p:root",
+       "v": 1
+      },
+      "idea": {
+       "id": "i:root",
+       "v": 1
+      },
+      "contract": {
+       "id": "sheet:p",
+       "v": 1
+      }
+     },
+     "reservation": "rs:c1",
+     "purpose": "work",
+     "envelope": 10,
+     "deadline": 900,
+     "inputRefs": [],
+     "baseSnapshot": "ss:0"
+    }
+   },
+   "disposition": "accepted",
+   "fuel": 1,
+   "effects": []
+  },
+  {
+   "event": {
+    "id": "ev:s09j-010",
+    "at": 9,
+    "kind": "submitReturn",
+    "actor": {
+     "kind": "agent",
+     "agent": "ag:c1",
+     "epoch": 0
+    },
+    "payload": {
+     "reservation": "rs:c1",
+     "attempt": "at:c1",
+     "outcome": "completed",
+     "outputRefs": [
+      {
+       "id": "art:p-notes",
+       "v": 1
+      }
+     ],
+     "observations": [
+      {
+       "id": "art:p-notes",
+       "v": 1
+      }
+     ],
+     "candidateSnapshot": {
+      "id": "ss:c1",
+      "workspace": "ws:root",
+      "parent": "ss:0",
+      "writeSet": [
+       "p"
+      ],
+      "fingerprint": "c1",
+      "attempt": "at:c1"
+     },
+     "artifacts": [
+      {
+       "id": "art:p-notes",
+       "v": 1,
+       "kind": "other",
+       "realizes": {
+        "id": "i:root",
+        "v": 1
+       },
+       "represents": [],
+       "dependsOn": [],
+       "fidelity": "tok:notes",
+       "authoredBy": {
+        "kind": "agent",
+        "agent": "ag:c1",
+        "role": "executor"
+       },
+       "content": {
+        "ref": "tok:observed"
+       }
+      }
+     ],
+     "actual": 4,
+     "judgments": []
+    }
+   },
+   "disposition": "REFUSED agent_not_active",
+   "fuel": 1,
+   "effects": []
+  },
+  {
+   "event": {
+    "id": "ev:s09j-011",
+    "at": 10,
+    "kind": "yield",
+    "actor": {
+     "kind": "agent",
+     "agent": "ag:sub",
+     "epoch": 0
+    },
+    "payload": {
+     "awaiting": "children"
+    }
+   },
+   "disposition": "accepted",
+   "fuel": 1,
+   "effects": []
+  },
+  {
+   "event": {
+    "id": "ev:s09j-012",
+    "at": 11,
+    "kind": "dispatch",
+    "actor": {
+     "kind": "controller"
+    },
+    "payload": {
+     "agent": "ag:c1"
+    }
+   },
+   "disposition": "accepted",
+   "fuel": 1,
+   "effects": [
+    "dispatchTurn"
+   ]
+  },
+  {
+   "event": {
+    "id": "ev:s09j-013",
+    "at": 12,
     "kind": "submitReturn",
     "actor": {
      "kind": "agent",
@@ -681,8 +926,8 @@
   },
   {
    "event": {
-    "id": "ev:s09j-006",
-    "at": 5,
+    "id": "ev:s09j-014",
+    "at": 13,
     "kind": "recordJudgment",
     "actor": {
      "kind": "verifier",
@@ -728,7 +973,8 @@
        }
       ],
       "findings": [],
-      "reason": "tok:test"
+      "reason": "tok:test",
+      "attempt": "at:c1"
      }
     }
    },
@@ -738,8 +984,8 @@
   },
   {
    "event": {
-    "id": "ev:s09j-007",
-    "at": 6,
+    "id": "ev:s09j-015",
+    "at": 14,
     "kind": "integrate",
     "actor": {
      "kind": "controller"
@@ -764,8 +1010,8 @@
   },
   {
    "event": {
-    "id": "ev:s09j-008",
-    "at": 7,
+    "id": "ev:s09j-016",
+    "at": 15,
     "kind": "settle",
     "actor": {
      "kind": "controller"
@@ -780,8 +1026,26 @@
   },
   {
    "event": {
-    "id": "ev:s09j-009",
-    "at": 8,
+    "id": "ev:s09j-017",
+    "at": 16,
+    "kind": "dispatch",
+    "actor": {
+     "kind": "controller"
+    },
+    "payload": {
+     "agent": "ag:sub"
+    }
+   },
+   "disposition": "accepted",
+   "fuel": 1,
+   "effects": [
+    "dispatchTurn"
+   ]
+  },
+  {
+   "event": {
+    "id": "ev:s09j-018",
+    "at": 17,
     "kind": "submitReturn",
     "actor": {
      "kind": "agent",
@@ -813,8 +1077,8 @@
   },
   {
    "event": {
-    "id": "ev:s09j-010",
-    "at": 9,
+    "id": "ev:s09j-019",
+    "at": 18,
     "kind": "settle",
     "actor": {
      "kind": "controller"
@@ -829,8 +1093,26 @@
   },
   {
    "event": {
-    "id": "ev:s09j-011",
-    "at": 10,
+    "id": "ev:s09j-020",
+    "at": 19,
+    "kind": "dispatch",
+    "actor": {
+     "kind": "controller"
+    },
+    "payload": {
+     "agent": "ag:neon"
+    }
+   },
+   "disposition": "accepted",
+   "fuel": 1,
+   "effects": [
+    "dispatchTurn"
+   ]
+  },
+  {
+   "event": {
+    "id": "ev:s09j-021",
+    "at": 20,
     "kind": "submitReturn",
     "actor": {
      "kind": "agent",
@@ -854,8 +1136,8 @@
   },
   {
    "event": {
-    "id": "ev:s09j-012",
-    "at": 11,
+    "id": "ev:s09j-022",
+    "at": 21,
     "kind": "settle",
     "actor": {
      "kind": "controller"
@@ -870,8 +1152,8 @@
   },
   {
    "event": {
-    "id": "ev:s09j-013",
-    "at": 12,
+    "id": "ev:s09j-023",
+    "at": 22,
     "kind": "recordJudgment",
     "actor": {
      "kind": "root"
@@ -920,8 +1202,8 @@
   },
   {
    "event": {
-    "id": "ev:s09j-014",
-    "at": 13,
+    "id": "ev:s09j-024",
+    "at": 23,
     "kind": "commit",
     "actor": {
      "kind": "controller"
@@ -943,8 +1225,8 @@
   },
   {
    "event": {
-    "id": "ev:s09j-015",
-    "at": 14,
+    "id": "ev:s09j-025",
+    "at": 24,
     "kind": "halt",
     "actor": {
      "kind": "controller"

@@ -178,6 +178,18 @@ const stateCases: StateCase[] = [
     s.standing["artifact:dag:root@2"] = { subject: { kind: "artifact", ref: { id: "dag:root", v: 2 } }, tier: "accepted",
       basis: { contract: { id: "sheet:root", v: 1 }, judgments: { "slot:human": "j:agg" }, deps: ["artifact:spec:root@1"], qualifications: ["q:human"], event: "ev:agg" } };
   }) },
+  { clause: "I10.6", only: true, why: "an integrated node cites a judgment of another attempt (S08: a stale candidate's verdict)", state: () => mut((s) => { s.judgments["j:test"]!.attempt = "at:codex"; }) },
+  { clause: "I10.6", only: true, why: "an integrated node cites a judgment that names no attempt", state: () => mut((s) => { delete s.judgments["j:review"]!.attempt; }) },
+  { clause: "I13.4", only: true, why: "the root DAG aggregate cites the untouched seed head ws:root@1 (probe4, D096)", state: () => mut((s) => {
+    s.judgments["j:agg"] = { ...clone(s.judgments["j:child-agg"]!), id: "j:agg", subject: { kind: "artifact", ref: { id: "dag:root", v: 2 } }, contract: { id: "sheet:root", v: 1 }, slot: "slot:human", evidence: [{ id: "ws:root", v: 1 }] };
+    s.standing["artifact:dag:root@2"] = { subject: { kind: "artifact", ref: { id: "dag:root", v: 2 } }, tier: "accepted",
+      basis: { contract: { id: "sheet:root", v: 1 }, judgments: { "slot:human": "j:agg" }, deps: ["artifact:spec:root@1"], qualifications: ["q:human"], event: "ev:agg" } };
+  }) },
+  { clause: "I13.4", only: true, why: "a replanned revision cites a version produced under the previous revision (D096)", state: () => from(replannedState, (s) => {
+    s.judgments["j:agg"] = { ...clone(s.judgments["j:child-agg"]!), id: "j:agg", subject: { kind: "artifact", ref: { id: "dag:root", v: 3 } }, contract: { id: "sheet:root", v: 1 }, slot: "slot:human", evidence: [{ id: "ws:root", v: 2 }] };
+    s.standing["artifact:dag:root@3"] = { subject: { kind: "artifact", ref: { id: "dag:root", v: 3 } }, tier: "accepted",
+      basis: { contract: { id: "sheet:root", v: 1 }, judgments: { "slot:human": "j:agg" }, deps: ["artifact:spec:root@1"], qualifications: ["q:human"], event: "ev:agg" } };
+  }) },
   { clause: "I13.5", only: true, why: "ledger lists a judgment for another sheet", state: () => mut((s) => { s.sheets["sheet:build"]!.judgments.push("j:test"); }) },
 
   // ---- conjuncts the G0 weakening script showed untested (W7–W12)
@@ -388,7 +400,7 @@ const stateCases: StateCase[] = [
   // ---- deferred items 15–18 (D024–D027)
   { clause: "I09.7", only: true, why: "the review reserve is moved into free (P12)", state: () => mut((s) => { s.budget.reserve = 0; s.budget.free += 8; }) },
   { clause: "I09.7", only: true, why: "the seeded reserve is below reviewReserveMin", state: () => mut((s) => { s.policy.reviewReserveMin = 20; }) },
-  { clause: "I09.8", only: true, why: "the running orchestrator's reservation is settled (P14)", state: () => mut((s) => { const r = s.reservations["rs:neon2"]!; r.state = "settled"; r.charged = 15; r.held = 0; s.budget.spent += 15; }) },
+  { clause: "I09.8", only: true, why: "the running orchestrator's reservation is settled (P14)", state: () => mut((s) => { const r = s.reservations["rs:neon2"]!; r.state = "settled"; r.charged = 11; r.held = 0; s.budget.spent += 11; }) },
   { clause: "I11.2", only: true, why: "an open work reservation on n:spike counts against the retry bound (P11)", state: () => mut((s) => {
     s.policy.maxRetries = 1;
     s.agents["ag:x"] = { ...clone(s.agents["ag:claude"]!), id: "ag:x", reservation: "rs:x", status: "queued" };
@@ -460,13 +472,22 @@ const stepCases: StepCase[] = [
       payload: { target: "ag:claude", message: "m:steer", directive: "tok:d", evidence: [] } };
     return [populatedState, stepTo(populatedState, e, { kind: "accepted" })];
   } },
+  { clause: "I03.T2", why: "a waiting actor authors an accepted event (D095, S09j)", step: () => {
+    const e: Event = { id: "ev:t-yield", at: 130, kind: "yield", actor: { kind: "agent", agent: "ag:neon", epoch: 0 }, payload: { awaiting: "children" } };
+    return [populatedState, stepTo(populatedState, e, { kind: "accepted" })];
+  } },
+  { clause: "I03.T2", why: "a queued actor authors an accepted event (D095, S09e)", step: () => {
+    const prev = mut((s) => { s.agents["ag:neon2"]!.status = "queued"; s.slots.holders = []; });
+    const e: Event = { id: "ev:t-yield2", at: 130, kind: "yield", actor: { kind: "agent", agent: "ag:neon2", epoch: 0 }, payload: { awaiting: "children" } };
+    return [prev, stepTo(prev, e, { kind: "accepted" })];
+  } },
   { clause: "I08.T1", why: "an earlier Problem version is rewritten in place", step: () => [populatedState, stepTo(populatedState, dispatchNeon, { kind: "accepted" }, 1, (n) => { n.problems["p:root"]![0]!.objective = "tok:rewritten"; })] },
 
   // ---- contract v1 transition clauses
   { clause: "I11.T2", why: "an accepted settle after halt spends budget at fuel 0 (P1)", step: () => {
     const prev = halted(populatedState, "cancelled", { kind: "root" });
     const e: Event = { id: "ev:after-halt", at: 130, kind: "settle", actor: { kind: "controller" }, payload: { reservation: "rs:neon2" } };
-    return [prev, stepTo(prev, e, { kind: "accepted" }, 0, (n) => { const r = n.reservations["rs:neon2"]!; r.state = "settled"; r.charged = 15; r.held = 0; n.budget.spent += 15; })];
+    return [prev, stepTo(prev, e, { kind: "accepted" }, 0, (n) => { const r = n.reservations["rs:neon2"]!; r.state = "settled"; r.charged = 11; r.held = 0; n.budget.spent += 11; })];
   } },
   { clause: "I11.T2", why: "a rejected event charges fuel after halt", step: () => {
     const prev = halted(populatedState, "cancelled", { kind: "root" });
@@ -601,10 +622,10 @@ describe("FV01 valid states pass every predicate", () => {
     expect(st.some((x) => x.tier === "accepted" && !x.invalid && x.subject.kind === "artifact")).toBe(true);
     expect(st.some((x) => x.invalid?.kind === "stale")).toBe(true);
     expect(st.some((x) => x.invalid?.kind === "falsified")).toBe(true);
-    expect(Object.keys(populatedState.integrations)).toHaveLength(1);
-    expect(Object.values(populatedState.reservations).map((r) => r.state).sort()).toEqual(["open", "open", "settled", "settled"]);
+    expect(Object.keys(populatedState.integrations)).toHaveLength(2);
+    expect(Object.values(populatedState.reservations).map((r) => r.state).sort()).toEqual(["open", "open", "settled", "settled", "settled"]);
     expect(Object.values(populatedState.reservations).some((r) => r.source === "reserve")).toBe(true);
-    expect(Object.values(populatedState.agents).map((a) => a.status).sort()).toEqual(["closed", "closed", "running", "waiting"]);
+    expect(Object.values(populatedState.agents).map((a) => a.status).sort()).toEqual(["closed", "closed", "closed", "running", "waiting"]);
   });
   it("a valid accepted step passes the transition predicates", () => {
     const next = stepTo(seedState, dispatchNeon, { kind: "accepted" }, 1, (n) => { n.agents["ag:neon"]!.status = "running"; n.slots.holders = ["ag:neon"]; });
@@ -721,7 +742,9 @@ describe("FV01 every halt reason has a state where it holds and one where it doe
   // The root DAG v1 has an applicable human accept under its aggregate sheet and is not yet accepted: commit is legal.
   const committable = from(seedState, (s) => {
     s.judgments["j:agg"] = { id: "j:agg", subject: { kind: "artifact", ref: { id: "dag:root", v: 1 } }, contract: { id: "sheet:root", v: 1 }, slot: "slot:human",
-      assessor: { kind: "external", source: "human", id: "root" }, assessorKey: KEY.human, qualification: "q:human", verdict: "accept", evidence: [{ id: "ws:root", v: 1 }], findings: [], reason: "tok:r" };
+      assessor: { kind: "external", source: "human", id: "root" }, assessorKey: KEY.human, qualification: "q:human", verdict: "accept", evidence: [{ id: "ws:root", v: 2 }], findings: [], reason: "tok:r" };
+    // a produced version of the plan (I13.4, D096): an integration of a node of dag:root@1 made ws:root@2. Hand-built, so other clauses may also fire here.
+    s.integrations["ig:t"] = { id: "ig:t", workspace: "ws:root", node: { dag: { id: "dag:root", v: 1 }, node: "n:research" }, attempt: "at:t", base: "ss:0", candidate: "ss:t", resultVersion: 2 };
   });
   // populatedState before ig:1: the spike's attempt is verified, fresh and based on the head, so integrate is legal.
   const integrable = mut((s) => { delete s.standing[spikeKey]; delete s.integrations["ig:1"]; s.artifacts.workspace["ws:root"]!.pop(); });
@@ -844,10 +867,104 @@ describe("contract v3: the halt frontier's integrate row matches the commit row 
     expect(haltFrontier(s)).toEqual([]);
     expect(haltReasonHolds(s, "blocked_on_human")).toBe(true);
   });
-  it("the same DAG with independent evidence is commit-ready, so blocked_on_human does not hold", () => {
+  it("the same DAG citing the untouched seed head ws:root@1 is not commit-ready (D096)", () => {
     const s = dagJudged({ id: "ws:root", v: 1 });
+    expect(haltFrontier(s)).toEqual([]);
+    expect(haltReasonHolds(s, "blocked_on_human")).toBe(true);
+  });
+  it("the same DAG citing the version an integration of its own node produced is commit-ready, so blocked_on_human does not hold", () => {
+    const s = dagJudged({ id: "ws:root", v: 2 });
     expect(haltFrontier(s)).toEqual(["cand:integrate:artifact:dag:root@2"]);
     expect(haltReasonHolds(s, "blocked_on_human")).toBe(false);
+  });
+  it("the version a delegated DAG's integration produced counts for the delegating plan (D096)", () => {
+    const s = from(dagJudged({ id: "ws:root", v: 2 }), (n) => { n.judgments["j:agg"]!.evidence = [{ id: "ws:child", v: 2 }]; });
+    expect(haltFrontier(s)).toEqual(["cand:integrate:artifact:dag:root@2"]);
+  });
+  it("a version no integration of the plan produced does not count, whatever workspace it is in (D096)", () => {
+    const s = from(dagJudged({ id: "ws:root", v: 2 }), (n) => { n.integrations["ig:1"]!.node.dag.v = 1; });
+    expect(haltFrontier(s)).toEqual([]);
+  });
+  it("another revision's integration does not count for the accepted revision (D096)", () => {
+    const s = from(quietWithQuestion(replannedState), (n) => {
+      n.judgments["j:agg"] = { ...clone(populatedState.judgments["j:child-agg"]!), id: "j:agg", subject: { kind: "artifact", ref: { id: "dag:root", v: 3 } }, contract: { id: "sheet:root", v: 1 }, slot: "slot:human", evidence: [{ id: "ws:root", v: 2 }] };
+      n.sheets["sheet:root"]!.judgments.push("j:agg");
+    });
+    expect(haltFrontier(s)).not.toContain("cand:integrate:artifact:dag:root@3");
+  });
+  describe("a workspace-writing node is judged per attempt (D094)", () => {
+    const beforeIntegration = (f: (s: M) => void = () => {}): State => quietWithQuestion(mut((s) => { delete s.standing[spikeKey]; delete s.integrations["ig:1"]; s.artifacts.workspace["ws:root"]!.pop(); f(s); }));
+    const verifySpike = "cand:verify:node:dag:root@2/n:spike/slot:test", integrateSpike = `cand:integrate:${spikeKey}`;
+    it("with a judgment that names the integrable attempt on every slot, integrate is legal and verify is empty", () => {
+      expect(haltFrontier(beforeIntegration())).toEqual([integrateSpike]);
+    });
+    it("a judgment that names another attempt covers nothing: verify is listed, integrate is not", () => {
+      const f = haltFrontier(beforeIntegration((s) => { s.judgments["j:test"]!.attempt = "at:codex"; }));
+      expect(f).toContain(verifySpike);
+      expect(f).not.toContain(integrateSpike);
+    });
+    it("a judgment that names no attempt covers nothing for a workspace-writing node", () => {
+      const f = haltFrontier(beforeIntegration((s) => { delete s.judgments["j:test"]!.attempt; }));
+      expect(f).toContain(verifySpike);
+      expect(f).not.toContain(integrateSpike);
+    });
+    it("a non-deterministic slot judged for another attempt blocks integrate but asks for no verification", () => {
+      const f = haltFrontier(beforeIntegration((s) => { s.judgments["j:review"]!.attempt = "at:codex"; }));
+      expect(f).not.toContain(verifySpike);
+      expect(f).not.toContain(integrateSpike);
+    });
+    it("an accept that names the attempt but is not applicable does not make integrate legal", () => {
+      const f = haltFrontier(beforeIntegration((s) => {
+        s.judgments["j:test"]!.attempt = "at:codex";
+        const x = { ...clone(s.judgments["j:test"]!), id: "j:x" as const, attempt: "at:claude" as const, findings: [] };
+        delete x.qualification;
+        s.judgments["j:x"] = x;
+        s.sheets["sheet:spike"]!.judgments.push("j:x");
+      }));
+      expect(f).not.toContain(integrateSpike);
+    });
+    it("an accept by the work's own author that names the attempt does not make integrate legal", () => {
+      const f = haltFrontier(beforeIntegration((s) => {
+        s.judgments["j:review"]!.attempt = "at:codex";
+        s.judgments["j:self"] = { ...clone(s.judgments["j:review"]!), id: "j:self", assessor: { kind: "agent", agent: "ag:claude" }, attempt: "at:claude" };
+        s.sheets["sheet:spike"]!.judgments.push("j:self");
+      }));
+      expect(f).not.toContain(integrateSpike);
+    });
+    it("delegation is followed transitively when evidence is counted (D096)", () => {
+      const s = from(dagJudged({ id: "ws:root", v: 2 }), (n) => {
+        n.artifacts.dag["dag:child"]![0]!.content.nodes[0]!.childDag = "dag:grand";
+        n.integrations["ig:g"] = { id: "ig:g", workspace: "ws:grand", node: { dag: { id: "dag:grand", v: 1 }, node: "n:g1" }, attempt: "at:g", base: "ss:g0", candidate: "ss:g1", resultVersion: 2 };
+        n.judgments["j:agg"]!.evidence = [{ id: "ws:grand", v: 2 }];
+      });
+      expect(haltFrontier(s)).toEqual(["cand:integrate:artifact:dag:root@2"]);
+    });
+    it("an attempt based on an old head can never integrate, so it owes no judgment", () => {
+      const f = haltFrontier(beforeIntegration((s) => {
+        s.snapshots["ss:h"] = { id: "ss:h", workspace: "ws:root", parent: "ss:0", writeSet: [], fingerprint: "fh" };
+        s.artifacts.workspace["ws:root"]![0]!.content.head = "ss:h";
+        delete s.judgments["j:test"]!.attempt;
+      }));
+      expect(f).toEqual([]);
+    });
+    it("a node that writes nothing is covered by any judgment on the slot, as before", () => {
+      const f = haltFrontier(from(quietWithQuestion(populatedState), (s) => {
+        s.artifacts.results["sheet:research"]![0]!.content.slots = [{ id: "slot:test", required: true, kind: "deterministic", accepts: [KEY.vitest] }];
+        s.attempts["at:r"] = { id: "at:r", reservation: "rs:neon", agent: "ag:neon", node: { dag: { id: "dag:root", v: 2 }, node: "n:research" }, contract: { id: "sheet:research", v: 1 }, epoch: 0, outcome: "completed", outputRefs: [], observations: [], actual: 1, disposition: "work" };
+      }));
+      expect(f).toContain("cand:verify:node:dag:root@2/n:research/slot:test");
+      const covered = haltFrontier(from(quietWithQuestion(populatedState), (s) => {
+        s.artifacts.results["sheet:research"]![0]!.content.slots = [{ id: "slot:test", required: true, kind: "deterministic", accepts: [KEY.vitest] }];
+        s.attempts["at:r"] = { id: "at:r", reservation: "rs:neon", agent: "ag:neon", node: { dag: { id: "dag:root", v: 2 }, node: "n:research" }, contract: { id: "sheet:research", v: 1 }, epoch: 0, outcome: "completed", outputRefs: [], observations: [], actual: 1, disposition: "work" };
+        s.judgments["j:rt"] = { ...clone(s.judgments["j:test"]!), id: "j:rt", subject: { kind: "node", dag: { id: "dag:root", v: 2 }, node: "n:research" }, contract: { id: "sheet:research", v: 1 }, findings: [] };
+        delete s.judgments["j:rt"]!.attempt;
+      }));
+      expect(covered).not.toContain("cand:verify:node:dag:root@2/n:research/slot:test");
+    });
+  });
+  it("an artifact output whose only accept is its own author's is not commit-ready (the self-authorship exclusion of the aggregate, V46)", () => {
+    const own = from(libProposed, (s) => { s.judgments["j:lib"]!.assessor = { kind: "agent", agent: "ag:x" }; });
+    expect(haltFrontier(quietWithQuestion(own))).toEqual([]);
   });
   it("a commit-ready artifact output is in the halt frontier; an accepted one is not", () => {
     expect(haltFrontier(quietWithQuestion(libProposed))).toEqual(["cand:integrate:artifact:art:lib@1"]);

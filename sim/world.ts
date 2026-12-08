@@ -98,12 +98,13 @@ export function seedEvent(p: WorldParams, at = 0, id: `ev:${string}` = "ev:seed"
 }
 
 /** A human (root) judgment under the human key. */
-export function humanJudgment(id: string, subject: Judgment["subject"], contract: Judgment["contract"], slot: string, verdict: Judgment["verdict"], evidence: Judgment["evidence"] = []): Judgment {
-  return { id: id as Judgment["id"], subject, contract, slot: slot as Judgment["slot"], assessor: { kind: "external", source: "human", id: "root" }, assessorKey: KEY.human, qualification: "q:human", verdict, evidence, findings: [], reason: "tok:human" };
+/** `attempt` names the work attempt the judgment is about (contract v3.4, D094); `integrate` counts an accept only when it names the integrated attempt. */
+export function humanJudgment(id: string, subject: Judgment["subject"], contract: Judgment["contract"], slot: string, verdict: Judgment["verdict"], evidence: Judgment["evidence"] = [], attempt?: Judgment["attempt"]): Judgment {
+  return { id: id as Judgment["id"], subject, contract, slot: slot as Judgment["slot"], assessor: { kind: "external", source: "human", id: "root" }, assessorKey: KEY.human, qualification: "q:human", verdict, evidence, findings: [], reason: "tok:human", ...(attempt !== undefined ? { attempt } : {}) };
 }
 
-export function testJudgment(id: string, subject: Judgment["subject"], contract: Judgment["contract"], slot: string, verdict: Judgment["verdict"], evidence: Judgment["evidence"] = []): Judgment {
-  return { id: id as Judgment["id"], subject, contract, slot: slot as Judgment["slot"], assessor: { kind: "external", source: "test-runner", id: "vitest" }, assessorKey: KEY.vitest, qualification: "q:vitest", verdict, evidence, findings: [], reason: "tok:test" };
+export function testJudgment(id: string, subject: Judgment["subject"], contract: Judgment["contract"], slot: string, verdict: Judgment["verdict"], evidence: Judgment["evidence"] = [], attempt?: Judgment["attempt"]): Judgment {
+  return { id: id as Judgment["id"], subject, contract, slot: slot as Judgment["slot"], assessor: { kind: "external", source: "test-runner", id: "vitest" }, assessorKey: KEY.vitest, qualification: "q:vitest", verdict, evidence, findings: [], reason: "tok:test", ...(attempt !== undefined ? { attempt } : {}) };
 }
 
 export const verifierActor = { kind: "verifier", id: "vitest", key: KEY.vitest } as const;

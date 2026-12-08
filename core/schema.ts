@@ -57,7 +57,7 @@ const judgment = o(
     assessor: or(o({ kind: lit("agent"), agent: ID.agent }), o({ kind: lit("external"), source: lit("test-runner", "human", "fixture"), id: str })),
     assessorKey: qkey, verdict: lit("accept", "reject", "uncertain"), evidence: refs, findings: arr(finding), reason: tok,
   },
-  { qualification: ID.qual, confidence: num },
+  { qualification: ID.qual, confidence: num, attempt: ID.att },
 );
 
 const criterion = o({ id: ID.crit, statement: tok, authority: lit("root", "derived") });

@@ -161,9 +161,13 @@ export const codex: Adapter = {
     const r = me.reviews!;
     const slot = sheetSlots(s, me.assignment.contract).find((x) => x.required && x.kind === "semantic");
     const verdict = (rng.next() < 0.72 ? "accept" : rng.chance(0.5) ? "reject" : "uncertain") as Judgment["verdict"];
+    // the reviewer judges the candidate it was asked about: the completed work attempt of the reviewed actor, else the node's latest one (v3.4, D094)
+    const work = Object.values(s.attempts).filter((t) => t.outcome === "completed" && t.disposition === "work" && s.reservations[t.reservation]?.purpose === "work");
+    const reviewed = work.find((t) => t.agent === r.agent) ?? work.filter((t) => r.target.kind === "node" && t.node.node === r.target.node).at(-1);
     const judgments: Judgment[] = slot === undefined ? [] : [{
       id: req.fresh("j") as Judgment["id"], subject: r.target, contract: me.assignment.contract, slot: slot.id as Judgment["slot"], assessor: { kind: "agent", agent: me.id },
-      assessorKey: r.key, qualification: "q:codex", verdict, evidence: [], findings: [], reason: "tok:review", ...(rng.chance(0.3) ? { confidence: Math.round(rng.next() * 100) / 100 } : {}),
+      assessorKey: r.key, qualification: "q:codex", verdict, evidence: [], findings: [], reason: "tok:review", ...(reviewed !== undefined ? { attempt: reviewed.id } : {}),
+      ...(rng.chance(0.3) ? { confidence: Math.round(rng.next() * 100) / 100 } : {}),
     }];
     out.push({ kind: "submitReturn", payload: { reservation: req.reservation, attempt: req.fresh("at"), outcome: "completed", outputRefs: [], observations: [], artifacts: [], actual: Math.min(res.held, 2), judgments } });
     return { proposals: out, end: "return" };

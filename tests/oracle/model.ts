@@ -1,5 +1,5 @@
 // Independent reference oracle: the model state and the projections it recomputes from the event log.
-// Written from contract v3.1 prose (§3–§8). It imports contract/ types only and never core/.
+// Written from contract v3.4 prose (§3–§8). It imports contract/ types only and never core/.
 // It is a small model, not a second reducer: it tracks exactly what the five projections need
 // (ownership, authority/acceptance, budget accounting, workspace head, actor tree) and what the
 // halt predicate and the accept/reject prediction read. Anything else is an explicit abstention.
@@ -193,11 +193,20 @@ export function validityKeys(m: M, s: Subject): string[] {
 // ---------- aggregation (§6) ----------
 
 export type SlotVerdict = "accept" | "reject" | "uncertain" | "missing" | "unqualified";
+/**
+ * One slot's result. `accept` is the cited judgment of §6 (the smallest-ID applicable accept, present only when the slot has no
+ * applicable reject or uncertain). `accepts` is every applicable accept of the slot in ascending ID order: the attempt binding
+ * of §6 (v3.4, D094) and the evidence test of I13.4 read it.
+ */
+export type SlotResult = { slot: VerifierSlot; verdict: SlotVerdict; accept?: Judgment; accepts: readonly Judgment[] };
 export type Aggregate = {
   readonly kind: "empty" | "accept" | "reject" | "unresolved";
-  readonly slots: readonly { slot: VerifierSlot; verdict: SlotVerdict; accept?: Judgment }[];
+  readonly slots: readonly SlotResult[];
   readonly reason?: "missing_required_slot" | "required_uncertain" | "required_unqualified";
 };
+
+/** IDs are compared as plain strings (code units), the one total order the contract's "smallest ID" can mean. */
+const byId = (a: { readonly id: string }, b: { readonly id: string }): number => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
 function authoredBySubject(m: M, s: Subject, agent: string, contract: Ref): boolean {
   if (s.kind === "artifact") {
@@ -229,9 +238,10 @@ export function aggregate(m: M, subject: Subject, sheetId: string): Aggregate {
     const ap = js.filter((j) => applicable(m, j, slot, subject));
     const rej = ap.find((j) => j.verdict === "reject");
     const unc = ap.find((j) => j.verdict === "uncertain");
-    const acc = ap.find((j) => j.verdict === "accept");
+    const accepts = ap.filter((j) => j.verdict === "accept").sort(byId);
+    const acc = accepts[0];
     const verdict: SlotVerdict = rej ? "reject" : unc ? "uncertain" : acc ? "accept" : js.length > 0 ? "unqualified" : "missing";
-    return { slot, verdict, ...(acc !== undefined && !rej && !unc ? { accept: acc } : {}) };
+    return { slot, verdict, accepts, ...(acc !== undefined && !rej && !unc ? { accept: acc } : {}) };
   });
   const req = slots.filter((x) => x.slot.required);
   if (req.length === 0) return { kind: "empty", slots };
@@ -243,10 +253,63 @@ export function aggregate(m: M, subject: Subject, sheetId: string): Aggregate {
   return { kind: "unresolved", slots, reason };
 }
 
-/** I13.4: an applicable required-slot accept whose evidence names a workspace or `other` version no node attempt produced. */
+/**
+ * The attempt binding of §6 (v3.4, D094): for each required slot of `agg`, the smallest-ID applicable accept that names `attempt`.
+ * Undefined when some required slot has none (or there is no required slot). A reject or uncertain is not read here: it vetoes
+ * whatever attempt it names, which `aggregate` has already decided.
+ */
+export function acceptsNaming(agg: Aggregate, attempt: string): Judgment[] | undefined {
+  const req = agg.slots.filter((x) => x.slot.required);
+  if (req.length === 0) return undefined;
+  const out: Judgment[] = [];
+  for (const x of req) {
+    const j = x.accepts.find((a) => a.attempt === attempt);
+    if (j === undefined) return undefined;
+    out.push(j);
+  }
+  return out;
+}
+
+/**
+ * The DAG IDs a plan delegates to (§6, I13.4): the `childDag` of each node of `dag` (that one revision), then, for every DAG so
+ * reached, the `childDag` of the nodes of any of its revisions, transitively. `dag` itself is never reached again.
+ */
+export function delegatedDags(m: M, dag: DagArtifact): Set<string> {
+  const seen = new Set<string>([dag.id]);
+  const out = new Set<string>();
+  const todo: string[] = dag.content.nodes.flatMap((n) => (n.childDag === undefined ? [] : [n.childDag as string]));
+  for (let id = todo.pop(); id !== undefined; id = todo.pop()) {
+    if (seen.has(id)) continue;
+    seen.add(id);
+    out.add(id);
+    for (const rev of m.art.get(id) ?? []) if (rev.kind === "dag") for (const n of rev.content.nodes) if (n.childDag !== undefined) todo.push(n.childDag as string);
+  }
+  return out;
+}
+
+/**
+ * The produced workspace versions of the plan `dag` (§6, I13.4, v3.4, D096), as `ws@k` keys: version k >= 2 of a Workspace whose
+ * making integration (`resultVersion = k`) is of a node of `dag` itself (that revision), or of a node of any revision of a delegated DAG.
+ */
+export function producedWorkspaceVersions(m: M, dag: DagArtifact): Set<string> {
+  const below = delegatedDags(m, dag);
+  const out = new Set<string>();
+  for (const g of m.integrations.values()) {
+    if (g.resultVersion < 2) continue;
+    if ((g.node.dag.id === dag.id && g.node.dag.v === dag.v) || below.has(g.node.dag.id)) out.add(`${g.workspace}@${g.resultVersion}`);
+  }
+  return out;
+}
+
+/** A judgment whose evidence includes a produced workspace version of `dag`. */
+export const citesProduced = (j: Judgment, produced: ReadonlySet<string>): boolean => j.evidence.some((r) => produced.has(refKey(r)));
+
+/** I13.4: some applicable accept on a required slot of the DAG's aggregate sheet cites a produced workspace version of the plan. */
 export function hasIndependentAccept(m: M, subject: Subject, agg: Aggregate): boolean {
-  const produced = new Set([...m.attempts.values()].flatMap((a) => a.outputRefs.map(refKey)));
-  return agg.slots.some((x) => x.slot.required && x.accept !== undefined && x.accept.evidence.some((r) => (r.id.startsWith("ws:") || r.id.startsWith("art:")) && !produced.has(refKey(r))));
+  const dag = subject.kind === "artifact" ? dagAt(m, subject.ref) : undefined;
+  if (dag === undefined) return false;
+  const produced = producedWorkspaceVersions(m, dag);
+  return agg.slots.some((x) => x.slot.required && x.accepts.some((j) => citesProduced(j, produced)));
 }
 
 // ---------- invalidation and staleness cascades (§5) ----------

@@ -170,19 +170,30 @@ export class Run {
     }, o);
   }
 
-  /** The test runner's judgment (`slot:test` unless named). */
-  verify(subject: Subject, contract: Ref<SheetId>, verdict: Judgment["verdict"], evidence: readonly Ref[] = [], o: SendOpts & { slot?: `slot:${string}`; findings?: Judgment["findings"] } = {}): Sent {
-    const j: Judgment = { ...testJudgment(this.next("j:v"), subject, contract, o.slot ?? "slot:test", verdict, evidence), findings: o.findings ?? [] };
+  /**
+   * The work attempt a judgment of `subject` under `contract` is about when the script names none: the node's latest completed work attempt under
+   * that contract, the candidate a real test run or reviewer is shown (v3.4, D094). Only a node has attempts; a script whose point is which
+   * attempt was judged (S08) names it.
+   */
+  private judgedAttempt(subject: Subject, contract: Ref<SheetId>): `at:${string}` | undefined {
+    if (subject.kind !== "node") return undefined;
+    return Object.values(this.state.attempts).filter((t) => t.node.node === subject.node && t.node.dag.id === subject.dag.id && t.contract.id === contract.id && t.contract.v === contract.v &&
+      t.outcome === "completed" && t.disposition === "work" && this.state.reservations[t.reservation]?.purpose === "work").at(-1)?.id;
+  }
+
+  /** The test runner's judgment (`slot:test` unless named). `attempt` names the work attempt it judged: `integrate` counts an accept only for that attempt (v3.4, D094). */
+  verify(subject: Subject, contract: Ref<SheetId>, verdict: Judgment["verdict"], evidence: readonly Ref[] = [], o: SendOpts & { slot?: `slot:${string}`; findings?: Judgment["findings"]; attempt?: `at:${string}` } = {}): Sent {
+    const j: Judgment = { ...testJudgment(this.next("j:v"), subject, contract, o.slot ?? "slot:test", verdict, evidence, o.attempt ?? this.judgedAttempt(subject, contract)), findings: o.findings ?? [] };
     return this.send("recordJudgment", VERIFIER, { judgment: j }, o);
   }
   /** The human (root) judgment under the human key. */
-  human(subject: Subject, contract: Ref<SheetId>, slot: `slot:${string}`, verdict: Judgment["verdict"], evidence: readonly Ref[] = [], o: SendOpts & { findings?: Judgment["findings"]; id?: `ev:${string}` } = {}): Sent {
-    const j: Judgment = { ...humanJudgment(this.next("j:h"), subject, contract, slot, verdict, evidence), findings: o.findings ?? [] };
+  human(subject: Subject, contract: Ref<SheetId>, slot: `slot:${string}`, verdict: Judgment["verdict"], evidence: readonly Ref[] = [], o: SendOpts & { findings?: Judgment["findings"]; id?: `ev:${string}`; attempt?: `at:${string}` } = {}): Sent {
+    const j: Judgment = { ...humanJudgment(this.next("j:h"), subject, contract, slot, verdict, evidence, o.attempt ?? this.judgedAttempt(subject, contract)), findings: o.findings ?? [] };
     return this.send("recordJudgment", ROOT, { judgment: j }, o);
   }
   /** A reviewer's judgment, carried in the reviewer's return. */
-  review(agent: AgentId, subject: Subject, contract: Ref<SheetId>, verdict: Judgment["verdict"], evidence: readonly Ref[] = [], o: { slot?: `slot:${string}`; findings?: Judgment["findings"]; id?: `j:${string}` } = {}): Judgment {
-    return { id: o.id ?? (this.next("j:r") as `j:${string}`), subject, contract, slot: o.slot ?? "slot:review", assessor: { kind: "agent", agent }, assessorKey: KEY.codex, qualification: "q:codex", verdict, evidence, findings: o.findings ?? [], reason: "tok:review" };
+  review(agent: AgentId, subject: Subject, contract: Ref<SheetId>, verdict: Judgment["verdict"], evidence: readonly Ref[] = [], o: { slot?: `slot:${string}`; findings?: Judgment["findings"]; id?: `j:${string}`; attempt?: `at:${string}` } = {}): Judgment {
+    return { id: o.id ?? (this.next("j:r") as `j:${string}`), subject, contract, slot: o.slot ?? "slot:review", assessor: { kind: "agent", agent }, assessorKey: KEY.codex, qualification: "q:codex", verdict, evidence, findings: o.findings ?? [], reason: "tok:review", ...((o.attempt ?? this.judgedAttempt(subject, contract)) !== undefined ? { attempt: (o.attempt ?? this.judgedAttempt(subject, contract))! } : {}) };
   }
   commit(subject: Subject, sheet: SheetId, o: SendOpts = {}): Sent { return this.send("commit", CTL, { subject, sheet }, o); }
   integrate(node: { dag: Ref<`dag:${string}`>; node: NodeId }, attempt: `at:${string}`, sheet: SheetId, o: SendOpts & { workspace?: `ws:${string}`; integration?: `ig:${string}` } = {}): Sent {

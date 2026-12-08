@@ -1,4 +1,4 @@
-// Generates evidence/FV02/guard-sites.md: for each of the 37 guards, every site in core/ that consults it
+// Generates evidence/FV02/guard-sites.md: for each guard, every site in core/ that consults it
 // (`on("guard")`), with the line's text, so FV07 knows exactly which checks a mutant removes.
 //   npm run core:guards
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";

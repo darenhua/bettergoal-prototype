@@ -1,11 +1,12 @@
-// Independent reference oracle: the state change of an accepted event, from contract v3.1 §8.2 "On
+// Independent reference oracle: the state change of an accepted event, from contract v3.4 §8.2 "On
 // acceptance", §7 (budget, fuel) and §10 (effects and draining). Only the projections the oracle models
 // are updated; nothing here calls into core/ or the contract's runtime.
 
-import type { Event } from "../../contract/index.js";
+import type { Event, Judgment } from "../../contract/index.js";
 import {
-  type M, type PE, addStanding, aggregate, contractPin, contractSuperseded, descendants, invalidate, isActive,
-  latestV, nodeAt, sheetAt, sheetLatest, sheetOf, standingOf, subjectExists, supersede, tierFor, validityKeys, dagAt,
+  type M, type PE, addStanding, aggregate, citesProduced, contractPin, contractSuperseded, descendants, invalidate, isActive,
+  latestV, nodeAt, producedWorkspaceVersions, sheetAt, sheetLatest, sheetOf, standingOf, subjectExists, supersede, tierFor,
+  validityKeys, dagAt,
 } from "./model.js";
 import { type Prediction, headOf } from "./rules.js";
 import { FUEL, keyOf, refKey, stable, subjectOfRef } from "./tables.js";
@@ -88,14 +89,39 @@ function afterDagRevision(m: M, dag: A, e: A, out: PE[]): void {
   }
 }
 
-function acceptWith(m: M, subject: A, sheet: string, e: A, extra: A = {}): void {
+/**
+ * Record the acceptance of `subject`: standing `accepted` with its basis. Per required slot the basis cites the smallest-ID applicable
+ * `accept` (§6, §8.6), or, for an `integrate` of attempt `attempt`, the smallest-ID applicable `accept` that names it (§6 "Attempt
+ * binding", v3.4, D094). A slot with no such judgment is left out rather than assumed: the fold also runs on a disposition adopted
+ * from another step. A DAG's basis pins an accept with independent evidence (§8.2 `commit`, I13.4): when the per-slot citations hold none,
+ * the first required slot (sheet order) that has one cites its smallest-ID evidence-bearing accept instead.
+ */
+function acceptWith(m: M, subject: A, sheet: string, e: A, extra: A = {}, attempt?: string): void {
   const agg = aggregate(m, subject, sheet);
+  const cited: { slot: string; j: Judgment }[] = [];
+  for (const x of agg.slots) {
+    if (!x.slot.required) continue;
+    const j = attempt === undefined ? x.accept : x.accepts.find((a) => a.attempt === attempt);
+    if (j !== undefined) cited.push({ slot: x.slot.id, j });
+  }
+  const dag = attempt === undefined && subject.kind === "artifact" ? dagAt(m, subject.ref) : undefined;
+  if (dag !== undefined) {
+    const produced = producedWorkspaceVersions(m, dag);
+    if (!cited.some((c) => citesProduced(c.j, produced))) {
+      for (const x of agg.slots) {
+        const j = x.slot.required ? x.accepts.find((a) => citesProduced(a, produced)) : undefined;
+        if (j === undefined) continue;
+        const at = cited.findIndex((c) => c.slot === x.slot.id);
+        if (at >= 0) cited[at] = { slot: x.slot.id, j }; else cited.push({ slot: x.slot.id, j });
+        break;
+      }
+    }
+  }
   const judgments: Record<string, string> = {};
   const quals: string[] = [];
-  for (const x of agg.slots) {
-    if (!x.slot.required || x.accept === undefined) continue;
-    judgments[x.slot.id] = x.accept.id;
-    if (x.accept.qualification !== undefined && !quals.includes(x.accept.qualification)) quals.push(x.accept.qualification);
+  for (const { slot, j } of cited) {
+    judgments[slot] = j.id;
+    if (j.qualification !== undefined && !quals.includes(j.qualification)) quals.push(j.qualification);
   }
   const sh = sheetLatest(m, sheet)!;
   const key = keyOf(subject);
@@ -289,6 +315,7 @@ function applyAccepted(m: M, e: A): void {
       const j = p.judgment;
       m.judgments.set(j.id, j);
       m.usedIds.add(j.id);
+      // §10: by (subject, contract, slot) only. The effect names no attempt, so the judgment's `attempt` is not read (v3.4, D094).
       drain(m, (x) => x.kind === "runVerifier" && x.subject === keyOf(j.subject) && x.contract === refKey(j.contract) && x.slot === j.slot);
       break;
     }
@@ -304,7 +331,7 @@ function applyAccepted(m: M, e: A): void {
       const node = { kind: "node", ...p.node } as const;
       const base = headOf(m, p.workspace)!;
       if (aggregate(m, node, p.sheet).kind === "reject") { rejectNode(m, node, p.sheet, e); break; }
-      acceptWith(m, node, p.sheet, e, { integration: p.integration, epoch: att.epoch, base });
+      acceptWith(m, node, p.sheet, e, { integration: p.integration, epoch: att.epoch, base }, p.attempt);
       const wl = m.art.get(p.workspace)!;
       const prev = wl[wl.length - 1]!;
       m.art.set(p.workspace, [...wl, { ...prev, v: prev.v + 1, previous: { id: prev.id, v: prev.v }, authoredBy: { kind: "controller" }, content: { ...(prev as A).content, head: att.candidateSnapshot } } as A]);

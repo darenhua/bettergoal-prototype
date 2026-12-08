@@ -42,6 +42,10 @@ function waitingOnSteer(): State {
   t = andThen(t, ev(t, "proposeSteering", neon, { target: "ag:k", message: "m:s1", directive: "tok:d", evidence: [] }));
   return andThen(t, ev(t, "yield", A("ag:k"), { awaiting: "messages" }));
 }
+/** A child executor `ag:q` that is spawned and never dispatched. */
+const queuedChild = (): State => { const t = prefix(2); return andThen(t, spawn(t, { child: "ag:q", role: "executor", reservation: "rs:q" })); };
+/** A child orchestrator `ag:kq` that is spawned and never dispatched. */
+const queuedOrchestrator = (): State => { const t = prefix(2); return andThen(t, spawn(t, { child: "ag:kq", role: "orchestrator", reservation: "rs:kq" })); };
 const checkpointEv = (s: State, over: Record<string, unknown> = {}): Event => ev(s, "checkpoint", A("ag:claude-spike"), { ...s01Witness[9]!.payload, ...over });
 const noSlotPolicy = { ...policy, rules: policy.rules.filter((r) => r.command !== "proposePlan") };
 
@@ -107,8 +111,14 @@ export const casesB: Case[] = [
     event: (s) => ev(s, "proposeSteering", neon, { target: "ag:claude-research", message: "m:s", directive: "tok:d", evidence: [] }) },
   { name: "a changed contract that is not a newer version of the same sheet", kind: "proposeSteering", reason: "stale_contract", family: F.steer, pre: () => prefix(4),
     event: (s) => ev(s, "proposeSteering", neon, { target: "ag:claude-research", message: "m:s", directive: "tok:d", evidence: [], changes: { contract: { id: "sheet:research", v: 1 } } }) },
-  { name: "a waiting actor acknowledging the only message it waits on (D064)", kind: "ackSteering", reason: "invalid_lifecycle", family: F.steer, pre: () => waitingOnSteer(),
+  { name: "a waiting actor acknowledging a steer (v3.4 D095: a waiting actor does no work, so D064's rule is gone)", kind: "ackSteering", reason: "agent_not_active", family: F.steer, pre: () => waitingOnSteer(),
     event: (s) => ev(s, "ackSteering", A("ag:k"), { message: "m:s1" }) },
+  { name: "a queued actor reporting divergence (D095: only a running actor authors an event)", kind: "reportDivergence", reason: "agent_not_active", family: F.steer, pre: () => queuedChild(),
+    event: (s) => ev(s, "reportDivergence", A("ag:q"), { finding: finding() }) },
+  { name: "a waiting actor returning (D095: it must be dispatched first)", kind: "submitReturn", reason: "agent_not_active", family: F.ret, pre: () => waitingOnSteer(),
+    event: (s) => ev(s, "submitReturn", A("ag:k"), { reservation: "rs:k", attempt: "at:k", outcome: "completed", outputRefs: [], observations: [], artifacts: [], actual: 1, judgments: [] }) },
+  { name: "a queued actor spawning a child (D095: only a running actor authors an event)", kind: "requestSpawn", reason: "agent_not_active", family: F.spawn, pre: () => queuedOrchestrator(),
+    event: (s) => ev(s, "requestSpawn", A("ag:kq"), { ...(spawn(s, { child: "ag:kq2", role: "executor", reservation: "rs:kq2" }).payload as object) }) },
   { name: "the target acknowledges a steering message at a boundary", kind: "ackSteering", reason: "accepted", family: F.steer, pre: () => steered(), event: (s) => ev(s, "ackSteering", A("ag:claude-research", 1), { message: "m:steer-in" }) },
   { name: "acknowledging a message that is not an undelivered steer in the sender's mailbox", kind: "ackSteering", reason: "invalid_lifecycle", family: F.steer, pre: () => steered(), event: (s) => ev(s, "ackSteering", neon, { message: "m:steer-in" }) },
 

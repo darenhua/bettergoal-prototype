@@ -16,6 +16,10 @@
   },
   {
    "kind": "accepted",
+   "subject": "node:dag:root@1/n:e"
+  },
+  {
+   "kind": "accepted",
    "subject": "node:dag:root@2/n:c"
   },
   {
@@ -25,8 +29,8 @@
  ],
  "reached": true,
  "finalHalt": "root_accepted",
- "finalStateSha256": "16739fd0b04db342160c84b6cf1e88ff31860d0d84ada7ae036f98ac34881634",
- "events": 73,
+ "finalStateSha256": "67802fda254489ebb305933ee8bf2cb32a9105069965a89c9a9b79a39935c0e8",
+ "events": 74,
  "marks": {
   "dispatchNeon": 1,
   "spawnA1": 2,
@@ -52,36 +56,37 @@
   "integrateB2": 28,
   "spawnE2": 30,
   "retE2": 32,
-  "integrateE2": 33,
-  "spawnC1": 35,
-  "refineC": 37,
-  "steerC1": 38,
-  "lateReturnC1": 39,
-  "integrateObservation": 40,
-  "spawnUnderNewContract": 42,
-  "spawnD0": 43,
-  "cancelD0": 45,
-  "cancelledReturnD0": 46,
-  "cancelAgain": 47,
-  "settleD0": 48,
-  "spawnC2": 49,
-  "spawnD1": 50,
-  "replan": 53,
-  "cancelledReturnC2": 54,
-  "retD1": 56,
-  "verifyD1": 57,
-  "integrateD1": 58,
-  "spawnC3": 60,
-  "retC3": 62,
-  "verifyC3test": 63,
-  "verifyC3lint": 64,
-  "integrateC3": 65,
-  "retNeon": 67,
-  "settleNeon": 68,
-  "verifyE2late": 69,
-  "judgeDag": 70,
-  "commitDag": 71,
-  "halt": 72
+  "integrateE2Stale": 33,
+  "verifyE2": 34,
+  "integrateE2": 35,
+  "spawnC1": 37,
+  "refineC": 39,
+  "steerC1": 40,
+  "lateReturnC1": 41,
+  "integrateObservation": 42,
+  "spawnUnderNewContract": 44,
+  "spawnD0": 45,
+  "cancelD0": 47,
+  "cancelledReturnD0": 48,
+  "cancelAgain": 49,
+  "settleD0": 50,
+  "spawnC2": 51,
+  "spawnD1": 52,
+  "replan": 55,
+  "cancelledReturnC2": 56,
+  "retD1": 58,
+  "verifyD1": 59,
+  "integrateD1": 60,
+  "spawnC3": 62,
+  "retC3": 64,
+  "verifyC3test": 65,
+  "verifyC3lint": 66,
+  "integrateC3": 67,
+  "retNeon": 69,
+  "settleNeon": 70,
+  "judgeDag": 71,
+  "commitDag": 72,
+  "halt": 73
  },
  "negatives": [
   {
@@ -97,9 +102,9 @@
    "allRequiredReached": false
   },
   {
-   "name": "skip the only n:e judgment (made on the stale candidate): the rebased integrate is refused",
+   "name": "skip the fresh verification of at:e2, leaving the stale at:e1 judgment: the rebased integrate is refused (D094)",
    "drop": [
-    "verifyE1"
+    "verifyE2"
    ],
    "gate": "integrateE2",
    "expected": "missing_required_slot",
@@ -1401,7 +1406,8 @@
        }
       ],
       "findings": [],
-      "reason": "tok:test"
+      "reason": "tok:test",
+      "attempt": "at:a1"
      }
     }
    },
@@ -1453,7 +1459,8 @@
       "verdict": "accept",
       "evidence": [],
       "findings": [],
-      "reason": "tok:test"
+      "reason": "tok:test",
+      "attempt": "at:e1"
      }
     }
    },
@@ -1763,7 +1770,8 @@
       "verdict": "accept",
       "evidence": [],
       "findings": [],
-      "reason": "tok:test"
+      "reason": "tok:test",
+      "attempt": "at:b2"
      }
     }
    },
@@ -1935,7 +1943,7 @@
      "sheet": "sheet:e"
     }
    },
-   "disposition": "accepted",
+   "disposition": "REFUSED missing_required_slot",
    "fuel": 2,
    "effects": []
   },
@@ -1943,6 +1951,85 @@
    "event": {
     "id": "ev:s08-035",
     "at": 34,
+    "kind": "recordJudgment",
+    "actor": {
+     "kind": "verifier",
+     "id": "vitest",
+     "key": {
+      "assessor": "vitest",
+      "version": 1,
+      "scopeTag": "unit"
+     }
+    },
+    "payload": {
+     "judgment": {
+      "id": "j:v6",
+      "subject": {
+       "kind": "node",
+       "dag": {
+        "id": "dag:root",
+        "v": 1
+       },
+       "node": "n:e"
+      },
+      "contract": {
+       "id": "sheet:e",
+       "v": 1
+      },
+      "slot": "slot:test",
+      "assessor": {
+       "kind": "external",
+       "source": "test-runner",
+       "id": "vitest"
+      },
+      "assessorKey": {
+       "assessor": "vitest",
+       "version": 1,
+       "scopeTag": "unit"
+      },
+      "qualification": "q:vitest",
+      "verdict": "accept",
+      "evidence": [],
+      "findings": [],
+      "reason": "tok:test",
+      "attempt": "at:e2"
+     }
+    }
+   },
+   "disposition": "accepted",
+   "fuel": 1,
+   "effects": []
+  },
+  {
+   "event": {
+    "id": "ev:s08-036",
+    "at": 35,
+    "kind": "integrate",
+    "actor": {
+     "kind": "controller"
+    },
+    "payload": {
+     "integration": "ig:e",
+     "workspace": "ws:root",
+     "node": {
+      "dag": {
+       "id": "dag:root",
+       "v": 1
+      },
+      "node": "n:e"
+     },
+     "attempt": "at:e2",
+     "sheet": "sheet:e"
+    }
+   },
+   "disposition": "accepted",
+   "fuel": 2,
+   "effects": []
+  },
+  {
+   "event": {
+    "id": "ev:s08-037",
+    "at": 36,
     "kind": "settle",
     "actor": {
      "kind": "controller"
@@ -1957,8 +2044,8 @@
   },
   {
    "event": {
-    "id": "ev:s08-036",
-    "at": 35,
+    "id": "ev:s08-038",
+    "at": 37,
     "kind": "requestSpawn",
     "actor": {
      "kind": "agent",
@@ -2001,8 +2088,8 @@
   },
   {
    "event": {
-    "id": "ev:s08-037",
-    "at": 36,
+    "id": "ev:s08-039",
+    "at": 38,
     "kind": "dispatch",
     "actor": {
      "kind": "controller"
@@ -2019,8 +2106,8 @@
   },
   {
    "event": {
-    "id": "ev:s08-038",
-    "at": 37,
+    "id": "ev:s08-040",
+    "at": 39,
     "kind": "refine",
     "actor": {
      "kind": "root"
@@ -2095,8 +2182,8 @@
   },
   {
    "event": {
-    "id": "ev:s08-039",
-    "at": 38,
+    "id": "ev:s08-041",
+    "at": 40,
     "kind": "proposeSteering",
     "actor": {
      "kind": "agent",
@@ -2124,8 +2211,8 @@
   },
   {
    "event": {
-    "id": "ev:s08-040",
-    "at": 39,
+    "id": "ev:s08-042",
+    "at": 41,
     "kind": "submitReturn",
     "actor": {
      "kind": "agent",
@@ -2161,14 +2248,14 @@
   },
   {
    "event": {
-    "id": "ev:s08-041",
-    "at": 40,
+    "id": "ev:s08-043",
+    "at": 42,
     "kind": "integrate",
     "actor": {
      "kind": "controller"
     },
     "payload": {
-     "integration": "ig:6",
+     "integration": "ig:7",
      "workspace": "ws:root",
      "node": {
       "dag": {
@@ -2187,8 +2274,8 @@
   },
   {
    "event": {
-    "id": "ev:s08-042",
-    "at": 41,
+    "id": "ev:s08-044",
+    "at": 43,
     "kind": "settle",
     "actor": {
      "kind": "controller"
@@ -2203,8 +2290,8 @@
   },
   {
    "event": {
-    "id": "ev:s08-043",
-    "at": 42,
+    "id": "ev:s08-045",
+    "at": 44,
     "kind": "requestSpawn",
     "actor": {
      "kind": "agent",
@@ -2247,8 +2334,8 @@
   },
   {
    "event": {
-    "id": "ev:s08-044",
-    "at": 43,
+    "id": "ev:s08-046",
+    "at": 45,
     "kind": "requestSpawn",
     "actor": {
      "kind": "agent",
@@ -2291,8 +2378,8 @@
   },
   {
    "event": {
-    "id": "ev:s08-045",
-    "at": 44,
+    "id": "ev:s08-047",
+    "at": 46,
     "kind": "dispatch",
     "actor": {
      "kind": "controller"
@@ -2309,8 +2396,8 @@
   },
   {
    "event": {
-    "id": "ev:s08-046",
-    "at": 45,
+    "id": "ev:s08-048",
+    "at": 47,
     "kind": "cancel",
     "actor": {
      "kind": "agent",
@@ -2330,8 +2417,8 @@
   },
   {
    "event": {
-    "id": "ev:s08-047",
-    "at": 46,
+    "id": "ev:s08-049",
+    "at": 48,
     "kind": "submitReturn",
     "actor": {
      "kind": "agent",
@@ -2357,8 +2444,8 @@
   },
   {
    "event": {
-    "id": "ev:s08-048",
-    "at": 47,
+    "id": "ev:s08-050",
+    "at": 49,
     "kind": "cancel",
     "actor": {
      "kind": "agent",
@@ -2376,8 +2463,8 @@
   },
   {
    "event": {
-    "id": "ev:s08-049",
-    "at": 48,
+    "id": "ev:s08-051",
+    "at": 50,
     "kind": "settle",
     "actor": {
      "kind": "controller"
@@ -2392,8 +2479,8 @@
   },
   {
    "event": {
-    "id": "ev:s08-050",
-    "at": 49,
+    "id": "ev:s08-052",
+    "at": 51,
     "kind": "requestSpawn",
     "actor": {
      "kind": "agent",
@@ -2436,8 +2523,8 @@
   },
   {
    "event": {
-    "id": "ev:s08-051",
-    "at": 50,
+    "id": "ev:s08-053",
+    "at": 52,
     "kind": "requestSpawn",
     "actor": {
      "kind": "agent",
@@ -2480,8 +2567,8 @@
   },
   {
    "event": {
-    "id": "ev:s08-052",
-    "at": 51,
+    "id": "ev:s08-054",
+    "at": 53,
     "kind": "dispatch",
     "actor": {
      "kind": "controller"
@@ -2498,8 +2585,8 @@
   },
   {
    "event": {
-    "id": "ev:s08-053",
-    "at": 52,
+    "id": "ev:s08-055",
+    "at": 54,
     "kind": "dispatch",
     "actor": {
      "kind": "controller"
@@ -2516,8 +2603,8 @@
   },
   {
    "event": {
-    "id": "ev:s08-054",
-    "at": 53,
+    "id": "ev:s08-056",
+    "at": 55,
     "kind": "proposePlan",
     "actor": {
      "kind": "agent",
@@ -2723,8 +2810,8 @@
   },
   {
    "event": {
-    "id": "ev:s08-055",
-    "at": 54,
+    "id": "ev:s08-057",
+    "at": 56,
     "kind": "submitReturn",
     "actor": {
      "kind": "agent",
@@ -2750,8 +2837,8 @@
   },
   {
    "event": {
-    "id": "ev:s08-056",
-    "at": 55,
+    "id": "ev:s08-058",
+    "at": 57,
     "kind": "settle",
     "actor": {
      "kind": "controller"
@@ -2766,8 +2853,8 @@
   },
   {
    "event": {
-    "id": "ev:s08-057",
-    "at": 56,
+    "id": "ev:s08-059",
+    "at": 58,
     "kind": "submitReturn",
     "actor": {
      "kind": "agent",
@@ -2804,8 +2891,8 @@
   },
   {
    "event": {
-    "id": "ev:s08-058",
-    "at": 57,
+    "id": "ev:s08-060",
+    "at": 59,
     "kind": "recordJudgment",
     "actor": {
      "kind": "verifier",
@@ -2818,7 +2905,7 @@
     },
     "payload": {
      "judgment": {
-      "id": "j:v7",
+      "id": "j:v8",
       "subject": {
        "kind": "node",
        "dag": {
@@ -2846,7 +2933,8 @@
       "verdict": "accept",
       "evidence": [],
       "findings": [],
-      "reason": "tok:test"
+      "reason": "tok:test",
+      "attempt": "at:d1"
      }
     }
    },
@@ -2856,8 +2944,8 @@
   },
   {
    "event": {
-    "id": "ev:s08-059",
-    "at": 58,
+    "id": "ev:s08-061",
+    "at": 60,
     "kind": "integrate",
     "actor": {
      "kind": "controller"
@@ -2882,8 +2970,8 @@
   },
   {
    "event": {
-    "id": "ev:s08-060",
-    "at": 59,
+    "id": "ev:s08-062",
+    "at": 61,
     "kind": "settle",
     "actor": {
      "kind": "controller"
@@ -2898,8 +2986,8 @@
   },
   {
    "event": {
-    "id": "ev:s08-061",
-    "at": 60,
+    "id": "ev:s08-063",
+    "at": 62,
     "kind": "requestSpawn",
     "actor": {
      "kind": "agent",
@@ -2942,8 +3030,8 @@
   },
   {
    "event": {
-    "id": "ev:s08-062",
-    "at": 61,
+    "id": "ev:s08-064",
+    "at": 63,
     "kind": "dispatch",
     "actor": {
      "kind": "controller"
@@ -2960,8 +3048,8 @@
   },
   {
    "event": {
-    "id": "ev:s08-063",
-    "at": 62,
+    "id": "ev:s08-065",
+    "at": 64,
     "kind": "submitReturn",
     "actor": {
      "kind": "agent",
@@ -2999,8 +3087,8 @@
   },
   {
    "event": {
-    "id": "ev:s08-064",
-    "at": 63,
+    "id": "ev:s08-066",
+    "at": 65,
     "kind": "recordJudgment",
     "actor": {
      "kind": "verifier",
@@ -3013,7 +3101,7 @@
     },
     "payload": {
      "judgment": {
-      "id": "j:v8",
+      "id": "j:v9",
       "subject": {
        "kind": "node",
        "dag": {
@@ -3041,7 +3129,8 @@
       "verdict": "accept",
       "evidence": [],
       "findings": [],
-      "reason": "tok:test"
+      "reason": "tok:test",
+      "attempt": "at:c3"
      }
     }
    },
@@ -3051,8 +3140,8 @@
   },
   {
    "event": {
-    "id": "ev:s08-065",
-    "at": 64,
+    "id": "ev:s08-067",
+    "at": 66,
     "kind": "recordJudgment",
     "actor": {
      "kind": "verifier",
@@ -3065,7 +3154,7 @@
     },
     "payload": {
      "judgment": {
-      "id": "j:v9",
+      "id": "j:v10",
       "subject": {
        "kind": "node",
        "dag": {
@@ -3093,7 +3182,8 @@
       "verdict": "accept",
       "evidence": [],
       "findings": [],
-      "reason": "tok:test"
+      "reason": "tok:test",
+      "attempt": "at:c3"
      }
     }
    },
@@ -3103,8 +3193,8 @@
   },
   {
    "event": {
-    "id": "ev:s08-066",
-    "at": 65,
+    "id": "ev:s08-068",
+    "at": 67,
     "kind": "integrate",
     "actor": {
      "kind": "controller"
@@ -3129,8 +3219,8 @@
   },
   {
    "event": {
-    "id": "ev:s08-067",
-    "at": 66,
+    "id": "ev:s08-069",
+    "at": 68,
     "kind": "settle",
     "actor": {
      "kind": "controller"
@@ -3145,8 +3235,8 @@
   },
   {
    "event": {
-    "id": "ev:s08-068",
-    "at": 67,
+    "id": "ev:s08-070",
+    "at": 69,
     "kind": "submitReturn",
     "actor": {
      "kind": "agent",
@@ -3170,8 +3260,8 @@
   },
   {
    "event": {
-    "id": "ev:s08-069",
-    "at": 68,
+    "id": "ev:s08-071",
+    "at": 70,
     "kind": "settle",
     "actor": {
      "kind": "controller"
@@ -3186,60 +3276,8 @@
   },
   {
    "event": {
-    "id": "ev:s08-070",
-    "at": 69,
-    "kind": "recordJudgment",
-    "actor": {
-     "kind": "verifier",
-     "id": "vitest",
-     "key": {
-      "assessor": "vitest",
-      "version": 1,
-      "scopeTag": "unit"
-     }
-    },
-    "payload": {
-     "judgment": {
-      "id": "j:v10",
-      "subject": {
-       "kind": "node",
-       "dag": {
-        "id": "dag:root",
-        "v": 1
-       },
-       "node": "n:e"
-      },
-      "contract": {
-       "id": "sheet:e",
-       "v": 1
-      },
-      "slot": "slot:test",
-      "assessor": {
-       "kind": "external",
-       "source": "test-runner",
-       "id": "vitest"
-      },
-      "assessorKey": {
-       "assessor": "vitest",
-       "version": 1,
-       "scopeTag": "unit"
-      },
-      "qualification": "q:vitest",
-      "verdict": "accept",
-      "evidence": [],
-      "findings": [],
-      "reason": "tok:test"
-     }
-    }
-   },
-   "disposition": "accepted",
-   "fuel": 1,
-   "effects": []
-  },
-  {
-   "event": {
-    "id": "ev:s08-071",
-    "at": 70,
+    "id": "ev:s08-072",
+    "at": 71,
     "kind": "recordJudgment",
     "actor": {
      "kind": "root"
@@ -3288,8 +3326,8 @@
   },
   {
    "event": {
-    "id": "ev:s08-072",
-    "at": 71,
+    "id": "ev:s08-073",
+    "at": 72,
     "kind": "commit",
     "actor": {
      "kind": "controller"
@@ -3311,8 +3349,8 @@
   },
   {
    "event": {
-    "id": "ev:s08-073",
-    "at": 72,
+    "id": "ev:s08-074",
+    "at": 73,
     "kind": "halt",
     "actor": {
      "kind": "controller"

@@ -99,6 +99,9 @@ const childDag: DagArtifact = {
     nodes: [{
       id: "n:c1", idea: realizes, target: { output: "workspace", allowedWrites: ["src/app/session"] }, prerequisites: [],
       results: "sheet:c1", contract: { id: "sheet:c1", v: 1 }, budget: { compute: 10, deadline: 900 },
+    }, {
+      id: "n:c2", idea: realizes, target: { output: "workspace", allowedWrites: ["src/app/store"] }, prerequisites: [],
+      results: "sheet:c2", contract: { id: "sheet:c2", v: 1 }, budget: { compute: 6, deadline: 900 },
     }],
     checkpoints: [],
   },
@@ -120,6 +123,9 @@ export const childAggSheet = sheet("sheet:child", { dag: "dag:child" }, [
   { id: "slot:agg", required: true, kind: "human", accepts: [KEY.human] },
 ]);
 export const c1Sheet = sheet("sheet:c1", { dag: "dag:child", node: "n:c1" }, []); // empty draft contract
+export const c2Sheet = sheet("sheet:c2", { dag: "dag:child", node: "n:c2" }, [
+  { id: "slot:test", required: true, kind: "deterministic", accepts: [KEY.vitest] },
+]);
 
 const other = (id: OtherArtifact["id"], authoredBy: OtherArtifact["authoredBy"], dependsOn: OtherArtifact["dependsOn"] = []): OtherArtifact => ({
   id, v: 1, kind: "other", realizes, represents: [], dependsOn, fidelity: "tok:other", authoredBy, content: { ref: "tok:content" },
@@ -129,6 +135,10 @@ const wsRootV2: WorkspaceArtifact = {
   ...rootWorkspace, v: 2, previous: { id: "ws:root", v: 1 }, authoredBy: { kind: "controller" }, content: { location: "tok:ws-root", head: "ss:1" },
 };
 const wsChild: WorkspaceArtifact = { ...rootWorkspace, id: "ws:child", authoredBy: byNeon, content: { location: "tok:ws-child", head: "ss:c0" } };
+const wsChildV2: WorkspaceArtifact = {
+  ...wsChild, v: 2, previous: { id: "ws:child", v: 1 }, authoredBy: { kind: "controller" }, content: { location: "tok:ws-child", head: "ss:c2" },
+};
+const childNode = { kind: "node", dag: { id: "dag:child", v: 1 }, node: "n:c2" } as const;
 
 const agent = (a: Partial<Agent> & Pick<Agent, "id" | "role" | "reservation" | "status">, node: Agent["assignment"]["node"], contract: Agent["assignment"]["contract"]): Agent => ({
   children: [], epoch: 0, cancelRequested: false, parent: "ag:neon",
@@ -136,7 +146,7 @@ const agent = (a: Partial<Agent> & Pick<Agent, "id" | "role" | "reservation" | "
   ...a,
 });
 
-const judgment = (j: Pick<Judgment, "id" | "subject" | "contract" | "slot" | "assessor" | "assessorKey" | "qualification" | "evidence"> & Partial<Pick<Judgment, "findings">>): Judgment => ({
+const judgment = (j: Pick<Judgment, "id" | "subject" | "contract" | "slot" | "assessor" | "assessorKey" | "qualification" | "evidence"> & Partial<Pick<Judgment, "findings" | "attempt">>): Judgment => ({
   verdict: "accept", findings: [], reason: "tok:reason", ...j,
 });
 
@@ -145,32 +155,35 @@ const spikeNode = { kind: "node", dag: { id: "dag:root", v: 2 }, node: "n:spike"
 export const populatedState: State = {
   ...seedState,
   clock: 120,
-  budget: { initial: 100, free: 40, reserve: 8, spent: 9 },
+  budget: { initial: 100, free: 40, reserve: 8, spent: 13 },
   slots: { capacity: 2, holders: ["ag:neon2"] },
   problems: { "p:root": [rootProblem], "p:session": [sessionProblem] },
   ideas: { "i:root": [rootIdea, ideaV2] },
   judgments: {
     "j:test": judgment({ id: "j:test", subject: spikeNode, contract: { id: "sheet:spike", v: 1 }, slot: "slot:test",
       assessor: { kind: "external", source: "test-runner", id: "vitest" }, assessorKey: KEY.vitest, qualification: "q:vitest",
-      evidence: [{ id: "art:obs", v: 1 }],
+      evidence: [{ id: "art:obs", v: 1 }], attempt: "at:claude",
       // The spike's test contradicts the assumption it tests: the typed finding that authorizes the falsification (I07.2).
       findings: [{ id: "f:assume", target: { kind: "artifact", ref: { id: "art:assume", v: 1 } }, class: "invalidated_assumption", evidence: [{ id: "art:obs", v: 1 }], diagnosis: "tok:assumption-fails" }] }),
     "j:review": judgment({ id: "j:review", subject: spikeNode, contract: { id: "sheet:spike", v: 1 }, slot: "slot:review",
-      assessor: { kind: "agent", agent: "ag:codex" }, assessorKey: KEY.codex, qualification: "q:codex", evidence: [{ id: "art:obs", v: 1 }] }),
+      assessor: { kind: "agent", agent: "ag:codex" }, assessorKey: KEY.codex, qualification: "q:codex", evidence: [{ id: "art:obs", v: 1 }], attempt: "at:claude" }),
+    "j:c2-test": judgment({ id: "j:c2-test", subject: childNode, contract: { id: "sheet:c2", v: 1 }, slot: "slot:test",
+      assessor: { kind: "external", source: "test-runner", id: "vitest" }, assessorKey: KEY.vitest, qualification: "q:vitest",
+      evidence: [{ id: "art:obs", v: 1 }], attempt: "at:c2" }),
     "j:research": judgment({ id: "j:research", subject: { kind: "node", dag: { id: "dag:root", v: 2 }, node: "n:research" }, contract: { id: "sheet:research", v: 1 },
       slot: "slot:human", assessor: { kind: "external", source: "human", id: "root" }, assessorKey: KEY.human, qualification: "q:human",
       evidence: [{ id: "art:obs", v: 1 }] }),
     "j:child-agg": judgment({ id: "j:child-agg", subject: { kind: "artifact", ref: { id: "dag:child", v: 1 } }, contract: { id: "sheet:child", v: 1 },
       slot: "slot:agg", assessor: { kind: "external", source: "human", id: "root" }, assessorKey: KEY.human, qualification: "q:human",
-      evidence: [{ id: "ws:child", v: 1 }] }),
+      evidence: [{ id: "ws:child", v: 2 }] }), // the child's integrated workspace version: a produced version of its plan (I13.4)
   },
   artifacts: {
     spec: { "spec:root": [rootSpec] },
     dag: { "dag:root": [rootDag, dagV2], "dag:child": [childDag] },
-    workspace: { "ws:root": [rootWorkspace, wsRootV2], "ws:child": [wsChild] },
+    workspace: { "ws:root": [rootWorkspace, wsRootV2], "ws:child": [wsChild, wsChildV2] },
     results: {
       "sheet:root": [rootSheet], "sheet:research": [researchSheet], "sheet:spike": [spikeSheet],
-      "sheet:build": [buildSheet], "sheet:child": [childAggSheet], "sheet:c1": [c1Sheet],
+      "sheet:build": [buildSheet], "sheet:child": [childAggSheet], "sheet:c1": [c1Sheet], "sheet:c2": [c2Sheet],
     },
     trust: { "trust:root": [trustLog] },
     other: {
@@ -201,6 +214,10 @@ export const populatedState: State = {
       basis: { contract: { id: "sheet:spike", v: 1 }, judgments: {}, deps: ["artifact:art:assume@1"], qualifications: [], event: "ev:commit-impl" },
       invalid: { kind: "stale", cause: { kind: "dependency", subject: "artifact:art:assume@1" }, event: "ev:falsify-1" },
     },
+    "node:dag:child@1/n:c2": {
+      subject: childNode, tier: "accepted",
+      basis: { contract: { id: "sheet:c2", v: 1 }, judgments: { "slot:test": "j:c2-test" }, deps: ["idea:i:root@1"], qualifications: ["q:vitest"], integration: "ig:c2", epoch: 0, base: "ss:c0", event: "ev:integrate-c2" },
+    },
     "artifact:dag:child@1": {
       subject: { kind: "artifact", ref: { id: "dag:child", v: 1 } }, tier: "accepted",
       basis: { contract: { id: "sheet:child", v: 1 }, judgments: { "slot:agg": "j:child-agg" }, deps: ["artifact:spec:root@1"], qualifications: ["q:human"], event: "ev:commit-child" },
@@ -213,14 +230,17 @@ export const populatedState: State = {
     "sheet:build": { attempts: [], judgments: [] },
     "sheet:child": { attempts: [], judgments: ["j:child-agg"] },
     "sheet:c1": { attempts: [], judgments: [] },
+    "sheet:c2": { attempts: ["at:c2"], judgments: ["j:c2-test"] },
   },
   snapshots: {
     "ss:0": rootSnapshot,
     "ss:1": { id: "ss:1", workspace: "ws:root", parent: "ss:0", writeSet: ["src/spike"], fingerprint: "f1", attempt: "at:claude" },
     "ss:c0": { id: "ss:c0", workspace: "ws:child", parent: null, writeSet: [], fingerprint: "empty" },
+    "ss:c2": { id: "ss:c2", workspace: "ws:child", parent: "ss:c0", writeSet: ["src/app/store"], fingerprint: "fc2", attempt: "at:c2" },
   },
   integrations: {
     "ig:1": { id: "ig:1", workspace: "ws:root", node: { dag: { id: "dag:root", v: 2 }, node: "n:spike" }, attempt: "at:claude", base: "ss:0", candidate: "ss:1", resultVersion: 2 },
+    "ig:c2": { id: "ig:c2", workspace: "ws:child", node: { dag: { id: "dag:child", v: 1 }, node: "n:c2" }, attempt: "at:c2", base: "ss:c0", candidate: "ss:c2", resultVersion: 2 },
   },
   agents: {
     "ag:neon": {
@@ -229,7 +249,8 @@ export const populatedState: State = {
     },
     "ag:claude": agent({ id: "ag:claude", role: "executor", reservation: "rs:claude", status: "closed" }, "n:spike", { id: "sheet:spike", v: 1 }),
     "ag:codex": agent({ id: "ag:codex", role: "reviewer", reservation: "rs:codex", status: "closed", reviews: { agent: "ag:claude", target: spikeNode, key: KEY.codex } }, "n:spike", { id: "sheet:spike", v: 1 }),
-    "ag:neon2": agent({ id: "ag:neon2", role: "orchestrator", reservation: "rs:neon2", status: "running" }, "n:build", { id: "sheet:build", v: 1 }),
+    "ag:neon2": agent({ id: "ag:neon2", role: "orchestrator", reservation: "rs:neon2", status: "running", children: ["ag:c2"] }, "n:build", { id: "sheet:build", v: 1 }),
+    "ag:c2": agent({ id: "ag:c2", role: "executor", reservation: "rs:c2", status: "closed", parent: "ag:neon2", assignment: { dag: { id: "dag:child", v: 1 }, node: "n:c2", problem: { id: "p:root", v: 1 }, idea: realizes, contract: { id: "sheet:c2", v: 1 } } }, "n:c2", { id: "sheet:c2", v: 1 }),
   },
   reservations: {
     "rs:neon": { ...rootReservation, held: 28 },
@@ -237,13 +258,17 @@ export const populatedState: State = {
       deadline: 900, inputRefs: [], baseSnapshot: "ss:0", contract: { id: "sheet:spike", v: 1 }, epoch: 0, state: "settled" },
     "rs:codex": { id: "rs:codex", actor: "ag:codex", purpose: "review", source: "reserve", envelope: 3, held: 0, charged: 2,
       deadline: 900, inputRefs: [], baseSnapshot: "ss:1", contract: { id: "sheet:spike", v: 1 }, epoch: 0, state: "settled" },
-    "rs:neon2": { id: "rs:neon2", actor: "ag:neon2", parent: "rs:neon", purpose: "work", source: "parent", envelope: 15, held: 15, charged: 0,
+    "rs:neon2": { id: "rs:neon2", actor: "ag:neon2", parent: "rs:neon", purpose: "work", source: "parent", envelope: 15, held: 11, charged: 0,
       deadline: 900, inputRefs: [], baseSnapshot: "ss:1", contract: { id: "sheet:build", v: 1 }, epoch: 0, state: "open" },
+    "rs:c2": { id: "rs:c2", actor: "ag:c2", parent: "rs:neon2", purpose: "work", source: "parent", envelope: 6, held: 0, charged: 4,
+      deadline: 900, inputRefs: [], baseSnapshot: "ss:c0", contract: { id: "sheet:c2", v: 1 }, epoch: 0, state: "settled" },
   },
   attempts: {
     "at:claude": { id: "at:claude", reservation: "rs:claude", agent: "ag:claude", node: { dag: { id: "dag:root", v: 2 }, node: "n:spike" },
       contract: { id: "sheet:spike", v: 1 }, epoch: 0, outcome: "completed", outputRefs: [{ id: "art:impl", v: 1 }], candidateSnapshot: "ss:1",
       observations: [{ id: "art:obs", v: 1 }], actual: 7, disposition: "work" },
+    "at:c2": { id: "at:c2", reservation: "rs:c2", agent: "ag:c2", node: { dag: { id: "dag:child", v: 1 }, node: "n:c2" },
+      contract: { id: "sheet:c2", v: 1 }, epoch: 0, outcome: "completed", outputRefs: [], candidateSnapshot: "ss:c2", observations: [], actual: 4, disposition: "work" },
     "at:codex": { id: "at:codex", reservation: "rs:codex", agent: "ag:codex", node: { dag: { id: "dag:root", v: 2 }, node: "n:spike" },
       contract: { id: "sheet:spike", v: 1 }, epoch: 0, outcome: "completed", outputRefs: [], observations: [], actual: 2, disposition: "work" },
   },

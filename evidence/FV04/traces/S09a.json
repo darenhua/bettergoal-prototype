@@ -8,7 +8,7 @@
  "required": [],
  "reached": true,
  "finalHalt": "no_legal_action",
- "finalStateSha256": "bf3a17f5d64d4a95a094cf44cde04539d2769204783dd8e52e3dc3cbbe85cf65",
+ "finalStateSha256": "25d6a9a88466d73826be5f1139d5195e5422cdef0e05e5362825934de5a6c494",
  "events": 21,
  "marks": {
   "spawnX1": 2,
@@ -713,7 +713,8 @@
        }
       ],
       "findings": [],
-      "reason": "tok:test"
+      "reason": "tok:test",
+      "attempt": "at:x1"
      }
     }
    },
@@ -1020,7 +1021,8 @@
       "verdict": "reject",
       "evidence": [],
       "findings": [],
-      "reason": "tok:test"
+      "reason": "tok:test",
+      "attempt": "at:x2"
      }
     }
    },

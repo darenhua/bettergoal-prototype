@@ -82,7 +82,7 @@ export const notesAccepted = memo("notesAccepted", () => {
 /** The S01 prefix after the spike's test-runner judgment and the settled spike (ev 13), with the human's preference on n:spike. */
 export const spikeReady = memo("spikeReady", () => {
   const s = notesAccepted();
-  return andThen(s, hjudge(s, node(2, "n:spike"), "sheet:spike", "slot:pref", "j:spike-pref"));
+  return andThen(s, hjudge(s, node(2, "n:spike"), "sheet:spike", "slot:pref", "j:spike-pref", { attempt: "at:spike" }));
 });
 
 /** n:spike integrated: the workspace head moved to ss:spike-1. */

@@ -205,20 +205,26 @@ const retry: ScenarioDef = {
 
 const hollowDesignated: TerminalOutcome = { kind: "accepted", subject: "artifact:dag:root@2" };
 const hollow: ScenarioDef = {
-  id: "S06", variant: "c", title: "Strategy: aggregate accepted without re-verification", feasible: true, maxEvents: 50, designated: hollowDesignated,
-  expected: "As S06 through the replan to dag:root@2, then nothing is re-run. The human accepts dag:root@2 citing the pass-1 workspace `ws:root@3`, which no node attempt produced, so it counts as independent evidence (I13.4). The commit accepts dag:root@2 and the run halts `root_accepted` while neither node of dag:root@2 has a single attempt. The reverse of T08: node pass counts never accept a DAG, and node failures or absences never block one either.",
+  id: "S06", variant: "c", title: "Strategy: aggregate accepted with half of its revision re-run", feasible: true, maxEvents: 60, designated: hollowDesignated,
+  expected: "As S06 through the replan to dag:root@2, then n:b is never re-run. The human first accepts dag:root@2 citing the pass-1 workspace `ws:root@3`; the commit is refused `missing_required_slot`, because since v3.4 (D096) independent evidence is a workspace version an integration of a node of the accepted revision produced, and `ws:root@3` was produced under dag:root@1. n:a is then re-run and integrated under dag:root@2 (`ws:root@4`), the human accepts again citing `ws:root@4`, and the commit accepts dag:root@2. The run halts `root_accepted` while n:b of dag:root@2 has no attempt at all: the narrowing needs one produced version of the plan, not that every node of it was accepted (D088 stays open).",
   seed,
   script: (r) => {
     passOneAndReplan(r);
     replanToTwo(r);
-    finish(r, 2, 3);
+    // D096: the pass-1 workspace is not evidence for the replanned revision
+    r.human(dagSubject(2), ROOT_SHEET, "slot:human", "accept", [ws(3)], { mark: "judgeHollow" });
+    r.commit(dagSubject(2), "sheet:root", { mark: "commitHollow", expect: "missing_required_slot" });
+    r.measure("dag@2 commit on the pass-1 workspace ws:root@3 (refused, D096)", r.dispositionOf("commitHollow") ?? "none");
+    runNode(r, "n:a", 2, "ss:b1");
+    finish(r, 2, 4);
     r.measure("dag@2 nodes valid accepted at root_accepted", ["node:dag:root@2/n:a", "node:dag:root@2/n:b"].filter((k) => valid(r.state, k)).length);
     r.measure("work attempts on dag@2 nodes", Object.values(r.state.attempts).filter((t) => t.node.dag.v === 2 && t.node.node !== "n:plan").length);
-    r.note("Same root as D078 (S03) and contract §18, here after a replan. The DAG commit reads only the aggregate sheet's human slot and the independence of its evidence; it never reads node standing. ws:root@3 is independent because workspace versions are never attempt outputs, so the replan's re-verification (S06 pass 2) is enforced by nothing but the human's choice of evidence.");
+    r.note("Same root as D078 (S03) and contract §18, here after a replan. Before v3.4 the commit accepted dag:root@2 on the pass-1 workspace with no node of the revision attempted (the exhibit of D088 this variant used to be). Now one integration under the revision is needed, and only that: the commit still reads no node standing, so n:b of dag:root@2 never ran and the root is accepted (D088, a thesis question for FV09).");
   },
-  paths: [{ name: "replan, accept with no re-run", marks: ["commitDag1", "replan2", "judgeDag2", "commitDag2", "halt"] }],
+  paths: [{ name: "replan, refused on old evidence, one node re-run, accept", marks: ["commitDag1", "replan2", "judgeHollow", "commitHollow", "integrate-a2", "judgeDag2", "commitDag2", "halt"] }],
   negatives: [
-    { name: "skip the human's judgment of dag@2: the commit is refused", drop: ["judgeDag2"], gate: "commitDag2", reason: "missing_required_slot" },
+    { name: "skip the human's accept citing the re-run's workspace: the pass-1 accept alone does not support dag@2 (D096)", drop: ["judgeDag2"], gate: "commitDag2", reason: "missing_required_slot" },
+    { name: "skip the re-run's test judgment: n:a's integrate is refused and ws:root@4 is never minted", drop: ["verify-a2"], gate: "integrate-a2", reason: "missing_required_slot" },
   ],
 };
 

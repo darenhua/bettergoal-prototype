@@ -119,6 +119,11 @@ export type Judgment = {
   readonly findings: readonly Finding[];
   readonly reason: ContentToken;
   readonly confidence?: number; // advisory; never read by aggregation
+  /**
+   * The work attempt this judgment is about (contract v3.4, D094). It must exist when the judgment is recorded. `integrate` of attempt `a`
+   * counts an `accept` only when it names `a` (I10.6); `commit` ignores it. A `reject` or `uncertain` vetoes whatever attempt it names.
+   */
+  readonly attempt?: AttemptId;
 };
 
 // ---------- artifacts ----------

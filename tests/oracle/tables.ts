@@ -1,4 +1,4 @@
-// Independent reference oracle: constant tables, written from contract v3.1 text.
+// Independent reference oracle: constant tables, written from contract v3.4 text.
 // The oracle reads contract/ with `import type` only (scripts/import-scan.ts R2) and never imports
 // core/ (R1). Each table is declared again here, typed `typeof` the contract's table, so the compiler
 // forces the same keys without loading any contract runtime code.

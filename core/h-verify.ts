@@ -6,7 +6,7 @@ import type {
 import { accept, appendArtifact, cascade, put, requestCancel, setInvalid, supersede, type Ctx } from "./draft.js";
 import { haltPreHolds } from "./halt.js";
 import {
-  aggregateOf, applicable, attemptNodeKey, childDagOf, citesIndependentEvidence, dagAggregateAccepts, dagAt, depHolds, entries,
+  acceptsNaming, aggregateOf, applicable, attemptNodeKey, childDagOf, citesIndependentEvidence, dagAggregateAccepts, dagAt, depHolds, entries,
   invalidAt, isActive, isValidAccepted, latestDagAccepted, latestSheetRef, latestV, nodeOf, nodeSubject, refKey, revokedSet, sameKey,
   sameRef, sheetAt, sheetOf, slotById, slotResults, subjectCurrent, subjectKey, unresolvedReason, validityEdges, type AggFlags, type SlotResult,
 } from "./model.js";
@@ -54,13 +54,17 @@ function judge(c: Ctx, subj: Subject, contract: Ref<SheetId>): Verdict {
   return { results, aggregate: aggregateOf(results, f) };
 }
 
-/** The recorded basis of an accepted subject (§4): contract, one judgment per required slot, edges, qualifications, event. */
-function basisOf(c: Ctx, subj: Subject, contract: Ref<SheetId>, v: Verdict, extra: Partial<AcceptanceBasis> = {}): AcceptanceBasis {
+/**
+ * The recorded basis of an accepted subject (§4): contract, one judgment per required slot, edges, qualifications, event.
+ * For an integration, `attempt` is the integrated attempt: each slot cites the smallest-ID accept that names it (D094).
+ */
+function basisOf(c: Ctx, subj: Subject, contract: Ref<SheetId>, v: Verdict, extra: Partial<AcceptanceBasis> = {}, attempt?: string): AcceptanceBasis {
   const dag = subj.kind === "artifact" && subj.ref.id.startsWith("dag:") ? dagAt(c.s, subj.ref as Ref<`dag:${string}`>) : undefined;
   const judgments: Record<string, JudgmentId> = {};
   for (const r of v.results) {
-    const independent = dag ? r.accepts.find((j) => citesIndependentEvidence(c.s, dag, [j.id])) : undefined;
-    const pick = independent?.id ?? r.judgment;
+    const independent = dag ? r.accepts.find((j) => citesIndependentEvidence(c.s, dag, [j.id], c.on("evidence-produced"))) : undefined;
+    const named = attempt !== undefined && c.on("attempt-judged") ? r.accepts.find((j) => j.attempt === attempt) : undefined;
+    const pick = independent?.id ?? named?.id ?? r.judgment;
     if (pick !== undefined && r.verdict === "accept") judgments[r.slot.id] = pick;
   }
   const quals = [...new Set(Object.values(judgments).flatMap((jid) => c.s.judgments[jid]?.qualification ?? []))];
@@ -111,7 +115,7 @@ export function commit(c: Ctx<EventOf<"commit">>): R {
   if (v.aggregate === "reject") { recordRejection(c, subject, v); return undefined; }
   if (v.aggregate === "unresolved") return unresolvedReason(v.results);
   const dag = subject.kind === "artifact" && subject.ref.id.startsWith("dag:") ? dagAt(s, subject.ref as Ref<`dag:${string}`>) : undefined;
-  if (dag && c.on("aggregate-independent") && !citesIndependentEvidence(s, dag, dagAggregateAccepts(s, dag, flagsOf(c)))) return "missing_required_slot";
+  if (dag && c.on("aggregate-independent") && !citesIndependentEvidence(s, dag, dagAggregateAccepts(s, dag, flagsOf(c)), c.on("evidence-produced"))) return "missing_required_slot";
   acceptSubject(c, subject, basisOf(c, subject, contract, v));
   return undefined;
 }
@@ -142,8 +146,9 @@ export function integrate(c: Ctx<EventOf<"integrate">>): R {
   const v = judge(c, subject, contract);
   if (v.aggregate === "reject") { recordRejection(c, subject, v); return undefined; } // D049
   if (v.aggregate === "unresolved") return unresolvedReason(v.results);
+  if (c.on("attempt-judged") && !acceptsNaming(v.results, p.attempt)) return "missing_required_slot"; // D094: a verdict about another candidate does not support this one
   const candidate = cand!;
-  acceptSubject(c, subject, basisOf(c, subject, contract, v, { integration: p.integration, epoch: att.epoch, base: head }));
+  acceptSubject(c, subject, basisOf(c, subject, contract, v, { integration: p.integration, epoch: att.epoch, base: head }, p.attempt));
   const last = ws[ws.length - 1]!;
   appendArtifact(c.d, { ...last, v: last.v + 1, previous: { id: last.id, v: last.v }, authoredBy: { kind: "controller" }, content: { ...last.content, head: candidate.id } }, undefined);
   c.d.integrations = put(c.d.integrations, p.integration, {

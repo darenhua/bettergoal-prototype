@@ -17,7 +17,7 @@
  ],
  "reached": true,
  "finalHalt": "root_accepted",
- "finalStateSha256": "7f0b46890c5c4c062ae6d7e281fa3ce3a8af41ed74020ad2a5b16d316dbbddc8",
+ "finalStateSha256": "8ed6208b460ae6ba6842057b2ea49c3a6b6c6839602a03276d9de67401fb9d6d",
  "events": 24,
  "marks": {
   "spawnC1": 2,
@@ -42,7 +42,7 @@
  },
  "negatives": [
   {
-   "name": "neon never yields: it keeps the only slot and its child cannot be dispatched",
+   "name": "neon never yields: it keeps the only slot and its child cannot be dispatched, so neither child's return is accepted (v3.4, D095)",
    "drop": [
     "yieldNeon"
    ],
@@ -50,8 +50,8 @@
    "expected": "no_worker_slot",
    "actual": "no_worker_slot",
    "refused": true,
-   "designatedReached": true,
-   "allRequiredReached": true
+   "designatedReached": false,
+   "allRequiredReached": false
   }
  ],
  "log": [
@@ -973,7 +973,8 @@
        }
       ],
       "findings": [],
-      "reason": "tok:test"
+      "reason": "tok:test",
+      "attempt": "at:c1"
      }
     }
    },
@@ -1030,7 +1031,8 @@
        }
       ],
       "findings": [],
-      "reason": "tok:test"
+      "reason": "tok:test",
+      "attempt": "at:c2"
      }
     }
    },

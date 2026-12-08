@@ -105,6 +105,7 @@ function judgmentParts(f: Facts, j: Judgment): void {
   f.subjects.push(j.subject, ...j.findings.map((x) => x.target));
   f.refs.push(j.contract, ...j.evidence, ...j.findings.flatMap((x) => x.evidence));
   if (j.qualification) f.ids.push(j.qualification);
+  if (j.attempt) f.ids.push(j.attempt); // D094: the attempt a judgment is about exists already, so one the same event creates does not count
 }
 
 const introduceArtifact = (f: Facts, a: AnyArtifact): void => { f.introduced.add(a.id); f.introduced.add(`${a.id}@${a.v}`); };

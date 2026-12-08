@@ -1,4 +1,4 @@
-// Independent reference oracle: the accept/reject prediction, from contract v3.2 §8.1 and §8.2 (v3.3 adds text only).
+// Independent reference oracle: the accept/reject prediction, from contract v3.4 §6, §8.1 and §8.2.
 //
 // `predict(model, event)` walks the common preconditions in §8.1 order, then the kind's own list in
 // §8.2 column order. Every kind lists ALL its checks in order. A check the oracle does not model is an
@@ -9,7 +9,7 @@
 import type { Event } from "../../contract/index.js";
 import {
   type Aggregate, type M, ACTIVE, acceptanceDeps, aggregate, childAggregate, contractPin, descendants, dagAt,
-  applicable, hasIndependentAccept, isActive, isCurrent, isInvalid, keyListed, latestV, nodeAt, refExists, sheetAt, sheetLatest, sheetOf,
+  acceptsNaming, applicable, hasIndependentAccept, isActive, isCurrent, isInvalid, keyListed, latestV, nodeAt, refExists, sheetAt, sheetLatest, sheetOf,
   standingOf, subjectExists, validAccepted,
 } from "./model.js";
 import { AUTHOR_KINDS, FUEL, ROLES_FOR, type Reason, keyOf, refKey, stable } from "./tables.js";
@@ -132,9 +132,18 @@ function stampMismatch(m: M, e: any): boolean {
 function judgmentsOf(e: any): any[] {
   if (e.kind === "recordJudgment") return [e.payload.judgment];
   if (e.kind === "submitReturn") return e.payload.judgments;
-  if (e.kind === "submitFeedback") return e.payload.answers.map((a: any) => a.judgment);
+  if (e.kind === "submitFeedback") return e.payload.answers.map((a: any) => a?.judgment);
   return [];
 }
+
+/**
+ * The one piece of nested-judgment schema the oracle models (§8.1 rule 5, v3.4, D094): a judgment's optional `attempt` is an
+ * `at:` ID (`AttemptId`, contract/ids.ts). Every other nested key stays unmodelled (see `hasNested`).
+ */
+const attemptWellFormed = (j: unknown): boolean => !isObj(j) || j.attempt === undefined || (typeof j.attempt === "string" && j.attempt.startsWith("at:") && j.attempt.length > 3);
+
+/** §8.1 rule 8 (v3.4, D094): a judgment's `attempt`, when present, names an attempt already in the pre-state, whichever event carries the judgment. */
+const attemptMissing = (m: M, e: any): boolean => judgmentsOf(e).some((j) => isObj(j) && typeof j.attempt === "string" && !m.attempts.has(j.attempt));
 
 /** §6: the assessor and key a judgment must carry, given the sender. */
 function judgmentStampBad(m: M, e: any, j: any): boolean {
@@ -194,7 +203,7 @@ const agentOf = (m: M, e: any) => (e.actor.kind === "agent" ? m.agents.get(e.act
 const COMMON: Check[] = [
   (m, e) => (m.seeded && e.kind === "seed" ? "already_seeded" : !m.seeded && e.kind !== "seed" ? "not_seeded" : undefined),
   (m, e) => (e.at < m.clock ? "malformed_payload" : undefined),
-  (m, e) => (shapeOk(e) ? undefined : "malformed_payload"),
+  (m, e) => (shapeOk(e) && judgmentsOf(e).every(attemptWellFormed) ? undefined : "malformed_payload"),
   (m, e) => (newIds(e).some((id) => id !== undefined && m.usedIds.has(id)) ? "malformed_payload" : undefined),
   (m, e) => (stampMismatch(m, e) ? "malformed_payload" : undefined),
   (m, e) => (judgmentsOf(e).some((j) => judgmentStampBad(m, e, j)) ? "self_judgment" : undefined),
@@ -203,7 +212,7 @@ const COMMON: Check[] = [
     if (e.actor.kind !== "agent") return undefined;
     const a = m.agents.get(e.actor.agent);
     if (a === undefined) return "unknown_ref";
-    if (!ACTIVE.includes(a.status)) return "agent_not_active";
+    if (a.status !== "running") return "agent_not_active"; // v3.4, D095: only a dispatched (`running`) actor authors agent events
     const roles = (ROLES_FOR as Record<string, readonly string[] | undefined>)[e.kind];
     if (roles !== undefined && !roles.includes(a.role)) return "role_not_permitted";
     if (e.actor.epoch < a.epoch && e.kind !== "submitReturn") return "stale_epoch";
@@ -370,6 +379,12 @@ export const integrateChecks: Check[] = [
   (m, e: A) => bad(aggregate(m, nodeSubj(e), e.payload.sheet).kind === "empty", "empty_contract"),
   (m, e: A) => depsFail(m, nodeSubj(e)),
   (m, e: A) => aggFail(aggregate(m, nodeSubj(e), e.payload.sheet)),
+  // §6 "Attempt binding" and §8.2 (v3.4, D094): after the aggregate is `accept`, every required slot has an applicable `accept` that
+  // names this attempt. A `reject` aggregate is not read here: the step records the rejection (D049), whatever attempt the veto names.
+  (m, e: A) => {
+    const agg = aggregate(m, nodeSubj(e), e.payload.sheet);
+    return bad(agg.kind === "accept" && acceptsNaming(agg, e.payload.attempt) === undefined, "missing_required_slot");
+  },
 ];
 
 export const headOf = (m: M, ws: string): string | undefined => {
@@ -626,9 +641,9 @@ const KIND: Record<string, Check[]> = {
     },
   ],
   yield: [
+    // The sender is `running` by rule 7, so there is no separate sender-status test (v3.4, D095).
     (m, e: A) => {
       const a = agentOf(m, e)!;
-      if (a.status !== "running") return "invalid_lifecycle";
       const kids = a.children.some((c) => { const x = m.agents.get(c); return x !== undefined && isActive(x); });
       const undelivered = (m.mail.get(a.id) ?? []).some((x) => !x.delivered);
       return bad(!(kids || undelivered), "invalid_lifecycle");
@@ -668,17 +683,10 @@ const KIND: Record<string, Check[]> = {
   ackSteering: [
     (m, e: A) => bad(![...m.mail.values()].flat().some((x) => x.id === e.payload.message), "unknown_ref"),
     (m, e: A) => bad(!(m.mail.get(agentOf(m, e)!.id) ?? []).some((x) => x.id === e.payload.message && x.kind === "steer" && !x.delivered), "invalid_lifecycle"),
-    // D064: a waiting sender keeps an active child or another undelivered message
-    (m, e: A) => {
-      const a = agentOf(m, e)!;
-      if (a.status !== "waiting") return undefined;
-      const kids = a.children.some((c) => { const x = m.agents.get(c); return x !== undefined && isActive(x); });
-      const others = (m.mail.get(a.id) ?? []).some((x) => !x.delivered && x.id !== e.payload.message);
-      return bad(!(kids || others), "invalid_lifecycle");
-    },
+    // v3.4, D095: the D064 rule on a waiting sender is gone; a waiting sender is refused by rule 7.
   ],
   submitReturn: [
-    (m, e: A) => bad(!m.res.has(e.payload.reservation) || (e.payload.judgments as A[]).some((j) => evidenceMissing(m, j.evidence ?? [])), "unknown_ref"),
+    (m, e: A) => bad(!m.res.has(e.payload.reservation) || (e.payload.judgments as A[]).some((j) => evidenceMissing(m, j.evidence ?? [])) || attemptMissing(m, e), "unknown_ref"),
     (m, e: A) => { const r = m.res.get(e.payload.reservation)!; return bad(r.actor !== e.actor.agent || r.state !== "open", "reservation_settled"); },
     (m, e: A) => bad([...m.attempts.values()].some((t) => t.reservation === e.payload.reservation), "duplicate_return"),
     (m, e: A) => bad(e.payload.actual > m.res.get(e.payload.reservation)!.held, "overrun"),
@@ -707,7 +715,7 @@ const KIND: Record<string, Check[]> = {
     (m, e: A) => artifactsBad(m, e.payload.artifacts), // D052
   ],
   recordJudgment: [
-    (m, e: A) => bad(!subjectExists(m, e.payload.judgment.subject) || evidenceMissing(m, e.payload.judgment.evidence), "unknown_ref"),
+    (m, e: A) => bad(!subjectExists(m, e.payload.judgment.subject) || evidenceMissing(m, e.payload.judgment.evidence) || attemptMissing(m, e), "unknown_ref"),
     (m, e: A) => bad(sheetOf(m, e.payload.judgment.subject) !== e.payload.judgment.contract.id, "malformed_payload"),
     // D061: an applicable reject or uncertain on a required slot of a valid accepted subject, under its basis contract
     (m, e: A) => {
@@ -774,7 +782,7 @@ const KIND: Record<string, Check[]> = {
     (m, e: A) => bad(m.items.get(e.payload.review)!.status === "decided", "invalid_lifecycle"),
   ],
   submitFeedback: [
-    (m, e: A) => bad(!m.items.has(e.payload.review), "unknown_ref"),
+    (m, e: A) => bad(!m.items.has(e.payload.review) || attemptMissing(m, e), "unknown_ref"),
     (m, e: A) => {
       const it = m.items.get(e.payload.review)!;
       return bad(e.payload.answers.some((a: A) => !it.questions.some((q) => q.id === a.question && q.status === "open")), "invalid_lifecycle");

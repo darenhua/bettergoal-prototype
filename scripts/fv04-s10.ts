@@ -97,7 +97,7 @@ export async function runS10(opts: { full: boolean }): Promise<S10> {
     const orc = q.oracle;
     const violations = q.clauses.violations.length;
     const oracleText = orc.run ? `${orc.ok ? "agrees" : "DIVERGES"} on ${orc.eventsCompared} events (${orc.compared})${orc.counts ? `; ${JSON.stringify(orc.counts)}` : ""}` : "not run";
-    // the slot bound limits work only if every agent event comes from a running actor (D083: the contract also lets queued and waiting actors send)
+    // the slot bound limits work only if every agent event comes from a running actor (contract §8.1 rule 7 requires it since v3.4, D095; this measures it from the log)
     const senders: Record<string, number> = {};
     let walk = initialState();
     for (const e of r.events) { if (e.actor.kind === "agent") { const k = walk.agents[e.actor.agent]?.status ?? "unknown"; senders[k] = (senders[k] ?? 0) + 1; } walk = step(walk, e).state; }
@@ -141,7 +141,7 @@ export function renderS10(r: S10, full: boolean): string {
     `| Clause checks | ${s.cadence} |`,
     `| Clause violations found | ${s.violations} |`,
     `| Independent oracle | ${s.oracle} |`,
-    `| Sender status in the pre-state of every agent-authored event | ${Object.entries(s.senders).map(([k, n]) => `${k} ${n}`).join(", ")} (only \`running\` actors work, so the slot bound is a bound on work and not only on \`dispatch\`; the contract would also allow queued and waiting senders, D083) |`,
+    `| Sender status in the pre-state of every agent-authored event | ${Object.entries(s.senders).map(([k, n]) => `${k} ${n}`).join(", ")} (only \`running\` actors work, so the slot bound is a bound on work and not only on \`dispatch\`; contract §8.1 rule 7 requires a running sender since v3.4, D095, and transition clause I03.T2 checks it) |`,
     `| Replay: fold of the log equals the run's final state hash | ${s.hashOk ? "yes" : "**NO**"} |`,
     `| Restart at 10%, 50% and 90% of the log reaches the same final hash | ${s.cutsOk ? "yes" : "**NO**"} |`, "");
   const q = s.raw as { cost?: { fromEvent: number; toEvent: number; agents: number; stepMsPerEvent: number; checks: number; stateMsPerCheck: number; transitionMsPerCheck: number }[]; slotDeferrals?: number; dagRevisions?: number; finalPendingEffects?: string[]; findings?: string[] } | undefined;

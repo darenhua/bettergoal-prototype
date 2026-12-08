@@ -13,7 +13,7 @@ import type {
   AgentId, DagId, JudgmentId, NodeId, QualificationId, Ref, SheetId, SlotId, SpecId, SubjectKey, VersionedId,
 } from "./ids.js";
 import type {
-  AcceptanceBasis, Assessor, Author, DagArtifact, Judgment, QualificationKey, ResultsArtifact, Standing, Subject, VerifierSlot,
+  AcceptanceBasis, Assessor, Attempt, Author, DagArtifact, Judgment, QualificationKey, ResultsArtifact, Standing, Subject, VerifierSlot,
 } from "./records.js";
 import type { HaltReason, State, ProtectedState } from "./state.js";
 import { AGENT_ROLES, AUTHORS, type Event, type EventKind } from "./events.js";
@@ -47,6 +47,7 @@ export const CLAUSES = {
   "I03.6": { kind: "state", text: "An actor is returned/closed iff its reservation has its single attempt; active actors have none." },
   "I03.7": { kind: "state", text: "Every Spec and DAG version is authored by seed, root or an orchestrator agent (executors and reviewers never plan)." },
   "I03.T1": { kind: "transition", text: "An accepted event's actor kind and agent role are permitted for its kind; spawn children and steering targets are the sender's children." },
+  "I03.T2": { kind: "transition", text: "An accepted agent-authored event was sent by an actor that was running in the pre-state (contract §8.1 rule 7): a queued or waiting actor does no work until dispatch makes it running." },
   "I04.1": { kind: "state", text: "Every valid accepted subject has a basis whose contract has at least one required slot, and the basis names a judgment for every required slot." },
   "I04.2": { kind: "state", text: "Every basis judgment is an applicable accept: same subject, same contract version, same slot, exact qualification key, unrevoked qualification." },
   "I04.3": { kind: "state", text: "No valid accepted subject has an applicable reject or uncertain judgment on a required slot under its basis contract; confidence is never read." },
@@ -89,6 +90,7 @@ export const CLAUSES = {
   "I10.3": { kind: "state", text: "An integration's candidate write-set is within its node's target.allowedWrites (R7)." },
   "I10.4": { kind: "state", text: "An integration's node carries an acceptance basis that names this integration." },
   "I10.5": { kind: "state", text: "A valid accepted node whose target has allowedWrites names an integration in its basis: it was accepted by integrate, never by commit." },
+  "I10.6": { kind: "state", text: "A node accepted by an integration cites, for every required slot of its basis, a judgment that names that integration's attempt: a verdict about one candidate never supports the integration of another (contract §6, attempt binding)." },
   "I11.1": { kind: "state", text: "0 ≤ fuel.remaining ≤ fuel.initial and remaining = initial − Σ fuel charged in the log." },
   "I11.2": { kind: "state", text: "Work attempts plus open work reservations without an attempt, per (node, contract version), ≤ policy.maxRetries." },
   "I11.3": { kind: "state", text: "Every log entry charges ≥ 1 fuel unless the run had already halted or exhausted fuel." },
@@ -107,7 +109,7 @@ export const CLAUSES = {
   "I13.1": { kind: "state", text: "Every attempt in a sheet ledger pins a version of that sheet, and its reservation pins the same contract." },
   "I13.2": { kind: "state", text: "An attempt's candidate snapshot descends from its reservation's base snapshot and links back to the attempt." },
   "I13.3": { kind: "state", text: "Every checkpoint in a current DAG revision has a review-queue item (created at planning)." },
-  "I13.4": { kind: "state", text: "At least one basis judgment of a valid accepted DAG cites a workspace or other-artifact version that is not a node attempt output (the Spec, the DAG, sheets and primitives are not evidence). That it uses its aggregate sheet is I06.3." },
+  "I13.4": { kind: "state", text: "At least one basis judgment of a valid accepted DAG d@v cites a produced workspace version: version k ≥ 2 of a Workspace whose producing integration is of a node of d@v or of any revision of a DAG that d@v delegates to, transitively (the seed head, other-artifact versions, the Spec, the DAG, sheets and primitives are not evidence). That it uses its aggregate sheet is I06.3." },
   "I13.5": { kind: "state", text: "Every judgment in a sheet ledger targets that sheet." },
   "I13.D1": { kind: "deferred", text: "Projected node statuses and Results views match the log.", reason: "Needs projectResults (FV02); compared against the oracle in FV03/FV05." },
 } as const satisfies Readonly<Record<string, ClauseSpec>>;
@@ -279,13 +281,33 @@ export function sheetOf(s: State, subj: Subject): SheetId | undefined {
   return dagAt(s, t.node.dag)?.content.nodes.find((n) => n.id === t.node.node)?.results;
 }
 
-/** Some judgment cites a workspace or other-artifact version that no attempt on the DAG produced (I13.4). */
+/**
+ * The DAGs a plan delegates to: every DAG reachable from the nodes of `dag` through `childDag`, following every
+ * revision of each (a revision list only grows, so this set only grows).
+ */
+function delegatedDags(s: State, dag: DagArtifact): Set<DagId> {
+  const seen = new Set<DagId>([dag.id]);
+  const out = new Set<DagId>();
+  const todo: DagId[] = dag.content.nodes.flatMap((n) => (n.childDag ? [n.childDag] : []));
+  for (let id = todo.pop(); id !== undefined; id = todo.pop()) {
+    if (seen.has(id)) continue;
+    seen.add(id);
+    out.add(id);
+    for (const rev of s.artifacts.dag[id] ?? []) for (const n of rev.content.nodes) if (n.childDag) todo.push(n.childDag);
+  }
+  return out;
+}
+
+/**
+ * Some judgment cites a produced workspace version of the plan of `dag` (I13.4, contract §6, D096): version k ≥ 2 of a
+ * Workspace whose producing integration is of a node of `dag` itself or of any revision of a DAG it delegates to.
+ */
 function citesIndependentEvidence(s: State, dag: DagArtifact, jids: readonly JudgmentId[]): boolean {
-  const nodeOutputs = new Set(Object.values(s.attempts)
-    .filter((t) => t.node.dag.id === dag.id)
-    .flatMap((t) => [...t.outputRefs, ...t.observations].map((r) => `${r.id}@${r.v}`)));
-  return jids.some((jid) =>
-    (s.judgments[jid]?.evidence ?? []).some((r) => (r.id.startsWith("ws:") || r.id.startsWith("art:")) && !nodeOutputs.has(`${r.id}@${r.v}`)));
+  const below = delegatedDags(s, dag);
+  const produced = new Set(Object.values(s.integrations)
+    .filter((g) => (g.node.dag.id === dag.id && g.node.dag.v === dag.v) || below.has(g.node.dag.id))
+    .map((g) => `${g.workspace}@${g.resultVersion}`));
+  return jids.some((jid) => (s.judgments[jid]?.evidence ?? []).some((r) => r.id.startsWith("ws:") && produced.has(`${r.id}@${r.v}`)));
 }
 
 /** A key a basis may list: a validity edge, or the delegating node's child-DAG aggregate (I06.4, I07.1). */
@@ -355,6 +377,21 @@ function aggregate(s: State, subj: Subject, contract: Ref<SheetId>): "accept" | 
 }
 
 /**
+ * Every required slot of `contract` has an applicable accept of `subj` that names attempt `attemptId` (contract §6 attempt
+ * binding, D094). Judgments by the work's own author never count, as in `aggregate`.
+ */
+function acceptsAttempt(s: State, subj: Subject, contract: Ref<SheetId>, attemptId: string): boolean {
+  const required = sheetAt(s, contract)?.content.slots.filter((x) => x.required) ?? [];
+  if (required.length === 0) return false;
+  const k = subjectKey(subj);
+  const authors = new Set<string>(Object.values(s.attempts)
+    .filter((t) => subjectKey({ kind: "node", dag: t.node.dag, node: t.node.node }) === k && sameRef(t.contract, contract) && s.reservations[t.reservation]?.purpose === "work").map((t) => t.agent));
+  const revoked = revokedSet(s);
+  return required.every((slot) => Object.values(s.judgments).some((j) => subjectKey(j.subject) === k && sameRef(j.contract, contract) && j.slot === slot.id &&
+    j.verdict === "accept" && j.attempt === attemptId && applicable(s, j, slot, revoked) && !(j.assessor.kind === "agent" && authors.has(j.assessor.agent))));
+}
+
+/**
  * The halt frontier (contract v2 §8.4, D013): the candidates whose event some sender can send now
  * with a payload built from state. Both halt reasons that read the frontier require no active
  * actor, so no agent can send: every agent-sent row (investigate, decompose, plan, execute,
@@ -363,14 +400,18 @@ function aggregate(s: State, subj: Subject, contract: Ref<SheetId>): "accept" | 
  * separates blocked_on_human from no_legal_action. What remains are the verifier and controller
  * rows:
  * - verify: (node of a current DAG revision, required deterministic slot of its sheet's current
- *   contract) with a completed work attempt on that node under that contract and no judgment on
- *   (node, contract, slot). recordJudgment needs no active actor and nothing else from state.
+ *   contract) with a completed work attempt on that node under that contract that the slot's
+ *   judgments do not cover. A node that writes a workspace is judged per attempt (contract §8.4,
+ *   D094): only an integrable attempt counts, and a judgment covers it only by naming it. Any other
+ *   node is covered by any judgment on (node, contract, slot). recordJudgment needs no active
+ *   actor and nothing else from state.
  * - integrate: a node of a current revision or the latest version of a DAG, not invalid and not
  *   valid accepted, whose aggregate under its sheet's current contract is accept, whose validity
  *   edges hold with currency (as commit checks), whose child DAG (if it delegates) is valid
  *   accepted at its latest version, and, for a node that writes a workspace, which has a completed
  *   work attempt under that contract at its agent's current epoch, based on the current head,
- *   writing only allowed keys (as integrate checks).
+ *   writing only allowed keys (as integrate checks), with an applicable accept naming it on every
+ *   required slot (D094).
  */
 export function haltFrontier(s: State): string[] {
   const out: string[] = [];
@@ -401,21 +442,21 @@ export function haltFrontier(s: State): string[] {
       const k = subjectKey(subj);
       const c = latestSheet(n.results);
       const done = workAttempts(k, c);
+      const writes = n.target.allowedWrites.length > 0;
+      const wsv = s.artifacts.workspace[d.content.workspace];
+      const head = wsv?.[wsv.length - 1]?.content.head;
+      const integrable = done.filter((t) => {
+        const cand = t.candidateSnapshot ? s.snapshots[t.candidateSnapshot] : undefined;
+        return cand !== undefined && cand.parent === head && s.agents[t.agent]?.epoch === t.epoch && cand.writeSet.every((w) => n.target.allowedWrites.includes(w));
+      });
       for (const slot of sheetAt(s, c)?.content.slots ?? []) {
         if (!slot.required || slot.kind !== "deterministic" || done.length === 0) continue;
-        if (!Object.values(s.judgments).some((j) => subjectKey(j.subject) === k && sameRef(j.contract, c) && j.slot === slot.id)) out.push(`cand:verify:${k}/${slot.id}`);
+        const covers = (t: Attempt): boolean => Object.values(s.judgments).some((j) => subjectKey(j.subject) === k && sameRef(j.contract, c) && j.slot === slot.id && (!writes || j.attempt === t.id));
+        if ((writes ? integrable : done).some((t) => !covers(t))) out.push(`cand:verify:${k}/${slot.id}`);
       }
       if (!ready(subj, c)) continue;
       if (n.childDag !== undefined && !latestDagAccepted(s, n.childDag)) continue;
-      if (n.target.allowedWrites.length > 0) {
-        const ws = s.artifacts.workspace[d.content.workspace];
-        const head = ws?.[ws.length - 1]?.content.head;
-        const fresh = done.some((t) => {
-          const cand = t.candidateSnapshot ? s.snapshots[t.candidateSnapshot] : undefined;
-          return cand !== undefined && cand.parent === head && s.agents[t.agent]?.epoch === t.epoch && cand.writeSet.every((w) => n.target.allowedWrites.includes(w));
-        });
-        if (!fresh) continue;
-      }
+      if (writes && !integrable.some((t) => acceptsAttempt(s, subj, c, t.id))) continue;
       out.push(`cand:integrate:${k}`);
     }
   }
@@ -972,6 +1013,7 @@ export function invariantViolations(s: State): Violation[] {
       if (!node || !cand || !cand.writeSet.every((w) => node.target.allowedWrites.includes(w))) flag("I10.3", `${g.id} writes outside target`);
       const st = s.standing[subjectKey({ kind: "node", dag: g.node.dag, node: g.node.node })];
       if (!st || st.tier !== "accepted" || st.basis?.integration !== g.id) flag("I10.4", `${g.id} node not accepted with this integration`);
+      if (st?.basis?.integration === g.id) for (const [slotId, jid] of entries(st.basis.judgments)) if (s.judgments[jid]?.attempt !== g.attempt) flag("I10.6", `${g.id} slot ${slotId} judgment ${jid} does not name attempt ${g.attempt}`);
     }
   }
 
@@ -1137,6 +1179,9 @@ export function transitionViolations(prev: State, next: State): Violation[] {
       if (e.kind === "proposeSteering" && prev.agents[e.payload.target]?.parent !== e.actor.agent) flag("I03.T1", `${e.id} steers a non-child`);
     }
   }
+
+  // I03.T2 only a running actor authors an agent event (contract §8.1 rule 7, D095)
+  if (e.actor.kind === "agent" && prev.agents[e.actor.agent]?.status !== "running") flag("I03.T2", `${e.id} ${e.kind} by ${e.actor.agent}, ${prev.agents[e.actor.agent]?.status ?? "unknown"} in the pre-state`);
 
   // I05.T1 authorship is stamped from the actor, never taken from the payload
   {

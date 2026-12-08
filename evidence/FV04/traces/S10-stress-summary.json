@@ -33,9 +33,9 @@
   "fuelInitial": 1000000000,
   "computeSpent": 1092,
   "endReason": "no_legal_action",
-  "elapsedMs": 99469.67559500001,
-  "msPerEvent": 17.822912667084754,
-  "stepMs": 6442.37348600031,
+  "elapsedMs": 102632.431016,
+  "msPerEvent": 18.389613154631785,
+  "stepMs": 6566.859549999905,
   "clauses": {
    "cadence": "state clauses on every event for the first 300 events, then on every 10-th event (index ≡ 0 mod 10), and on the final state; transition clauses on the same events",
    "checkFirst": 300,
@@ -54,80 +54,80 @@
    },
    "finalStateChecked": true,
    "violations": [],
-   "ms": 85931.20941700015
+   "ms": 88841.46227000013
   },
   "cost": [
    {
     "fromEvent": 0,
     "toEvent": 697,
     "agents": 270,
-    "stepMsPerEvent": 0.6606416532951626,
+    "stepMsPerEvent": 0.6628005859598451,
     "checks": 340,
-    "stateMsPerCheck": 2.3984769823528254,
-    "transitionMsPerCheck": 17.82265291176477
+    "stateMsPerCheck": 2.4601576323529653,
+    "transitionMsPerCheck": 18.261979935294097
    },
    {
     "fromEvent": 698,
     "toEvent": 1395,
     "agents": 536,
-    "stepMsPerEvent": 1.441459979942667,
+    "stepMsPerEvent": 1.4920466446990623,
     "checks": 70,
-    "stateMsPerCheck": 14.110380299999868,
-    "transitionMsPerCheck": 79.6203959857143
+    "stateMsPerCheck": 14.513363142857477,
+    "transitionMsPerCheck": 81.78879088571401
    },
    {
     "fromEvent": 1396,
     "toEvent": 2093,
     "agents": 780,
-    "stepMsPerEvent": 0.9429498051576487,
+    "stepMsPerEvent": 0.9679117363896024,
     "checks": 70,
-    "stateMsPerCheck": 23.467675399999955,
-    "transitionMsPerCheck": 111.82581075714276
+    "stateMsPerCheck": 24.394783999999813,
+    "transitionMsPerCheck": 117.52556851428525
    },
    {
     "fromEvent": 2094,
     "toEvent": 2791,
     "agents": 1014,
-    "stepMsPerEvent": 0.8654535042980757,
+    "stepMsPerEvent": 0.8959744742118826,
     "checks": 70,
-    "stateMsPerCheck": 29.245812614286322,
-    "transitionMsPerCheck": 122.37182662857158
+    "stateMsPerCheck": 31.188063671428246,
+    "transitionMsPerCheck": 128.50299148571483
    },
    {
     "fromEvent": 2792,
     "toEvent": 3489,
     "agents": 1092,
-    "stepMsPerEvent": 0.9925152392550126,
+    "stepMsPerEvent": 1.0271470157593774,
     "checks": 69,
-    "stateMsPerCheck": 37.870956347826315,
-    "transitionMsPerCheck": 132.17550510144983
+    "stateMsPerCheck": 38.75876766666677,
+    "transitionMsPerCheck": 136.53407784057956
    },
    {
     "fromEvent": 3490,
     "toEvent": 4187,
     "agents": 1092,
-    "stepMsPerEvent": 1.0737803896846374,
+    "stepMsPerEvent": 1.0929788782237524,
     "checks": 70,
-    "stateMsPerCheck": 38.185435857142146,
-    "transitionMsPerCheck": 141.8943657285716
+    "stateMsPerCheck": 37.741666000000365,
+    "transitionMsPerCheck": 146.3992480142862
    },
    {
     "fromEvent": 4188,
     "toEvent": 4885,
     "agents": 1092,
-    "stepMsPerEvent": 1.1753823022924728,
+    "stepMsPerEvent": 1.1885351246418159,
     "checks": 70,
-    "stateMsPerCheck": 37.349773528571575,
-    "transitionMsPerCheck": 149.1033719428576
+    "stateMsPerCheck": 38.16535735714361,
+    "transitionMsPerCheck": 153.66807287142896
    },
    {
     "fromEvent": 4886,
     "toEvent": 5580,
     "agents": 1092,
-    "stepMsPerEvent": 2.08654653237437,
+    "stepMsPerEvent": 2.0896952762589045,
     "checks": 70,
-    "stateMsPerCheck": 46.9369682714289,
-    "transitionMsPerCheck": 167.64274602857228
+    "stateMsPerCheck": 47.94847102857166,
+    "transitionMsPerCheck": 173.88832527142867
    }
   ],
   "oracle": {
@@ -143,7 +143,7 @@
     "threw": 0,
     "protocol": 0
    },
-   "ms": 6114.236055999994,
+   "ms": 6212.445940000005,
    "compared": "every event's disposition (accept, or reject with the exact reason, or duplicate) and its fuel charge, then after the last event the six projections (control, budget with conservation, ownership, actor tree, authority, workspace heads)"
   },
   "findings": []

@@ -29,7 +29,7 @@ const ladder = (mut?: { idx: number; f: (e: Event) => Event }, accepted = true):
   s = andThen(s, hjudge(s, notes, "sheet:research", "slot:human", "j:notes-h"));
   return andThen(s, ev(s, "commit", CTL, { subject: notes, sheet: "sheet:research" }));
 };
-const withPref = (s: State, over: object = {}, verdict: "accept" | "reject" | "uncertain" = "accept"): State => andThen(s, hjudge(s, spikeNode, "sheet:spike", "slot:pref", "j:pref", { verdict, ...over }));
+const withPref = (s: State, over: object = {}, verdict: "accept" | "reject" | "uncertain" = "accept"): State => andThen(s, hjudge(s, spikeNode, "sheet:spike", "slot:pref", "j:pref", { verdict, attempt: "at:spike", ...over }));
 const integrateEv = (s: State, over: Record<string, unknown> = {}): Event =>
   ev(s, "integrate", CTL, { integration: "ig:t", workspace: "ws:root", node: { dag: { id: "dag:root", v: 2 }, node: "n:spike" }, attempt: "at:spike", sheet: "sheet:spike", ...over });
 const commitEv = (s: State, subject: object, sheet: string): Event => ev(s, "commit", CTL, { subject, sheet });
@@ -59,7 +59,7 @@ const staleBase = (): State => {
   s = andThen(s, ev(s, "dispatch", CTL, { agent: "ag:w2" }));
   s = andThen(s, ev(s, "submitReturn", A("ag:w2"), { reservation: "rs:w2", attempt: "at:w2", outcome: "completed", outputRefs: [], observations: [], artifacts: [], actual: 1, judgments: [],
     candidateSnapshot: { id: "ss:w2", workspace: "ws:root", parent: "ss:0", writeSet: ["w2/x"], fingerprint: "w2", attempt: "at:w2" } }));
-  return andThen(s, hjudge(s, node(3, "n:w2"), "sheet:w2", "slot:human", "j:w2-h"));
+  return andThen(s, hjudge(s, node(3, "n:w2"), "sheet:w2", "slot:human", "j:w2-h", { attempt: "at:w2" }));
 };
 
 /** G0 r4 N-C: the root refines sheet:spike to one human slot and judges under v2; the completed attempt stays under v1. */
@@ -71,8 +71,8 @@ export const refinedPastAttempt = (shape: "N-C" | "N-B"): State => {
   const v2 = { ...sheetV2("sheet:spike", "root"), content: { scope: { dag: "dag:root", node: "n:spike" }, criteria: [], slots, evidence: [] } };
   let s = andThen(s0, ev(s0, "refine", ROOT, { target: { id: "sheet:spike", v: 1 }, next: v2, evidence: [], reason: "evidence_insufficient" }));
   const c2 = { id: "sheet:spike", v: 2 } as const;
-  if (shape === "N-B") s = andThen(s, ev(s, "recordJudgment", VER, { judgment: judgment({ id: "j:test-v2", subject: spikeNode, contract: c2, slot: "slot:test", assessor: { kind: "external", source: "test-runner", id: "vitest" }, assessorKey: KEY.vitest, qualification: "q:vitest" }) }));
-  return andThen(s, hjudge(s, spikeNode, "sheet:spike", shape === "N-C" ? "slot:pref" : "slot:human", "j:human-v2", { contract: c2 }));
+  if (shape === "N-B") s = andThen(s, ev(s, "recordJudgment", VER, { judgment: judgment({ id: "j:test-v2", subject: spikeNode, contract: c2, slot: "slot:test", assessor: { kind: "external", source: "test-runner", id: "vitest" }, assessorKey: KEY.vitest, qualification: "q:vitest", attempt: "at:spike" }) }));
+  return andThen(s, hjudge(s, spikeNode, "sheet:spike", shape === "N-C" ? "slot:pref" : "slot:human", "j:human-v2", { contract: c2, attempt: "at:spike" }));
 };
 
 /** A workspace-writing node that delegates to dag:alt, with a completed attempt, a candidate on the head and a human judgment. */
@@ -84,7 +84,7 @@ const writingDelegator = (): State => {
   s = andThen(s, ev(s, "dispatch", CTL, { agent: "ag:wdel" }));
   s = andThen(s, ev(s, "submitReturn", A("ag:wdel"), { reservation: "rs:wdel", attempt: "at:wdel", outcome: "completed", outputRefs: [], observations: [], artifacts: [], actual: 1, judgments: [],
     candidateSnapshot: { id: "ss:wdel", workspace: "ws:root", parent: "ss:0", writeSet: ["wdel/x"], fingerprint: "wd", attempt: "at:wdel" } }));
-  return andThen(s, hjudge(s, node(3, "n:wdel"), "sheet:wdel", "slot:human", "j:wdel-h"));
+  return andThen(s, hjudge(s, node(3, "n:wdel"), "sheet:wdel", "slot:human", "j:wdel-h", { attempt: "at:wdel" }));
 };
 
 const unfalsified = (): State => ({
@@ -149,11 +149,19 @@ export const casesC: Case[] = [
   { name: "a DAG aggregate whose evidence is only node outputs (no independent evidence)", kind: "commit", reason: "missing_required_slot", family: F.verify, rows: rows("7.2#7"),
     pre: () => { const s = spikeIntegrated(); return andThen(s, hjudge(s, dagSubject, "sheet:root", "slot:human", "j:dag-h", { evidence: [{ id: "art:research-notes", v: 1 }] })); },
     event: (s) => commitEv(s, dagSubject, "sheet:root") },
+  { name: "a DAG aggregate whose only evidence is the untouched seed head ws:root@1 (v3.4 D096)", kind: "commit", reason: "missing_required_slot", family: F.verify, rows: rows("7.2#7"),
+    pre: () => { const s = spikeIntegrated(); return andThen(s, hjudge(s, dagSubject, "sheet:root", "slot:human", "j:dag-h", { evidence: [{ id: "ws:root", v: 1 }] })); },
+    event: (s) => commitEv(s, dagSubject, "sheet:root") },
+  { name: "a DAG aggregate whose evidence is an other-artifact version no node listed (v3.4 D096: only workspace versions count)", kind: "commit", reason: "missing_required_slot", family: F.verify, rows: rows("7.2#7"),
+    pre: () => { const s = spikeIntegrated(); return andThen(s, hjudge(s, dagSubject, "sheet:root", "slot:human", "j:dag-h", { evidence: [{ id: "art:spike-log", v: 1 }, { id: "art:research-notes", v: 1 }] })); },
+    event: (s) => commitEv(s, dagSubject, "sheet:root") },
 
   // ---------------------------------------------------------------- integrate
   { name: "a verified spike attempt: node accepted with its integration, the workspace head advances atomically", kind: "integrate", reason: "accepted", family: F.integ, rows: rows("7.1#1", "7.2#3"), pre: () => spikeReady(), event: (s) => integrateEv(s),
     after: (t) => { const n = t.result.state; if (n.artifacts.workspace["ws:root"]!.length !== 2 || n.artifacts.workspace["ws:root"]![1]!.content.head !== "ss:spike-1" || !n.integrations["ig:t"] || n.standing["node:dag:root@2/n:spike"]!.basis?.integration !== "ig:t") throw new Error("integration"); } },
-  { name: "an applicable reject on a workspace-writing node records the rejection and leaves the head", kind: "integrate", reason: "accepted", family: F.integ, rows: rows("7.1#2"), pre: () => withPref(notesAccepted(), {}, "reject"), event: (s) => integrateEv(s),
+  { name: "an applicable reject on a workspace-writing node records the rejection and leaves the head", kind: "integrate", reason: "accepted", family: F.integ, rows: rows("7.1#2"),
+    // the human accepted the spike and later rejected it, both naming the attempt: the reject outranks the accept (§6), so the integrate records the rejection
+    pre: () => { const s = withPref(notesAccepted()); return andThen(s, hjudge(s, spikeNode, "sheet:spike", "slot:pref", "j:pref-no", { verdict: "reject", attempt: "at:spike" })); }, event: (s) => integrateEv(s),
     after: (t) => { const n = t.result.state; if (n.standing["node:dag:root@2/n:spike"]!.invalid?.kind !== "rejected" || n.artifacts.workspace["ws:root"]!.length !== 1) throw new Error("rejection"); } },
   { name: "an attempt that is not for this node", kind: "integrate", reason: "invalid_lifecycle", family: F.integ, pre: () => spikeReady(), event: (s) => integrateEv(s, { attempt: "at:research" }) },
   { name: "integrating a node that is already accepted", kind: "integrate", reason: "invalid_lifecycle", family: F.integ, pre: () => spikeIntegrated(), event: (s) => integrateEv(s, { integration: "ig:again" }) },
@@ -176,6 +184,12 @@ export const casesC: Case[] = [
   { name: "a delegating node whose child DAG aggregate is not accepted", kind: "integrate", reason: "stale_dependency", family: F.integ, pre: () => writingDelegator(),
     event: (s) => integrateEv(s, { integration: "ig:wdel", node: { dag: { id: "dag:root", v: 3 }, node: "n:wdel" }, attempt: "at:wdel", sheet: "sheet:wdel" }) },
   { name: "a required slot with no judgment", kind: "integrate", reason: "missing_required_slot", family: F.integ, pre: () => notesAccepted(), event: (s) => integrateEv(s) },
+  { name: "an accept that names another attempt supports that attempt only (v3.4 D094)", kind: "integrate", reason: "missing_required_slot", family: F.integ, pre: () => withPref(notesAccepted(), { attempt: "at:research" }), event: (s) => integrateEv(s) },
+  { name: "an accept that names no attempt supports a commit, never an integrate (v3.4 D094)", kind: "integrate", reason: "missing_required_slot", family: F.integ, pre: () => withPref(notesAccepted(), { attempt: undefined }), event: (s) => integrateEv(s) },
+  { name: "a judgment that names an attempt that does not exist (v3.4 D094)", kind: "recordJudgment", reason: "unknown_ref", family: F.verify, pre: () => prefix(13),
+    event: (s) => hjudge(s, node(2, "n:research"), "sheet:research", "slot:human", "j:ghost", { attempt: "at:nope" }) },
+  { name: "a judgment that names an existing attempt (v3.4 D094)", kind: "recordJudgment", reason: "accepted", family: F.verify, pre: () => prefix(13),
+    event: (s) => hjudge(s, node(2, "n:research"), "sheet:research", "slot:human", "j:named", { attempt: "at:research" }) },
   { name: "a required slot whose applicable verdict is uncertain", kind: "integrate", reason: "required_uncertain", family: F.integ, pre: () => withPref(notesAccepted(), {}, "uncertain"), event: (s) => integrateEv(s) },
   { name: "a required slot with only an unqualified judgment", kind: "integrate", reason: "required_unqualified", family: F.integ,
     pre: () => { const s = notesAccepted(); const j = hjudge(s, spikeNode, "sheet:spike", "slot:pref", "j:uq"); delete (j.payload as { judgment: Record<string, unknown> }).judgment["qualification"]; return andThen(s, j); }, event: (s) => integrateEv(s) },

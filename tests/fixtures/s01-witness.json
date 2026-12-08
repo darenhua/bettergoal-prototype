@@ -941,7 +941,8 @@
           }
         ],
         "findings": [],
-        "reason": "tok:both-mockups-render"
+        "reason": "tok:both-mockups-render",
+        "attempt": "at:spike"
       }
     }
   },

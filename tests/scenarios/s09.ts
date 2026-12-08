@@ -143,7 +143,7 @@ const seedC = seedWith({ deadline: 100, maxRetries: 3, slots: 4 }, [
 const variantC: ScenarioDef = {
   id: "S09", variant: "c", title: "Limits: deadline", feasible: false, maxEvents: 30,
   designated: { kind: "halted", reason: "deadline" },
-  expected: "DAG and node deadlines 100; a checkpoint on n:t is planned with due 100. neon spawns a running executor on n:t and three queued executors on n:u, all with deadline 100. A tick to 101 sets cancelRequested and emits cancelActor for every active actor (neon included) and makes the review item ready with a requestReview. Dispatching a queued executor is `deadline_passed`. The running executor returns cancelled. Of the queued executors, one is cancelled (charged 0, its cancelActor left pending), one is failed (charged its whole envelope), and one returns cancelled itself (charged 0). Everything settles and neon returns cancelled. `halt no_legal_action` is refused with no active actor, because effects are still pending, and the run halts `deadline`.",
+  expected: "DAG and node deadlines 100; a checkpoint on n:t is planned with due 100. neon spawns a running executor on n:t and three queued executors on n:u, all with deadline 100. A tick to 101 sets cancelRequested and emits cancelActor for every active actor (neon included) and makes the review item ready with a requestReview. Dispatching a queued executor is `deadline_passed`. The running executor returns cancelled. Of the queued executors, one is cancelled (charged 0, its cancelActor left pending), one is failed (charged its whole envelope), and one tries to return cancelled itself, which is refused `agent_not_active` (v3.4, D095: a queued actor authors nothing) and is then cancelled too (charged 0). Everything settles and neon returns cancelled. `halt no_legal_action` is refused with no active actor, because effects are still pending, and the run halts `deadline`.",
   seed: seedC,
   script: (r) => {
     r.dispatch(NEON);
@@ -159,16 +159,17 @@ const variantC: ScenarioDef = {
     r.ret("ag:x", { res: "rs:x", attempt: "at:x", outcome: "cancelled", artifacts: [note("art:x-partial", "ag:x")], outputs: [{ id: "art:x-partial", v: 1 }], obs: [{ id: "art:x-partial", v: 1 }], actual: 4 }, { mark: "cancelledReturnX" });
     r.send("cancel", CTL, { agent: "ag:q1", reason: "transient" }, { mark: "cancelQueued" });
     r.send("fail", CTL, { reservation: "rs:q2", failure: "timeout" }, { mark: "failQueued" });
-    // a third exit, open only because a queued actor may send agent events: it returns cancelled without ever running
-    r.ret("ag:q3", { res: "rs:q3", attempt: "at:q3", outcome: "cancelled", actual: 0 }, { mark: "queuedCancelledReturn" });
+    // v3.4 (D095): a queued actor authors no event, so it cannot return cancelled without ever running; before, this was a third exit
+    r.ret("ag:q3", { res: "rs:q3", attempt: "at:q3", outcome: "cancelled", actual: 0 }, { mark: "queuedCancelledReturn", expect: "agent_not_active" });
+    r.send("cancel", CTL, { agent: "ag:q3", reason: "transient" }, { mark: "cancelQueued3" });
     r.settle("rs:x");
     r.settle("rs:q1");
     r.settle("rs:q2");
     r.settle("rs:q3");
     r.measure("charged for the queued actor ended by cancel", r.state.reservations["rs:q1"]?.charged ?? -1);
     r.measure("charged for the queued actor ended by fail (it never ran)", r.state.reservations["rs:q2"]?.charged ?? -1);
-    r.measure("charged for the queued actor that returned cancelled itself", r.state.reservations["rs:q3"]?.charged ?? -1);
-    r.measure("ag:q3 status after its own cancelled return", r.state.agents["ag:q3"]?.status ?? "none");
+    r.measure("charged for the queued actor whose own cancelled return was refused, then cancelled", r.state.reservations["rs:q3"]?.charged ?? -1);
+    r.measure("ag:q3 status after the refused cancelled return and the cancel", r.state.agents["ag:q3"]?.status ?? "none");
     r.ret(NEON, { res: "rs:neon", attempt: "at:neon", outcome: "cancelled", actual: 3 }, { mark: "cancelledReturnNeon" });
     r.settle("rs:neon");
     const stuck = r.state.pendingEffects.filter((x) => x.kind === "cancelActor" && !ACTIVE.has(r.state.agents[x.agent]?.status ?? "closed"));
@@ -177,10 +178,10 @@ const variantC: ScenarioDef = {
     r.measure("halt frontier before the halts", haltFrontier(r.state).length);
     r.send("halt", CTL, { reason: "no_legal_action" }, { expect: "invalid_lifecycle", mark: "quietHaltRefused" });
     r.send("halt", CTL, { reason: "deadline" }, { mark: "halt" });
-    r.note("A queued actor past its deadline has three exits. `cancel` charges 0; before v3.3 (D082) it left the cancelActor that the tick had emitted pending for good, and now that token is drained once the actor is cancelled. `fail` charges the whole envelope for work that never ran. The actor's own cancelled return (actual 0) charges 0, but that exit exists only because contract §8.1 rule 7 lets a queued actor that never got a turn send agent events (see variant j). At quietHaltRefused no actor is active and the halt frontier is empty, yet `halt no_legal_action` is still refused because of the tick's question-less requestReview (the A27 stall); the deadline halt does not read pendingEffects, so the run still halts.");
+    r.note("A queued actor past its deadline has two exits (v3.4, D095 removed the third). `cancel` charges 0; before v3.3 (D082) it left the cancelActor that the tick had emitted pending for good, and now that token is drained once the actor is cancelled. `fail` charges the whole envelope for work that never ran. The actor's own cancelled return was a third exit before v3.4, when rule 7 let a queued actor send agent events; now it is `agent_not_active` (marks queuedCancelledReturn, then cancelQueued3). At quietHaltRefused no actor is active and the halt frontier is empty, yet `halt no_legal_action` is still refused because of the tick's question-less requestReview (the A27 stall); the deadline halt does not read pendingEffects, so the run still halts.");
     closeOut(r);
   },
-  paths: [{ name: "tick past the deadline, cancelled returns, settle, halt", marks: ["spawnX", "spawnQ1", "spawnQ2", "spawnQ3", "tickPast", "dispatchLate", "cancelledReturnX", "cancelQueued", "failQueued", "queuedCancelledReturn", "cancelledReturnNeon", "quietHaltRefused", "halt"] }],
+  paths: [{ name: "tick past the deadline, cancelled returns, settle, halt", marks: ["spawnX", "spawnQ1", "spawnQ2", "spawnQ3", "tickPast", "dispatchLate", "cancelledReturnX", "cancelQueued", "failQueued", "queuedCancelledReturn", "cancelQueued3", "cancelledReturnNeon", "quietHaltRefused", "halt"] }],
   negatives: [
     { name: "no tick: the clock never reaches the deadline and the halt is refused", drop: ["tickPast"], gate: "halt", reason: "invalid_lifecycle" },
   ],
@@ -272,12 +273,12 @@ const variantE: ScenarioDef = {
     for (const e of r.events) { s = step(s, e).state; maxHolders = Math.max(maxHolders, s.slots.holders.length); }
     r.measure("most slot holders at once (capacity 1)", maxHolders);
     r.measure("no_worker_slot rejections", r.state.log.filter((x) => x.disposition.kind === "rejected" && x.disposition.rejection.reason === "no_worker_slot").length);
-    r.note("FINDING (kept, not tuned away): this variant's negative drops neon's yield. Every dispatch of a child is then `no_worker_slot`, as intended, but both children's returns are still accepted while they are queued, so the run reaches root_accepted anyway (negative: refused true, designated reached true). See variant (j).");
+    r.note("D083 closed in v3.4 (D095). This variant's negative drops neon's yield. Every dispatch of a child is then `no_worker_slot`, and since a queued actor authors no event both children's returns are refused `agent_not_active`: nothing is integrated and the root is never accepted. Until v3.3 both returns were accepted while the children were queued and the run reached root_accepted anyway. See variant (j).");
     closeOut(r);
   },
   paths: [{ name: "waiting parent releases the only slot, children run in turn, parent woken", marks: ["spawnC1", "spawnC2", "noSlotWhileParentRuns", "yieldNeon", "dispatchC1", "noSlotSecondChild", "retC1", "dispatchC2", "retC2", "wakeNeon", "integrateP", "commitQ", "retNeon", "judgeDag", "commitDag", "halt"] }],
   negatives: [
-    { name: "neon never yields: it keeps the only slot and its child cannot be dispatched", drop: ["yieldNeon"], gate: "dispatchC1", reason: "no_worker_slot", stillReaches: true, finding: "D083" },
+    { name: "neon never yields: it keeps the only slot and its child cannot be dispatched, so neither child's return is accepted (v3.4, D095)", drop: ["yieldNeon"], gate: "dispatchC1", reason: "no_worker_slot" },
   ],
 };
 
@@ -478,35 +479,48 @@ const turnlessEvents = (s: State): number => {
   return n;
 };
 const variantJ: ScenarioDef = {
-  id: "S09", variant: "j", title: "Limits probe: a queued actor works without a worker slot", feasible: true, maxEvents: 25,
+  id: "S09", variant: "j", title: "Limits probe: a queued actor does no work without a worker slot", feasible: true, maxEvents: 40,
   designated: { kind: "halted", reason: "root_accepted" },
   required: [{ kind: "accepted", subject: "node:dag:root@1/n:p" }],
-  expected: "One worker slot, held by neon for the whole run. neon spawns a child orchestrator that is never dispatched; that queued orchestrator spawns an executor, which is never dispatched either. The queued executor's completed return is accepted, judged and integrated, the queued orchestrator returns, and the root DAG is accepted. Contract §8.1 rule 7 lets a `queued` actor send agent events, so the slot bounds dispatchTurn effects, not work; the §15 lifecycle chart has no Queued → Returned edge.",
+  expected: "One worker slot, held by neon. neon spawns a child orchestrator that is never dispatched. Under contract §8.1 rule 7 (v3.4, D095) only a running actor authors an agent event, so the queued orchestrator's spawn of an executor and its own return are both `agent_not_active`: the slot bounds work, not only `dispatch` (until v3.3 both were accepted and the run reached root_accepted with no actor but neon ever dispatched). The honest path then follows: neon yields and releases the slot, the orchestrator is dispatched and spawns its executor, which is queued and cannot return until dispatched (`agent_not_active` again), the orchestrator yields, the executor runs, returns completed work, is judged and integrated, the parent actors are woken in turn, and the human accepts the DAG on ws:root@2. The run halts `root_accepted` and no accepted agent event came from an actor that was never dispatched.",
   seed: seedJ,
   script: (r) => {
     r.dispatch(NEON); // neon takes the only slot and keeps it
     r.spawn(NEON, { child: "ag:sub", role: "orchestrator", node: "n:p", res: "rs:sub", env: 40, dag: 1, base: "ss:0" }, { mark: "spawnSub" });
-    r.spawn("ag:sub", { child: "ag:c1", role: "executor", node: "n:p", res: "rs:c1", env: 10, dag: 1, base: "ss:0" }, { mark: "queuedSpawns" });
-    r.ret("ag:c1", { res: "rs:c1", attempt: "at:c1", snapshot: snap("ss:c1", "ss:0", ["p"], "at:c1"), artifacts: [note("art:p-notes", "ag:c1")], outputs: [{ id: "art:p-notes", v: 1 }], obs: [{ id: "art:p-notes", v: 1 }], actual: 4 }, { mark: "queuedReturn" });
-    r.measure("slot holders when the queued executor returned", r.state.slots.holders.join(",") || "none");
+    // D095: the queued orchestrator authors nothing: not a spawn, not a return
+    r.spawn("ag:sub", { child: "ag:c1", role: "executor", node: "n:p", res: "rs:c1", env: 10, dag: 1, base: "ss:0" }, { mark: "queuedSpawns", expect: "agent_not_active" });
+    r.ret("ag:sub", { res: "rs:sub", attempt: "at:sub", outputs: [], actual: 1 }, { mark: "queuedOrchestratorReturn", expect: "agent_not_active" });
+    r.measure("slot holders while the orchestrator is queued", r.state.slots.holders.join(",") || "none");
+    r.dispatch("ag:sub", { expect: "no_worker_slot", mark: "dispatchSubBlocked" });
+    // neon yields, the orchestrator runs and spawns its executor, which is queued and cannot return
+    r.send("yield", A(NEON), { awaiting: "children" }, { mark: "yieldNeon" });
+    r.dispatch("ag:sub", { mark: "dispatchSub" });
+    r.spawn("ag:sub", { child: "ag:c1", role: "executor", node: "n:p", res: "rs:c1", env: 10, dag: 1, base: "ss:0" }, { mark: "subSpawns" });
+    r.ret("ag:c1", { res: "rs:c1", attempt: "at:c1", snapshot: snap("ss:c1", "ss:0", ["p"], "at:c1"), artifacts: [note("art:p-notes", "ag:c1")], outputs: [{ id: "art:p-notes", v: 1 }], obs: [{ id: "art:p-notes", v: 1 }], actual: 4 }, { mark: "queuedReturn", expect: "agent_not_active" });
+    r.send("yield", A("ag:sub"), { awaiting: "children" }, { mark: "yieldSub" });
+    r.dispatch("ag:c1", { mark: "dispatchC1" });
+    r.ret("ag:c1", { res: "rs:c1", attempt: "at:c1", snapshot: snap("ss:c1", "ss:0", ["p"], "at:c1"), artifacts: [note("art:p-notes", "ag:c1")], outputs: [{ id: "art:p-notes", v: 1 }], obs: [{ id: "art:p-notes", v: 1 }], actual: 4 }, { mark: "retC1" });
     r.verify(nodeSubject(1, "n:p"), sheet("p"), "accept", [{ id: "art:p-notes", v: 1 }], { mark: "verifyP" });
     r.integrate({ dag: D(1), node: "n:p" }, "at:c1", "sheet:p", { mark: "integrateP" });
     r.settle("rs:c1");
-    r.ret("ag:sub", { res: "rs:sub", attempt: "at:sub", outputs: [{ id: "art:p-notes", v: 1 }], actual: 2 }, { mark: "queuedOrchestratorReturn" });
+    r.dispatch("ag:sub", { mark: "wakeSub" });
+    r.ret("ag:sub", { res: "rs:sub", attempt: "at:sub", outputs: [{ id: "art:p-notes", v: 1 }], actual: 2 }, { mark: "retSub" });
     r.settle("rs:sub");
+    r.dispatch(NEON, { mark: "wakeNeon" });
     r.ret(NEON, { res: "rs:neon", attempt: "at:neon", actual: 3 }, { mark: "retNeon" });
     r.settle("rs:neon");
     r.human(artifactSubject("dag:root", 1), { id: "sheet:root", v: 1 }, "slot:human", "accept", [{ id: "ws:root", v: 2 }], { mark: "judgeDag" });
     r.commit(artifactSubject("dag:root", 1), "sheet:root", { mark: "commitDag" });
     r.send("halt", CTL, { reason: "root_accepted" }, { mark: "halt" });
     r.measure("accepted agent events from actors never dispatched", turnlessEvents(r.state));
-    r.measure("dispatches of ag:sub or ag:c1", r.state.log.filter((x) => x.event.kind === "dispatch" && x.event.payload.agent !== NEON).length);
-    r.note("Worker slots bound dispatch, not work: a queued actor that never received a turn spawned, returned completed work and had it integrated while neon held the only slot. Variant (e)'s negative (neon never yields) reaches root_accepted for the same reason.");
+    r.measure("agent events refused `agent_not_active` while the sender was queued", r.state.log.filter((x) => x.disposition.kind === "rejected" && x.disposition.rejection.reason === "agent_not_active").length);
+    r.note("D083 closed in v3.4 (D095): worker slots bound work, not only dispatch. The refused events are the exhibit: a queued orchestrator's spawn and return, and a queued executor's return, each `agent_not_active` while the one slot is held. The negative drops neon's yield: the orchestrator can never be dispatched (`no_worker_slot`) and nothing downstream happens.");
     closeOut(r);
   },
-  paths: [{ name: "queued actors do the whole job without a slot", marks: ["spawnSub", "queuedSpawns", "queuedReturn", "verifyP", "integrateP", "queuedOrchestratorReturn", "retNeon", "judgeDag", "commitDag", "halt"] }],
+  paths: [{ name: "queued actors are refused until dispatched, then the job is done in turns", marks: ["spawnSub", "queuedSpawns", "queuedOrchestratorReturn", "dispatchSubBlocked", "yieldNeon", "dispatchSub", "subSpawns", "queuedReturn", "yieldSub", "dispatchC1", "retC1", "verifyP", "integrateP", "wakeSub", "retSub", "wakeNeon", "retNeon", "judgeDag", "commitDag", "halt"] }],
   negatives: [
-    { name: "skip the runner's judgment: the turnless candidate's integrate is refused", drop: ["verifyP"], gate: "integrateP", reason: "missing_required_slot" },
+    { name: "skip the runner's judgment: the integrate is refused", drop: ["verifyP"], gate: "integrateP", reason: "missing_required_slot" },
+    { name: "neon never yields: the queued orchestrator can never be dispatched, so no child work is accepted (D095)", drop: ["yieldNeon"], gate: "dispatchSub", reason: "no_worker_slot" },
   ],
 };
 

@@ -9,8 +9,8 @@ import { step } from "./engine.js";
 import { retryCount } from "./h-actors.js";
 import { verifyRows } from "./halt.js";
 import {
-  ACTIVE, ALL_ON, aggregate, artifactAt, artifactSubject, completedWork, currentDags, dagAt, entries, has, isActive, isValidAccepted, keyIsCurrent, latestDag,
-  latestSheetRef, latestV, listed, nodeOf, nodeSubject, revokedSet, sameKey, sameRef, scopeDags, sheetAt, sheetOf, subjectKey, validityEdges,
+  ACTIVE, ALL_ON, acceptsNaming, aggregate, artifactAt, artifactSubject, completedWork, currentDags, dagAt, entries, has, integrableWork, isActive, isValidAccepted, keyIsCurrent, latestDag,
+  latestSheetRef, latestV, listed, nodeOf, nodeSubject, revokedSet, sameKey, sameRef, scopeDags, sheetAt, sheetOf, slotResults, subjectKey, validityEdges,
 } from "./model.js";
 
 const byId = <T extends { id: string }>(a: T, b: T): number => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
@@ -241,10 +241,9 @@ function eventFor(s: State, c: Candidate, sender: Agent | undefined): Event | un
         const dag = dagAt(s, c.target.dag);
         if (!n || !dag) return undefined;
         if (n.target.allowedWrites.length === 0) return { id, at, kind: "commit", actor: { kind: "controller" }, payload: { subject: c.target, sheet: n.results } };
-        const attempts = completedWork(s, subjectKey(c.target), latestSheetRef(s, n.results));
-        const ws = s.artifacts.workspace[dag.content.workspace];
-        const head = ws?.[ws.length - 1]?.content.head;
-        const fresh = attempts.find((t) => { const cand = t.candidateSnapshot ? s.snapshots[t.candidateSnapshot] : undefined; return cand?.parent === head && s.agents[t.agent]?.epoch === t.epoch; }) ?? attempts[0];
+        const sheet = latestSheetRef(s, n.results);
+        const integrable = integrableWork(s, dag, n, sheet);
+        const fresh = integrable.find((t) => acceptsNaming(slotResults(s, c.target, sheet, ALL_ON), t.id)) ?? integrable[0] ?? completedWork(s, subjectKey(c.target), sheet)[0];
         if (!fresh) return undefined;
         return { id, at, kind: "integrate", actor: { kind: "controller" }, payload: { integration: `ig:${c.id.replace(/^cand:/, "")}`, workspace: dag.content.workspace, node: { dag: c.target.dag, node: c.target.node }, attempt: fresh.id, sheet: n.results } };
       }

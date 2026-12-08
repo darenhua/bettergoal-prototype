@@ -33,7 +33,7 @@
  ],
  "reached": true,
  "finalHalt": "root_accepted",
- "finalStateSha256": "fa6b570656ae52b732d0b2638a9e628630082a27a5bc307cc703ae46d6a6b7a4",
+ "finalStateSha256": "ec19f606ebd119abfbedcc44c4521a2844700f138d1bc5ea1d23c5d631d339ad",
  "events": 56,
  "marks": {
   "dispatchNeon": 1,
@@ -1075,7 +1075,8 @@
        }
       ],
       "findings": [],
-      "reason": "tok:test"
+      "reason": "tok:test",
+      "attempt": "at:cs"
      }
     }
    },
@@ -1248,7 +1249,8 @@
          "diagnosis": "tok:architecture-a-cannot-scale"
         }
        ],
-       "reason": "tok:review"
+       "reason": "tok:review",
+       "attempt": "at:cs"
       }
      ]
     }
@@ -1469,7 +1471,8 @@
        }
       ],
       "findings": [],
-      "reason": "tok:test"
+      "reason": "tok:test",
+      "attempt": "at:cl"
      }
     }
    },
@@ -1763,7 +1766,8 @@
       "verdict": "accept",
       "evidence": [],
       "findings": [],
-      "reason": "tok:test"
+      "reason": "tok:test",
+      "attempt": "at:cb"
      }
     }
    },
@@ -2377,7 +2381,8 @@
        }
       ],
       "findings": [],
-      "reason": "tok:test"
+      "reason": "tok:test",
+      "attempt": "at:cx"
      }
     }
    },
@@ -2648,7 +2653,8 @@
       "verdict": "accept",
       "evidence": [],
       "findings": [],
-      "reason": "tok:test"
+      "reason": "tok:test",
+      "attempt": "at:cb2"
      }
     }
    },

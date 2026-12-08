@@ -8,8 +8,8 @@
  "required": [],
  "reached": true,
  "finalHalt": "deadline",
- "finalStateSha256": "2d686d1c5dbbc09223c2d5e18b70bee9f748e5f164d33167ceb5a0e3c3f89f11",
- "events": 21,
+ "finalStateSha256": "a96367de30f9dcb2907b197251b5ddb700a728968a40420ff9bad47ffdd3eb60",
+ "events": 22,
  "marks": {
   "spawnX": 2,
   "spawnQ1": 4,
@@ -21,9 +21,10 @@
   "cancelQueued": 10,
   "failQueued": 11,
   "queuedCancelledReturn": 12,
-  "cancelledReturnNeon": 17,
-  "quietHaltRefused": 19,
-  "halt": 20
+  "cancelQueued3": 13,
+  "cancelledReturnNeon": 18,
+  "quietHaltRefused": 20,
+  "halt": 21
  },
  "negatives": [
   {
@@ -941,27 +942,28 @@
      "judgments": []
     }
    },
-   "disposition": "accepted",
+   "disposition": "REFUSED agent_not_active",
    "fuel": 1,
-   "effects": [
-    "wake"
-   ]
+   "effects": []
   },
   {
    "event": {
     "id": "ev:s09c-014",
     "at": 106,
-    "kind": "settle",
+    "kind": "cancel",
     "actor": {
      "kind": "controller"
     },
     "payload": {
-     "reservation": "rs:x"
+     "agent": "ag:q3",
+     "reason": "transient"
     }
    },
    "disposition": "accepted",
    "fuel": 1,
-   "effects": []
+   "effects": [
+    "wake"
+   ]
   },
   {
    "event": {
@@ -972,7 +974,7 @@
      "kind": "controller"
     },
     "payload": {
-     "reservation": "rs:q1"
+     "reservation": "rs:x"
     }
    },
    "disposition": "accepted",
@@ -988,7 +990,7 @@
      "kind": "controller"
     },
     "payload": {
-     "reservation": "rs:q2"
+     "reservation": "rs:q1"
     }
    },
    "disposition": "accepted",
@@ -1004,7 +1006,7 @@
      "kind": "controller"
     },
     "payload": {
-     "reservation": "rs:q3"
+     "reservation": "rs:q2"
     }
    },
    "disposition": "accepted",
@@ -1015,6 +1017,22 @@
    "event": {
     "id": "ev:s09c-018",
     "at": 110,
+    "kind": "settle",
+    "actor": {
+     "kind": "controller"
+    },
+    "payload": {
+     "reservation": "rs:q3"
+    }
+   },
+   "disposition": "accepted",
+   "fuel": 1,
+   "effects": []
+  },
+  {
+   "event": {
+    "id": "ev:s09c-019",
+    "at": 111,
     "kind": "submitReturn",
     "actor": {
      "kind": "agent",
@@ -1038,8 +1056,8 @@
   },
   {
    "event": {
-    "id": "ev:s09c-019",
-    "at": 111,
+    "id": "ev:s09c-020",
+    "at": 112,
     "kind": "settle",
     "actor": {
      "kind": "controller"
@@ -1054,8 +1072,8 @@
   },
   {
    "event": {
-    "id": "ev:s09c-020",
-    "at": 112,
+    "id": "ev:s09c-021",
+    "at": 113,
     "kind": "halt",
     "actor": {
      "kind": "controller"
@@ -1070,8 +1088,8 @@
   },
   {
    "event": {
-    "id": "ev:s09c-021",
-    "at": 113,
+    "id": "ev:s09c-022",
+    "at": 114,
     "kind": "halt",
     "actor": {
      "kind": "controller"

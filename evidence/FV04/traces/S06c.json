@@ -1,6 +1,6 @@
 {
  "scenario": "S06c",
- "title": "Strategy: aggregate accepted without re-verification",
+ "title": "Strategy: aggregate accepted with half of its revision re-run",
  "designated": {
   "kind": "accepted",
   "subject": "artifact:dag:root@2"
@@ -8,8 +8,8 @@
  "required": [],
  "reached": true,
  "finalHalt": "root_accepted",
- "finalStateSha256": "079b73c302edd60fa089467781da2bd634cd75e49a8310b5083cfe4a1dd103e0",
- "events": 23,
+ "finalStateSha256": "bb13acb9667463c793ae4863f14eab1213327de5a2e9ce3e33dbfcacf3c481c4",
+ "events": 31,
  "marks": {
   "dispatchNeon": 1,
   "spawn-a1": 2,
@@ -28,19 +28,39 @@
   "commitDag1": 15,
   "swapSheet": 16,
   "replan2": 17,
-  "judgeDag2": 18,
-  "commitDag2": 19,
-  "returnNeon": 20,
-  "settleNeon": 21,
-  "halt": 22
+  "judgeHollow": 18,
+  "commitHollow": 19,
+  "spawn-a2": 20,
+  "dispatch-a2": 21,
+  "return-a2": 22,
+  "verify-a2": 23,
+  "settle-a2": 24,
+  "integrate-a2": 25,
+  "judgeDag2": 26,
+  "commitDag2": 27,
+  "returnNeon": 28,
+  "settleNeon": 29,
+  "halt": 30
  },
  "negatives": [
   {
-   "name": "skip the human's judgment of dag@2: the commit is refused",
+   "name": "skip the human's accept citing the re-run's workspace: the pass-1 accept alone does not support dag@2 (D096)",
    "drop": [
     "judgeDag2"
    ],
    "gate": "commitDag2",
+   "expected": "missing_required_slot",
+   "actual": "missing_required_slot",
+   "refused": true,
+   "designatedReached": false,
+   "allRequiredReached": false
+  },
+  {
+   "name": "skip the re-run's test judgment: n:a's integrate is refused and ws:root@4 is never minted",
+   "drop": [
+    "verify-a2"
+   ],
+   "gate": "integrate-a2",
    "expected": "missing_required_slot",
    "actual": "missing_required_slot",
    "refused": true,
@@ -769,7 +789,8 @@
        }
       ],
       "findings": [],
-      "reason": "tok:test"
+      "reason": "tok:test",
+      "attempt": "at:a1"
      }
     }
    },
@@ -999,7 +1020,8 @@
        }
       ],
       "findings": [],
-      "reason": "tok:test"
+      "reason": "tok:test",
+      "attempt": "at:b1"
      }
     }
    },
@@ -1503,7 +1525,7 @@
      "sheet": "sheet:root"
     }
    },
-   "disposition": "accepted",
+   "disposition": "REFUSED missing_required_slot",
    "fuel": 2,
    "effects": []
   },
@@ -1511,6 +1533,310 @@
    "event": {
     "id": "ev:s06c-021",
     "at": 20,
+    "kind": "requestSpawn",
+    "actor": {
+     "kind": "agent",
+     "agent": "ag:neon",
+     "epoch": 0
+    },
+    "payload": {
+     "child": "ag:a2",
+     "role": "executor",
+     "assignment": {
+      "dag": {
+       "id": "dag:root",
+       "v": 2
+      },
+      "node": "n:a",
+      "problem": {
+       "id": "p:root",
+       "v": 1
+      },
+      "idea": {
+       "id": "i:root",
+       "v": 1
+      },
+      "contract": {
+       "id": "sheet:a",
+       "v": 1
+      }
+     },
+     "reservation": "rs:a2",
+     "purpose": "work",
+     "envelope": 20,
+     "deadline": 900,
+     "inputRefs": [],
+     "baseSnapshot": "ss:b1"
+    }
+   },
+   "disposition": "accepted",
+   "fuel": 1,
+   "effects": []
+  },
+  {
+   "event": {
+    "id": "ev:s06c-022",
+    "at": 21,
+    "kind": "dispatch",
+    "actor": {
+     "kind": "controller"
+    },
+    "payload": {
+     "agent": "ag:a2"
+    }
+   },
+   "disposition": "accepted",
+   "fuel": 1,
+   "effects": [
+    "dispatchTurn"
+   ]
+  },
+  {
+   "event": {
+    "id": "ev:s06c-023",
+    "at": 22,
+    "kind": "submitReturn",
+    "actor": {
+     "kind": "agent",
+     "agent": "ag:a2",
+     "epoch": 0
+    },
+    "payload": {
+     "reservation": "rs:a2",
+     "attempt": "at:a2",
+     "outcome": "completed",
+     "outputRefs": [
+      {
+       "id": "art:a2-log",
+       "v": 1
+      }
+     ],
+     "observations": [
+      {
+       "id": "art:a2-log",
+       "v": 1
+      }
+     ],
+     "candidateSnapshot": {
+      "id": "ss:a2",
+      "workspace": "ws:root",
+      "parent": "ss:b1",
+      "writeSet": [
+       "src/a"
+      ],
+      "fingerprint": "f-a",
+      "attempt": "at:a2"
+     },
+     "artifacts": [
+      {
+       "id": "art:a2-log",
+       "v": 1,
+       "kind": "other",
+       "realizes": {
+        "id": "i:root",
+        "v": 1
+       },
+       "represents": [],
+       "dependsOn": [],
+       "fidelity": "tok:test-log",
+       "authoredBy": {
+        "kind": "agent",
+        "agent": "ag:a2",
+        "role": "executor"
+       },
+       "content": {
+        "ref": "tok:test-log"
+       }
+      }
+     ],
+     "actual": 6,
+     "judgments": []
+    }
+   },
+   "disposition": "accepted",
+   "fuel": 1,
+   "effects": [
+    "wake",
+    "runVerifier"
+   ]
+  },
+  {
+   "event": {
+    "id": "ev:s06c-024",
+    "at": 23,
+    "kind": "recordJudgment",
+    "actor": {
+     "kind": "verifier",
+     "id": "vitest",
+     "key": {
+      "assessor": "vitest",
+      "version": 1,
+      "scopeTag": "unit"
+     }
+    },
+    "payload": {
+     "judgment": {
+      "id": "j:v7",
+      "subject": {
+       "kind": "node",
+       "dag": {
+        "id": "dag:root",
+        "v": 2
+       },
+       "node": "n:a"
+      },
+      "contract": {
+       "id": "sheet:a",
+       "v": 1
+      },
+      "slot": "slot:test",
+      "assessor": {
+       "kind": "external",
+       "source": "test-runner",
+       "id": "vitest"
+      },
+      "assessorKey": {
+       "assessor": "vitest",
+       "version": 1,
+       "scopeTag": "unit"
+      },
+      "qualification": "q:vitest",
+      "verdict": "accept",
+      "evidence": [
+       {
+        "id": "art:a2-log",
+        "v": 1
+       }
+      ],
+      "findings": [],
+      "reason": "tok:test",
+      "attempt": "at:a2"
+     }
+    }
+   },
+   "disposition": "accepted",
+   "fuel": 1,
+   "effects": []
+  },
+  {
+   "event": {
+    "id": "ev:s06c-025",
+    "at": 24,
+    "kind": "settle",
+    "actor": {
+     "kind": "controller"
+    },
+    "payload": {
+     "reservation": "rs:a2"
+    }
+   },
+   "disposition": "accepted",
+   "fuel": 1,
+   "effects": []
+  },
+  {
+   "event": {
+    "id": "ev:s06c-026",
+    "at": 25,
+    "kind": "integrate",
+    "actor": {
+     "kind": "controller"
+    },
+    "payload": {
+     "integration": "ig:8",
+     "workspace": "ws:root",
+     "node": {
+      "dag": {
+       "id": "dag:root",
+       "v": 2
+      },
+      "node": "n:a"
+     },
+     "attempt": "at:a2",
+     "sheet": "sheet:a"
+    }
+   },
+   "disposition": "accepted",
+   "fuel": 2,
+   "effects": []
+  },
+  {
+   "event": {
+    "id": "ev:s06c-027",
+    "at": 26,
+    "kind": "recordJudgment",
+    "actor": {
+     "kind": "root"
+    },
+    "payload": {
+     "judgment": {
+      "id": "j:h9",
+      "subject": {
+       "kind": "artifact",
+       "ref": {
+        "id": "dag:root",
+        "v": 2
+       }
+      },
+      "contract": {
+       "id": "sheet:root",
+       "v": 1
+      },
+      "slot": "slot:human",
+      "assessor": {
+       "kind": "external",
+       "source": "human",
+       "id": "root"
+      },
+      "assessorKey": {
+       "assessor": "human:root",
+       "version": 1,
+       "scopeTag": "preference"
+      },
+      "qualification": "q:human",
+      "verdict": "accept",
+      "evidence": [
+       {
+        "id": "ws:root",
+        "v": 4
+       }
+      ],
+      "findings": [],
+      "reason": "tok:human"
+     }
+    }
+   },
+   "disposition": "accepted",
+   "fuel": 1,
+   "effects": []
+  },
+  {
+   "event": {
+    "id": "ev:s06c-028",
+    "at": 27,
+    "kind": "commit",
+    "actor": {
+     "kind": "controller"
+    },
+    "payload": {
+     "subject": {
+      "kind": "artifact",
+      "ref": {
+       "id": "dag:root",
+       "v": 2
+      }
+     },
+     "sheet": "sheet:root"
+    }
+   },
+   "disposition": "accepted",
+   "fuel": 2,
+   "effects": []
+  },
+  {
+   "event": {
+    "id": "ev:s06c-029",
+    "at": 28,
     "kind": "submitReturn",
     "actor": {
      "kind": "agent",
@@ -1534,8 +1860,8 @@
   },
   {
    "event": {
-    "id": "ev:s06c-022",
-    "at": 21,
+    "id": "ev:s06c-030",
+    "at": 29,
     "kind": "settle",
     "actor": {
      "kind": "controller"
@@ -1550,8 +1876,8 @@
   },
   {
    "event": {
-    "id": "ev:s06c-023",
-    "at": 22,
+    "id": "ev:s06c-031",
+    "at": 30,
     "kind": "halt",
     "actor": {
      "kind": "controller"

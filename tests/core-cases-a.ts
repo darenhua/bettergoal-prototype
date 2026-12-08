@@ -79,7 +79,9 @@ export const casesA: Case[] = [
   { name: "an older epoch on a non-return event", kind: "reportDivergence", reason: "stale_epoch", family: FAMILY.common, pre: () => steered(),
     event: (s) => ev(s, "reportDivergence", A("ag:claude-research", 0), { finding: finding() }) },
   { name: "a payload Ref that does not exist", kind: "dispatch", reason: "unknown_ref", family: FAMILY.common, pre: () => prefix(2), event: (s) => ev(s, "dispatch", CTL, { agent: "ag:ghost" }) },
-  { name: "a new record that depends on an invalid subject", kind: "proposeIdea", reason: "stale_dependency", family: FAMILY.common, pre: () => populatedState,
+  { name: "a new record that depends on an invalid subject", kind: "proposeIdea", reason: "stale_dependency", family: FAMILY.common,
+    // populatedState with its root orchestrator running (it is waiting there, and since v3.4 a waiting actor authors nothing, D095)
+    pre: () => ({ ...populatedState, agents: { ...populatedState.agents, "ag:neon": { ...populatedState.agents["ag:neon"]!, status: "running" as const } }, slots: { ...populatedState.slots, holders: ["ag:neon", ...populatedState.slots.holders] } }),
     event: (s) => ev(s, "proposeIdea", neon, { idea: idea("i:dep", { deps: [{ id: "art:assume", v: 1 }] }), evidence: [], reason: "new_evidence" }) },
 
   // ---------------------------------------------------------------- seed

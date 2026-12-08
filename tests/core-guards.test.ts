@@ -105,6 +105,13 @@ const scenarios: Scenario[] = [
   of("falsify-authority", caseOf("falsify", "unqualified_authority", "an empty authority")),
   of("assessor-stamp", caseOf("recordJudgment", "self_judgment", "a verifier judgment under a key")),
   of("sheet-scope", caseOf("recordJudgment", "malformed_payload", "a judgment under a sheet"), false),
+  // contract v3.4 (G1 round 1)
+  of("attempt-judged", caseOf("integrate", "missing_required_slot", "an accept that names another attempt")),
+  of("sender-running", caseOf("reportDivergence", "agent_not_active", "a queued actor reporting divergence")),
+  // evidence-produced is one half of the DAG commit's evidence check, which `aggregate-independent` also gates, so it is not the only guard that rejects here
+  { guard: "evidence-produced", name: "committing the root DAG on the untouched seed head ws:root@1", kills: true,
+    pre: () => { const s = spikeIntegrated(); return andThen(s, hjudge(s, { kind: "artifact", ref: { id: "dag:root", v: 2 } }, "sheet:root", "slot:human", "j:dag-seed", { evidence: [{ id: "ws:root", v: 1 }] })); },
+    event: (s) => { const dag = { kind: "artifact", ref: { id: "dag:root", v: 2 } } as const; return ev(s, "commit", CTL, { subject: dag, sheet: "sheet:root" }); } },
   { guard: "sheet-scope", name: "committing n:research under another node's sheet, judged there with the guard off", preOff: true, rejects: true, kills: true,
     pre: (off) => { const s = prefix(13); const sub = node(2, "n:research");
       const s1 = run([ev(s, "recordJudgment", VER, { judgment: judgment({ id: "j:foreign-t", subject: sub, contract: { id: "sheet:spike", v: 1 }, slot: "slot:test", assessor: { kind: "external", source: "test-runner", id: "vitest" }, assessorKey: KEY.vitest, qualification: "q:vitest" }) }), hjudge(s, sub, "sheet:spike", "slot:pref", "j:foreign-p")], { from: s, disabled: off ?? new Set(), collect: true }).final;
@@ -142,8 +149,8 @@ const others = (g: GuardId): ReadonlySet<GuardId> => new Set(GUARD_IDS.filter((x
 const signature = (r: { state: State; rejection?: { reason: string } }): string => `${r.rejection?.reason ?? r.state.log.at(-1)!.disposition.kind}|${stateHash(r.state)}`;
 
 describe("guards", () => {
-  it("the contract names 37 guards, every one has a scenario, and every one but no-self-acceptance (D058) has a scenario its mutant dies on", () => {
-    expect(GUARD_IDS).toHaveLength(37);
+  it("the contract names 40 guards, every one has a scenario, and every one but no-self-acceptance (D058) has a scenario its mutant dies on", () => {
+    expect(GUARD_IDS).toHaveLength(40);
     for (const g of GUARD_IDS) expect(scenarios.some((s) => s.guard === g), g).toBe(true);
     for (const g of GUARD_IDS.filter((x) => x !== "no-self-acceptance")) expect(scenarios.some((s) => s.guard === g && s.kills === true), `${g} has no killing scenario`).toBe(true);
     expect(Object.keys(GUARD_INVARIANTS).sort()).toEqual([...GUARD_IDS].sort());

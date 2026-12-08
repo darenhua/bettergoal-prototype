@@ -12,9 +12,9 @@ const sheet2 = { id: "sheet:impl", v: 2 } as const;
 const snap = (id: `ss:${string}`, attempt: `at:${string}`): Snapshot => ({ id, workspace: "ws:root", parent: "ss:0", writeSet: ["src/impl"], fingerprint: id, attempt });
 const notes = (n: number) => ({ id: `art:impl-notes-${n}`, v: 1 }) as const;
 const art = (n: number, agent: `ag:${string}`) => ({ id: `art:impl-notes-${n}`, v: 1, kind: "other", realizes: { id: "i:root", v: 1 }, represents: [], dependsOn: [], fidelity: "tok:notes", authoredBy: stamp(agent, "executor"), content: { ref: `tok:impl-${n}` } }) as const;
-const mutantJudgment = (id: string, subject: Judgment["subject"], verdict: Judgment["verdict"], evidence: Judgment["evidence"]): Judgment => ({
+const mutantJudgment = (id: string, subject: Judgment["subject"], verdict: Judgment["verdict"], evidence: Judgment["evidence"], attempt: Judgment["attempt"]): Judgment => ({
   id: id as Judgment["id"], subject, contract: sheet2, slot: "slot:mutants", assessor: { kind: "external", source: "test-runner", id: "mutants" }, assessorKey: MUTANT,
-  qualification: "q:mutant", verdict, evidence, findings: [], reason: "tok:mutation-score",
+  qualification: "q:mutant", verdict, evidence, findings: [], reason: "tok:mutation-score", ...(attempt !== undefined ? { attempt } : {}),
 });
 
 export const scenario: ScenarioDef = {
@@ -68,7 +68,7 @@ export const scenario: ScenarioDef = {
     r.dispatch("ag:c2");
     r.ret("ag:c2", { res: "rs:c2", attempt: "at:c2", outputs: [notes(2)], obs: [notes(2)], snapshot: snap("ss:i2", "at:c2"), artifacts: [art(2, "ag:c2")], actual: 8 }, { mark: "return2" });
     r.verify(impl(2), sheet2, "accept", [notes(2)], { mark: "verify2" });
-    r.send("recordJudgment", mutantActor, { judgment: mutantJudgment("j:m2", impl(2), "reject", [notes(2)]) }, { mark: "mutantSurvives" });
+    r.send("recordJudgment", mutantActor, { judgment: mutantJudgment("j:m2", impl(2), "reject", [notes(2)], "at:c2") }, { mark: "mutantSurvives" });
     r.settle("rs:c2");
     r.integrate(node(2), "at:c2", "sheet:impl", { mark: "integrateRejected" }); // an aggregate reject is recorded, not refused (D049)
     const st2 = r.state.standing["node:dag:root@2/n:impl"];
@@ -80,7 +80,7 @@ export const scenario: ScenarioDef = {
     r.dispatch("ag:c3");
     r.ret("ag:c3", { res: "rs:c3", attempt: "at:c3", outputs: [notes(3)], obs: [notes(3)], snapshot: snap("ss:i3", "at:c3"), artifacts: [art(3, "ag:c3")], actual: 8 }, { mark: "return3" });
     r.verify(impl(3), sheet2, "accept", [notes(3)], { mark: "verify3" });
-    r.send("recordJudgment", mutantActor, { judgment: mutantJudgment("j:m3", impl(3), "accept", [notes(3)]) }, { mark: "mutantKilled" });
+    r.send("recordJudgment", mutantActor, { judgment: mutantJudgment("j:m3", impl(3), "accept", [notes(3)], "at:c3") }, { mark: "mutantKilled" });
     r.settle("rs:c3");
     r.spawn("ag:neon", { child: "ag:codex2", role: "reviewer", node: "n:impl", dag: 3, contract: sheet2, res: "rs:codex2", env: 3, purpose: "review", base: "ss:i3", reviews: { agent: "ag:c3", target: impl(3), key: KEY.codex } });
     r.dispatch("ag:codex2");

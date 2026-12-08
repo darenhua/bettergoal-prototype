@@ -4,12 +4,16 @@
 
 import type { DagArtifact, Ref, SheetId, State, Subject, } from "../contract/index.js";
 import {
-  ACTIVE, ALL_ON, aggregate, artifactSubject, citesIndependentEvidence, completedWork, currentDags, dagAggregateAccepts, depHolds, entries, isValidAccepted,
-  latestDag, latestDagAccepted, latestSheetRef, nodeSubject, rootDagId, sheetAt, sheetOf, subjectKey, validityEdges,
+  ACTIVE, ALL_ON, acceptsNaming, aggregate, artifactSubject, citesIndependentEvidence, completedWork, currentDags, dagAggregateAccepts, depHolds, entries, integrableWork,
+  isValidAccepted, latestDag, latestDagAccepted, latestSheetRef, nodeSubject, rootDagId, sheetAt, sheetOf, slotResults, subjectKey, validityEdges,
 } from "./model.js";
 import type { HaltReason } from "../contract/index.js";
 
-/** `verify`: (node of a current revision, required deterministic slot) with completed work and no judgment on the slot yet. */
+/**
+ * `verify`: (node of a current revision, required deterministic slot) with completed work the slot's judgments do not cover (§8.4).
+ * A node that writes a workspace is judged per attempt (D094): only an integrable attempt counts, and a judgment covers it by naming it.
+ * Any other node is covered by any judgment on the slot.
+ */
 export function verifyRows(s: State): { id: string; node: Subject; slot: string; contract: Ref<SheetId> }[] {
   const out: { id: string; node: Subject; slot: string; contract: Ref<SheetId> }[] = [];
   for (const d of currentDags(s)) {
@@ -17,11 +21,14 @@ export function verifyRows(s: State): { id: string; node: Subject; slot: string;
       const subj = nodeSubject({ id: d.id, v: d.v }, n.id);
       const k = subjectKey(subj);
       const c = latestSheetRef(s, n.results);
-      if (completedWork(s, k, c).length === 0) continue;
+      const done = completedWork(s, k, c);
+      if (done.length === 0) continue;
+      const perAttempt = n.target.allowedWrites.length > 0;
+      const owed = perAttempt ? integrableWork(s, d, n, c) : done;
       for (const slot of sheetAt(s, c)?.content.slots ?? []) {
         if (!slot.required || slot.kind !== "deterministic") continue;
-        const judged = Object.values(s.judgments).some((j) => subjectKey(j.subject) === k && j.contract.id === c.id && j.contract.v === c.v && j.slot === slot.id);
-        if (!judged) out.push({ id: `cand:verify:${k}/${slot.id}`, node: subj, slot: slot.id, contract: c });
+        const covers = (attempt: string): boolean => Object.values(s.judgments).some((j) => subjectKey(j.subject) === k && j.contract.id === c.id && j.contract.v === c.v && j.slot === slot.id && (!perAttempt || j.attempt === attempt));
+        if (owed.some((t) => !covers(t.id))) out.push({ id: `cand:verify:${k}/${slot.id}`, node: subj, slot: slot.id, contract: c });
       }
     }
   }
@@ -50,15 +57,7 @@ export function haltFrontier(s: State): string[] {
       const c = latestSheetRef(s, n.results);
       if (!ready(s, subj, c)) continue;
       if (n.childDag !== undefined && !latestDagAccepted(s, n.childDag)) continue;
-      if (n.target.allowedWrites.length > 0) {
-        const ws = s.artifacts.workspace[d.content.workspace];
-        const head = ws?.[ws.length - 1]?.content.head;
-        const fresh = completedWork(s, subjectKey(subj), c).some((t) => {
-          const cand = t.candidateSnapshot ? s.snapshots[t.candidateSnapshot] : undefined;
-          return cand !== undefined && cand.parent === head && s.agents[t.agent]?.epoch === t.epoch && cand.writeSet.every((w) => n.target.allowedWrites.includes(w));
-        });
-        if (!fresh) continue;
-      }
+      if (n.target.allowedWrites.length > 0 && !integrableWork(s, d, n, c).some((t) => acceptsNaming(slotResults(s, subj, c, ALL_ON), t.id))) continue;
       out.push(`cand:integrate:${subjectKey(subj)}`);
     }
   }

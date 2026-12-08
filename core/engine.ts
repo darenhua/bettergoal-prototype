@@ -74,7 +74,7 @@ function precheck(c: Ctx): RejectionReason | undefined {
   if (e.actor.kind === "agent") {
     const a = s.agents[e.actor.agent];
     if (!a) return "unknown_ref";
-    if (!isActive(a)) return "agent_not_active";
+    if (on("sender-running") ? a.status !== "running" : !isActive(a)) return "agent_not_active"; // D095: only a running actor does work
     if (on("role-authority") && !roleAllowed(e.kind, a.role)) return "role_not_permitted";
     if (on("epoch-check") && e.kind !== "submitReturn" && e.actor.epoch < a.epoch) return "stale_epoch";
   }

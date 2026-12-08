@@ -133,7 +133,7 @@ export const s01Witness = [
       judgment: {
         id: "j:spike-test", subject: { kind: "node", dag: { id: "dag:root", v: 2 }, node: "n:spike" }, contract: { id: "sheet:spike", v: 1 },
         slot: "slot:test", assessor: { kind: "external", source: "test-runner", id: "vitest" }, assessorKey: KEY.vitest, qualification: "q:vitest",
-        verdict: "accept", evidence: [{ id: "art:spike-log", v: 1 }], findings: [], reason: "tok:both-mockups-render",
+        verdict: "accept", evidence: [{ id: "art:spike-log", v: 1 }], findings: [], reason: "tok:both-mockups-render", attempt: "at:spike",
       },
     },
   },

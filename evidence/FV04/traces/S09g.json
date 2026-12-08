@@ -13,7 +13,7 @@
  ],
  "reached": true,
  "finalHalt": "root_accepted",
- "finalStateSha256": "bdd13b34e47ccad21638f336077781def69215334ab839589644e02c8e702619",
+ "finalStateSha256": "0f4b665f08cab4d48f2d4bd4fad147b52e43fbc0ecaebf8ac896c233c225cf40",
  "events": 23,
  "marks": {
   "spawnX": 2,
@@ -949,7 +949,8 @@
        }
       ],
       "findings": [],
-      "reason": "tok:test"
+      "reason": "tok:test",
+      "attempt": "at:x"
      }
     }
    },
@@ -1087,7 +1088,8 @@
         }
        ],
        "findings": [],
-       "reason": "tok:review"
+       "reason": "tok:review",
+       "attempt": "at:x"
       }
      ]
     }

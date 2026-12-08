@@ -142,17 +142,21 @@ export function runDriver(step: Step, opts: DriverOptions): RunResult {
       case "wake": { const a = agent(fx.agent); if (a !== undefined && a.status === "waiting") send("dispatch", { kind: "controller" }, { agent: a.id }); return; }
       case "cancelActor": {
         const a = agent(fx.agent);
-        if (a !== undefined && (a.status === "running" || a.status === "waiting") && !rng.chance(hang)) {
+        if (a !== undefined && a.status === "running" && !rng.chance(hang)) {
           const r = res(a.reservation);
           send("submitReturn", { kind: "agent", agent: a.id, epoch: a.epoch }, { reservation: a.reservation, attempt: fresh("at"), outcome: "cancelled", outputRefs: [], observations: [], artifacts: [], actual: Math.min(r?.held ?? 0, 1), judgments: [] });
         }
+        // v3.4 (D095): a waiting actor authors nothing, and its deadline may have passed, so it cannot be dispatched to return; the shell fails its reservation
+        else if (a !== undefined && a.status === "waiting" && !rng.chance(hang)) send("fail", { kind: "controller" }, { reservation: a.reservation, failure: "timeout" });
         return;
       }
       case "runVerifier": {
         const verdict = rng.chance(opts.verifierRejectRate ?? 0.1) ? "reject" : "accept";
         const sheetV = fx.contract;
         const ev = Object.values(state.attempts).filter((x) => x.node.node === (fx.subject.kind === "node" ? fx.subject.node : "") && x.outcome === "completed").flatMap((x) => x.outputRefs);
-        const j: Judgment = testJudgment(fresh("j"), fx.subject, sheetV, fx.slot, verdict, ev.slice(0, 1));
+        // the test run judges the node's current candidate: its latest completed work attempt under this contract (v3.4, D094)
+        const cand = Object.values(state.attempts).filter((x) => fx.subject.kind === "node" && x.node.node === fx.subject.node && x.node.dag.id === fx.subject.dag.id && x.contract.id === sheetV.id && x.contract.v === sheetV.v && x.outcome === "completed" && x.disposition === "work" && state.reservations[x.reservation]?.purpose === "work").at(-1);
+        const j: Judgment = testJudgment(fresh("j"), fx.subject, sheetV, fx.slot, verdict, ev.slice(0, 1), cand?.id);
         send("recordJudgment", verifierActor, { judgment: j });
         return;
       }

@@ -38,14 +38,15 @@ Labels:
 
 | Item | Source | Status |
 |---|---|---|
-| S05: run the causal path falsify, extract, reuse through committed artifact outputs. Report whether extraction stalls because no frontier row asks for a judgment on an `other` artifact | r3 B1, contract v3 §6.1, §18 | Open |
-| S05: an artifact that depends on an artifact with no sheet, such as an orchestrator's assumption, can never be accepted. Report whether this blocks reuse | contract v3 §6.1 | Open |
-| S06: measure the re-verification cost (no acceptance carry-over, no revalidation event) | A13 | Open |
-| S06/S07: after a rejecting commit or `contract_superseded` staleness, only a new artifact version or a replan re-accepts. Measure how often that forces a replan | D035, A15 | Open |
-| S07: a node goes stale by revocation while its DAG aggregate stays accepted | contract §18, r3 §18 table | Open |
-| S08: restate the expected outcome under A14 (stale return accepted as an observation) | A14, r3 §18 table | Open |
-| S09: count budget halts that interrupt active work (`budget_exhausted` holds with 91 units free and two active orchestrators holding nothing) | r3 N7 (`probe-r3.mts` P6) | Open |
-| S09: count runs that stall on a question-less `requestReview` | contract §18, A27 | Open |
+| S05: run the causal path falsify, extract, reuse through committed artifact outputs. Report whether extraction stalls because no frontier row asks for a judgment on an `other` artifact | r3 B1, contract v3 §6.1, §18 | Closed (FV04). `evidence/FV04/scenarios/S05.md` key path and measures: extraction stalls until an unprompted verifier judgment on the artifact exists, then `extract` is listed; results-sheet §5 row 1 |
+| S05: an artifact that depends on an artifact with no sheet, such as an orchestrator's assumption, can never be accepted. Report whether this blocks reuse | contract v3 §6.1 | Closed (FV04). `evidence/FV04/scenarios/S05.md`: an unlisted orchestrator output cannot be committed (`malformed_payload`) and an Idea cannot reuse it (`stale_dependency`); results-sheet §5 row 2 |
+| S06: measure the re-verification cost (no acceptance carry-over, no revalidation event) | A13 | Closed (FV04). `evidence/FV04/scenarios/S06.md` measures: pass 2 costs the same 12 events, 14 fuel and 12 compute as pass 1; results-sheet §5 row 5 |
+| S06/S07: after a rejecting commit or `contract_superseded` staleness, only a new artifact version or a replan re-accepts. Measure how often that forces a replan | D035, A15 | Closed (FV04). `evidence/FV04/scenarios/S06.md` (S06, S06b) and `S07.md`: after a recorded rejection a node re-accepts only through a replan; results-sheet §5 row 6 |
+| S07: a node goes stale by revocation while its DAG aggregate stays accepted | contract §18, r3 §18 table | Closed (FV04). `evidence/FV04/scenarios/S07.md`: exactly the subjects whose basis lists `q:codex` went stale, `n:doc` was unaffected, the DAG aggregate stayed accepted (D088); results-sheet §5 row 7 |
+| S08: restate the expected outcome under A14 (stale return accepted as an observation) | A14, r3 §18 table | Closed (FV04). `evidence/FV04/scenarios/S08.md` restates it: a late completed return under an old epoch is an `observation` and cannot integrate; results-sheet §5 row 8 |
+| S09: count budget halts that interrupt active work (`budget_exhausted` holds with 91 units free and two active orchestrators holding nothing) | r3 N7 (`probe-r3.mts` P6) | Closed (FV04). `evidence/FV04/scenarios/S09.md` variant b: 3 of 3 legal `budget_exhausted` halts probed had active work (D090); results-sheet §5 row 9 |
+| S09: count runs that stall on a question-less `requestReview` | contract §18, A27 | Closed (FV04). `evidence/FV04/scenarios/S09.md` variants c and h: one run is stalled by it alone (S09h) and S09c shows it also blocks the quiet halts; results-sheet §5 row 10 |
+| D058: the `no-self-acceptance` mutant survives every state predicate (I05.3 derives a node's author only through `basis.integration`, so it cannot see self-acceptance of a node accepted by `commit`) | contract §18, `evidence/defects.md` D058 | Deferred to FV07. No FV04 scenario reaches it naturally (no agent assessor authors an artifact or an integrated node); results-sheet §5 last row |
 
 ## FV05 (property tests)
 
@@ -76,8 +77,8 @@ From "Additions to the carry-forward list" in `evidence/gates/G0-review-r4.md`, 
 | FV02 | `isLegal(integrate)` must equal membership in `haltFrontier` on N-B and N-C. Under v3.1 both are illegal (`stale_contract`) and absent from the frontier | r4 B1 (D039) | v3.1 text; I06.T1 predicate |
 | FV03 | The `commit` and `integrate` precondition orders stay distinct in general, but since v3.1 both check "not invalid, not already valid accepted" before currency, so the same invalid node gets `invalid_lifecycle` from both. Do not share one helper unless it keeps each row's full order | r4 N3 (D042) | v3.1 text |
 | FV03 | Generate the sheet-refine-after-work path (N-B, N-C) as a frontier and halt case: empty frontier, `blocked_on_human` holds, `integrate` rejected `stale_contract` | r4 B1 (D039) | v3.1 text; `haltFrontier` covers it |
-| FV04 | S04: when a sheet is strengthened after a workspace node's work completed, the expected outcome is a replan (a new spawn pins `node.contract`), not an `integrate` with the old attempt | r4 B1 (D039), contract §4, §6, A15 | Open |
-| FV04 | S05: report artifacts made uncommittable by an orchestrator `refine` of an executor's output | r4 N1 (D040), contract §6.1 | Open |
+| FV04 | S04: when a sheet is strengthened after a workspace node's work completed, the expected outcome is a replan (a new spawn pins `node.contract`), not an `integrate` with the old attempt | r4 B1 (D039), contract §4, §6, A15 | Closed (FV04). `evidence/FV04/scenarios/S04.md`: the spawn on v2 is `stale_contract`, the spawn on v1 produces an attempt that can never integrate, and 2 replans were needed; results-sheet §5 row 4 |
+| FV04 | S05: report artifacts made uncommittable by an orchestrator `refine` of an executor's output | r4 N1 (D040), contract §6.1 | Closed (FV04). `evidence/FV04/scenarios/S05.md`: the new version has no sheet and the old one is `stale_version` (D040); results-sheet §5 row 3 |
 | FV07 | The `stale-commit-recheck` mutant must be killed on an `integrate` whose attempt is under an old contract version (I06.T1) | r4 B1 (D039) | v3.1 predicate; mutant run is open |
 
 ## Additions from G0 round 5 (independent review of the v3.1 diff)
@@ -87,7 +88,21 @@ From `evidence/gates/G0-review-r5.md` (verdict PASS). None of these blocks G0.
 | Phase | Item | Source | Status |
 |---|---|---|---|
 | Contract | Correct the trigger of the v3.1 replan rule. In §4, §6, A15, §18 and the D039 changelog row, replace "once a workspace-writing node's work has completed" with "once a workspace-writing node's sheet is refined", and drop "steering reaches only an active actor". `node.contract` is pinned in the DAG revision, `requestSpawn` pins it, `refine` cancels superseded actors, and no event changes an actor's contract | r5 F1 | Open (text) |
-| FV04 | S04: expect a replan after any strengthening of a workspace node's sheet, including one made before work starts. Count spawns made between the refine and the replan, because their attempts can never integrate | r5 F1 | Open |
+| FV04 | S04: expect a replan after any strengthening of a workspace node's sheet, including one made before work starts. Count spawns made between the refine and the replan, because their attempts can never integrate | r5 F1 | Closed with one disclosed gap (FV04). `evidence/FV04/scenarios/S04.md` counts 1 spawn between the refine and the replan (`spawnStalePin`) and `S08.md` shows `spawnUnderNewContract`. The literal case "refine before any work starts" is not scripted: S04 refines after work and S08 refines with work in flight; the mechanism is the same (G1 review non-blocking 5) |
 | FV05 | Property or clause: an agent spawned in a DAG revision has `assignment.contract = node.contract`. No predicate checks it today (r5 V1b is clean), and since v3.1 it decides whether a refined workspace node can integrate | r5 F2 | Open |
 | FV03 | Generate a `requestSpawn` whose assignment contract is not `node.contract` (expected `stale_contract`) | r5 F2 | Open |
 | FV05 | I06.T1 `integrate`: add conjuncts for attempt `completed`, attempt for the payload's node, and reservation purpose `work`, which the row or `haltFrontier`'s `workAttempts` require. Each needs a violating example | r5 F3 | Open |
+
+## Additions from G1 round 1 (contract v3.4, D094 to D096)
+
+From `evidence/gates/G1-review.md` and the coordinator's decisions in `evidence/coordination-log.md`. The rows above stay as written. FV05 and FV06 read this before they model I10, I03 and I13.
+
+| Phase | Item | Source | Status |
+|---|---|---|---|
+| FV05 | Properties: an integrated node's basis names the integrated attempt for every required slot (I10.6); an accepted agent-authored event had a running sender (I03.T2); a DAG's independent evidence is a produced workspace version of its plan (I13.4, narrowed). Each has a violating example and a guard (`attempt-judged`, `sender-running`, `evidence-produced`) | D094, D095, D096 | v3.4 predicate; properties open |
+| FV05 | Property: a quiet halt (`no_legal_action`, `blocked_on_human`) never leaves a node that writes a workspace with an integrable completed attempt that no judgment on a required deterministic slot names (the `verify` row). The `runVerifier` effect names no attempt and any judgment on its triple drains it, so the row, not the token, carries this | D094, contract §8.4 "Covered", §10 | v3.4 text and predicate; property open |
+| FV06 | The TLA model of workers must follow rule 7 as written in v3.4: only a `running` actor authors an agent event, so a waiting or queued actor leaves through `dispatch` or the controller's `fail`. The FV01 lifecycle chart is unchanged and predates this | D095, contract §15 | v3.4 text |
+| FV06 | Model an `integrate` of attempt `a` as needing, for every required slot, an accept that names `a`; a veto (`reject`, `uncertain`) stays contract-wide. Do not model a verdict keyed by (node, contract, slot) alone | D094 | v3.4 text |
+| FV07 | Mutants for the three new guards, each killed by the predicate that names it: `attempt-judged` (I10.6), `sender-running` (I03.T2), `evidence-produced` (I13.4) | D094 to D096 | v3.4 guards; mutant runs open |
+| FV09 | Thesis questions that stay open: D078 and D088 (a root acceptance does not say its plan's nodes were accepted; v3.4 needs one produced workspace version of the plan, not all of them), and the residual of D096 (a single human accept citing a version produced by one integrated node closes a world whose other nodes failed; S06c exhibits it) | D078, D088, D096 | Open; S06c |
+| FV09 | A veto names an attempt but stands for the contract version, so a rebased candidate after a `reject` needs a strengthened contract and a replan | D094, contract §18 | Open |

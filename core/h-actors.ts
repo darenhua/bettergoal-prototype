@@ -110,7 +110,7 @@ export function yieldTurn(c: Ctx<EventOf<"yield">>): R {
   const a = c.sender!;
   const activeChild = a.children.some((k) => isActive(c.s.agents[k]));
   const pending = (c.s.mailboxes[a.id] ?? []).some((m) => !m.delivered);
-  if (a.status !== "running" || !(activeChild || pending)) return "invalid_lifecycle";
+  if (!(activeChild || pending)) return "invalid_lifecycle"; // the sender is running by rule 7 (D095)
   patchAgent(c, a.id, { status: "waiting" });
   if (c.on("slot-release")) releaseSlot(c, a.id);
   return undefined;
@@ -190,8 +190,6 @@ export function ackSteering(c: Ctx<EventOf<"ackSteering">>): R {
   const box = c.s.mailboxes[sender.id] ?? [];
   const m = box.find((x) => x.id === c.e.payload.message);
   if (!m || m.kind !== "steer" || m.delivered) return "invalid_lifecycle";
-  // D064: an ack that leaves a waiting sender with nothing to wait for would break I12.4
-  if (sender.status === "waiting" && !sender.children.some((k) => isActive(c.s.agents[k])) && !box.some((x) => !x.delivered && x.id !== m.id)) return "invalid_lifecycle";
   c.d.mailboxes = put(c.d.mailboxes, sender.id, box.map((x) => (x.id === m.id ? { ...x, delivered: true } : x)));
   return undefined;
 }

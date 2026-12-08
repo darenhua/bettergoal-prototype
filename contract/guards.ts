@@ -49,6 +49,10 @@ export const GUARD_IDS = [
   "assessor-stamp", // a judgment's assessor and key are the sender's: verifier key, root human key, reviewer spawn-fixed key
   // contract v3 (G0 round 3)
   "sheet-scope", // commit, integrate and recordJudgment use the subject's own sheet (sheetOf, contract §6.1); no sheet → malformed
+  // contract v3.4 (G1 round 1)
+  "attempt-judged", // integrate needs an applicable accept naming the integrated attempt on every required slot (D094)
+  "sender-running", // only a running actor authors an agent event; queued and waiting actors do no work (D095)
+  "evidence-produced", // a DAG's independent evidence is a produced workspace version of its plan, not any version no node listed (D096)
 ] as const;
 
 export type GuardId = (typeof GUARD_IDS)[number];
@@ -92,6 +96,9 @@ export const GUARD_INVARIANTS = {
   "falsify-authority": ["I07"],
   "assessor-stamp": ["I04", "I05"],
   "sheet-scope": ["I04", "I06"],
+  "attempt-judged": ["I10", "I04"],
+  "sender-running": ["I03", "I12"],
+  "evidence-produced": ["I13"],
 } as const satisfies { readonly [G in GuardId]: readonly InvariantId[] };
 
 /** Guards whose disabled form substitutes a named faulty branch rather than skipping a check. */
@@ -103,6 +110,8 @@ export const SUBSTITUTIONS = {
   invalidation: "falsify/revoke leaves dependent acceptances untouched",
   "slot-release": "a waiting agent keeps its worker slot",
   "child-integration": "a child return auto-accepts the parent node",
+  "evidence-produced": "a DAG's evidence is any workspace or other-artifact version no node attempt listed as an output (the v3.3 rule)",
+  "sender-running": "a queued or waiting actor may author agent events (the v3.3 rule)",
 } as const satisfies { readonly [G in GuardId]?: string };
 
 /**
@@ -120,8 +129,8 @@ export const REQUIRED_MUTANTS = {
   I07: { mutant: "Treat successful spike as hypothesis acceptance / ignore revocation", guards: ["falsify-separation", "invalidation"] },
   I08: { mutant: "Overwrite earlier judgment or process duplicate", guards: ["append-only", "idempotent-event"] },
   I09: { mutant: "Double spend/refund, subtract parallel wall-time twice", guards: ["budget-escrow", "settle-once", "review-reserve", "deadline-inherit"] },
-  I10: { mutant: "Publish candidate against changed base", guards: ["integration-base", "write-set"] },
+  I10: { mutant: "Publish candidate against changed base, or integrate a candidate no judgment names", guards: ["integration-base", "write-set", "attempt-judged"] },
   I11: { mutant: "Zero-cost meta-cycle or unlimited retry", guards: ["fuel", "retry-bound", "halt-terminal", "honest-halt"] },
-  I12: { mutant: "Retain worker slot while waiting or auto-accept child return", guards: ["slot-release", "child-integration", "obsolete-cancel"] },
-  I13: { mutant: "Aggregate by count, omit planned sheet or link wrong snapshot", guards: ["aggregate-independent", "review-queue", "evidence-link"] },
+  I12: { mutant: "Retain worker slot while waiting, work without a slot, or auto-accept child return", guards: ["slot-release", "child-integration", "obsolete-cancel", "sender-running"] },
+  I13: { mutant: "Aggregate by count, omit planned sheet or link wrong snapshot, or accept the seed head as evidence", guards: ["aggregate-independent", "review-queue", "evidence-link", "evidence-produced"] },
 } as const satisfies { readonly [I in InvariantId]: { readonly mutant: string; readonly guards: readonly GuardId[] } };

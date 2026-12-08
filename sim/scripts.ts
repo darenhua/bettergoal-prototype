@@ -49,13 +49,13 @@ export function happyPath(seed: number): Script {
       actual: 12, judgments: [],
     },
   });
-  b.push("verify", { kind: "recordJudgment", actor: verifierActor, payload: { judgment: testJudgment("j:test", implNode, implContract, "slot:test", "accept", [notes]) } });
+  b.push("verify", { kind: "recordJudgment", actor: verifierActor, payload: { judgment: testJudgment("j:test", implNode, implContract, "slot:test", "accept", [notes], "at:claude") } });
   b.push("spawnCodex", {
     kind: "requestSpawn", actor: neon(),
     payload: { child: "ag:codex", role: "reviewer", assignment: assignImpl, reviews: { agent: "ag:claude", target: implNode, key: KEY.codex }, reservation: "rs:codex", purpose: "review", envelope: 4, deadline: D, inputRefs: [notes], baseSnapshot: "ss:impl" },
   });
   b.push("dispatchCodex", { kind: "dispatch", actor: ctl, payload: { agent: "ag:codex" } });
-  const review: Judgment = { id: "j:review", subject: implNode, contract: implContract, slot: "slot:review", assessor: { kind: "agent", agent: "ag:codex" }, assessorKey: KEY.codex, qualification: "q:codex", verdict: "accept", evidence: [notes], findings: [], reason: "tok:review" };
+  const review: Judgment = { id: "j:review", subject: implNode, contract: implContract, slot: "slot:review", assessor: { kind: "agent", agent: "ag:codex" }, assessorKey: KEY.codex, qualification: "q:codex", verdict: "accept", evidence: [notes], findings: [], reason: "tok:review", attempt: "at:claude" };
   b.push("returnCodex", { kind: "submitReturn", actor: codex(), payload: { reservation: "rs:codex", attempt: "at:codex", outcome: "completed", outputRefs: [], observations: [], artifacts: [], actual: 2, judgments: [review] } });
   b.push("settleCodex", { kind: "settle", actor: ctl, payload: { reservation: "rs:codex" } });
   b.push("settleClaude", { kind: "settle", actor: ctl, payload: { reservation: "rs:claude" } });

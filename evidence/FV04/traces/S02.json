@@ -8,7 +8,7 @@
  "required": [],
  "reached": true,
  "finalHalt": "root_accepted",
- "finalStateSha256": "7e0bee81e508c454d09f6eec82da5c952ebde29c06a0dac712dc0aa6e07fafac",
+ "finalStateSha256": "768b242a885862cbac4eafbd3ce11df7b7cefbcc2e8bb8209746b218e14d886d",
  "events": 13,
  "marks": {
   "dispatchNeon": 1,
@@ -711,7 +711,8 @@
        }
       ],
       "findings": [],
-      "reason": "tok:test"
+      "reason": "tok:test",
+      "attempt": "at:claude"
      }
     }
    },

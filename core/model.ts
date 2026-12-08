@@ -265,10 +265,49 @@ export function unresolvedReason(results: readonly SlotResult[]): "missing_requi
   return "missing_required_slot";
 }
 
-/** Some judgment cites a workspace or other-artifact version that no attempt on the DAG produced (I13.4). */
-export function citesIndependentEvidence(s: State, dag: DagArtifact, jids: readonly JudgmentId[]): boolean {
-  const produced = new Set(Object.values(s.attempts).filter((t) => t.node.dag.id === dag.id).flatMap((t) => [...t.outputRefs, ...t.observations].map((r) => `${r.id}@${r.v}`)));
-  return jids.some((jid) => (s.judgments[jid]?.evidence ?? []).some((r) => (r.id.startsWith("ws:") || r.id.startsWith("art:")) && !produced.has(`${r.id}@${r.v}`)));
+/** The logical DAGs `dag` delegates to: its nodes' `childDag`s, and theirs through every revision, transitively (D096). */
+function delegatedTo(s: State, dag: DagArtifact): ReadonlySet<DagId> {
+  const reach = (id: DagId, seen: Set<DagId>): Set<DagId> => {
+    if (seen.has(id)) return seen;
+    seen.add(id);
+    for (const rev of s.artifacts.dag[id] ?? []) for (const n of rev.content.nodes) if (n.childDag !== undefined) reach(n.childDag, seen);
+    return seen;
+  };
+  const seen = new Set<DagId>([dag.id]);
+  for (const n of dag.content.nodes) if (n.childDag !== undefined) reach(n.childDag, seen);
+  seen.delete(dag.id);
+  return seen;
+}
+
+/**
+ * I13.4 (v3.4, D096): some judgment cites version k >= 2 of a Workspace that an integration produced for a node of `dag` itself
+ * or of a DAG it delegates to. With `narrow` false (guard `evidence-produced` disabled) the v3.3 rule: any workspace or
+ * other-artifact version that no attempt on the DAG listed as an output.
+ */
+export function citesIndependentEvidence(s: State, dag: DagArtifact, jids: readonly JudgmentId[], narrow = true): boolean {
+  const cited = (jid: JudgmentId): readonly Ref[] => s.judgments[jid]?.evidence ?? [];
+  if (!narrow) {
+    const listed = new Set(Object.values(s.attempts).filter((t) => t.node.dag.id === dag.id).flatMap((t) => [...t.outputRefs, ...t.observations].map((r) => `${r.id}@${r.v}`)));
+    return jids.some((jid) => cited(jid).some((r) => (r.id.startsWith("ws:") || r.id.startsWith("art:")) && !listed.has(`${r.id}@${r.v}`)));
+  }
+  const below = delegatedTo(s, dag);
+  return jids.some((jid) => cited(jid).some((r) => Object.values(s.integrations).some((g) =>
+    g.workspace === r.id && g.resultVersion === r.v && (below.has(g.node.dag.id) || (g.node.dag.id === dag.id && g.node.dag.v === dag.v)))));
+}
+
+/** Completed work attempts of a node that `integrate` can still take on the attempt's own account: current epoch, based on the head, writes allowed. */
+export function integrableWork(s: State, dag: DagArtifact, n: DagNode, c: Ref<SheetId>): Attempt[] {
+  const ws = s.artifacts.workspace[dag.content.workspace];
+  const head = ws?.[ws.length - 1]?.content.head;
+  return completedWork(s, subjectKey(nodeSubject({ id: dag.id, v: dag.v }, n.id)), c).filter((t) => {
+    const cand = t.candidateSnapshot ? s.snapshots[t.candidateSnapshot] : undefined;
+    return cand !== undefined && cand.parent === head && s.agents[t.agent]?.epoch === t.epoch && cand.writeSet.every((w) => n.target.allowedWrites.includes(w));
+  });
+}
+
+/** Every required slot has an applicable accept that names `attempt` (D094): what `integrate` of that attempt needs on top of an `accept` aggregate. */
+export function acceptsNaming(results: readonly SlotResult[], attempt: string): boolean {
+  return results.length > 0 && results.every((r) => r.accepts.some((j) => j.attempt === attempt));
 }
 
 /** Applicable accepts on a required slot of the DAG's aggregate sheet (for the independent-evidence rule). */

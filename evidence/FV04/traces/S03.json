@@ -21,7 +21,7 @@
  ],
  "reached": true,
  "finalHalt": "root_accepted",
- "finalStateSha256": "690e3b249982a0c1242d68a94d4cd93ebb5203ab7388268d0f56ca7c65aec953",
+ "finalStateSha256": "9591a7fed3e9dc495bd7758f6a14e96bc846557704c60e1ee80e3eb45a9655bb",
  "events": 41,
  "marks": {
   "dispatchNeon": 1,
@@ -1505,7 +1505,8 @@
        }
       ],
       "findings": [],
-      "reason": "tok:test"
+      "reason": "tok:test",
+      "attempt": "at:claude"
      }
     }
    },
@@ -1659,7 +1660,8 @@
         }
        ],
        "findings": [],
-       "reason": "tok:review"
+       "reason": "tok:review",
+       "attempt": "at:claude"
       }
      ]
     }
@@ -1907,7 +1909,8 @@
        }
       ],
       "findings": [],
-      "reason": "tok:test"
+      "reason": "tok:test",
+      "attempt": "at:neon2"
      }
     }
    },
