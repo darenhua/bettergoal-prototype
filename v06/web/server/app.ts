@@ -2,10 +2,12 @@ import { Hono } from 'hono';
 import { beatRecords, choiceAt, frameRecords, staticVm } from './replay-source';
 import { shell } from './shell';
 import { copy } from './copy';
+import { aboutPage } from './about';
 
 const app = new Hono();
 
 app.get('/', (c) => c.html(shell(staticVm, copy)));
+app.get('/about', (c) => c.html(aboutPage(copy, staticVm.product.name)));
 
 // Everything that does not change during a run: tree, labels, workbench, lineages, prototypes, plans, agents.
 app.get('/api/vm', (c) => c.json(staticVm));

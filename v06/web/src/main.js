@@ -10,6 +10,7 @@ import { createMat } from './mat.js';
 import { createAgents } from './agents.js';
 import { createConcepts } from './concepts.js';
 import { createChrome } from './chrome.js';
+import { watchCursor } from './eyes.js';
 import { createChoice } from './choice.js';
 import { flashEl, flashRows } from './flash.js';
 import { shapeSvg } from './shapes.js';
@@ -202,6 +203,7 @@ async function boot() {
   $('promptForm').addEventListener('submit', (e) => { e.preventDefault(); send(); });
   $('send').disabled = false; // the button stays disabled until the view-model has loaded
   $('prompt').focus();
+  watchCursor();
 
   // the clock: one animation frame drives the player
   const loop = (now) => { player.tick(now); requestAnimationFrame(loop); };

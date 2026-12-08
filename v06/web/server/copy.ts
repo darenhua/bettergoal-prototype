@@ -7,6 +7,8 @@ export const copy = {
     canvas: 'Frontier tree: color is status, shape is kind, size is weight',
     scrub: 'Chapter scrubber', speed: 'Speed', transport: 'Playback',
   },
+  about: { back: '← better-goal', onPage: 'on this page' },
+  link: { thesis: 'read better-goal thesis', thesisNav: 'thesis' },
   keys: { space: 'SPACE', esc: 'ESC' },
   glyph: { play: '▶', pause: '❚❚', replay: '↻', close: '×', legend: '?', ret: '↵', prompt: '>' },
   tip: {

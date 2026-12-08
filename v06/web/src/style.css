@@ -275,3 +275,36 @@ button, a, .prompt, .scrub { transition: color var(--dur) var(--ease-out), backg
   * { transition-duration: 0ms !important; }
 }
 .prompt .cmd { white-space: normal; overflow-wrap: anywhere; }
+
+/* ---------------------------------------------------------------- thesis link, eyes, header link */
+a { color: inherit; text-decoration: none; }
+.thesis { position: relative; margin: 48px 0 48px 48px; }
+.btn { display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border: 1px solid var(--line); font: 400 13px/20px var(--sans); color: var(--ink); background: var(--bg); position: relative; z-index: 1; white-space: nowrap; }
+.btn:hover { border-color: var(--ink-3); }
+.eye { position: absolute; display: block; pointer-events: none; }
+.eye .iris { transform: translate(calc(var(--dx, 0) * 1px), calc(var(--dy, 0) * 1px)); }
+.eye-1 { left: -44px; top: -32px; transform: rotate(-20deg); }
+.eye-2 { right: -40px; top: -36px; transform: rotate(18deg); }
+.eye-3 { left: 24px; bottom: -44px; transform: rotate(25deg); }
+.eye-4 { right: 16px; bottom: -40px; transform: rotate(-8deg); }
+.thesis-link { margin-left: 4px; } .thesis-link:hover { color: var(--ink); }
+
+/* ---------------------------------------------------------------- article (/about) */
+.article { display: grid; grid-template-columns: 220px minmax(0, 64ch); gap: 48px; justify-content: center; padding: 48px 20px 64px; }
+.rail { position: sticky; top: 48px; align-self: start; display: flex; flex-direction: column; gap: 8px; }
+.rail .back { font: 400 13px/20px var(--sans); color: var(--ink-3); margin-bottom: 16px; } .rail .back:hover { color: var(--ink); }
+.rail ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.rail li a { display: block; padding: 4px 0; font: 400 13px/20px var(--sans); color: var(--ink-3); } .rail li a:hover { color: var(--ink); }
+.prose { font: 400 15px/24px var(--sans); color: var(--ink); }
+.prose h1 { margin: 0 0 12px; font: 500 28px/34px var(--sans); }
+.prose .lead { margin: 0 0 24px; font-style: italic; color: var(--ink-2); }
+.prose h2 { margin: 48px 0 12px; font: 500 20px/26px var(--sans); scroll-margin-top: 48px; }
+.prose p, .prose ul { margin: 0 0 12px; } .prose ul { padding-left: 20px; } .prose li { margin-bottom: 4px; }
+.prose code { font: 400 13px/20px var(--mono); padding: 0 4px; background: var(--bg-raised); border: 1px solid var(--line-soft); }
+.viz { margin: 0; min-height: 0; }
+@media (max-width: 899px) {
+  .article { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-top: 24px; }
+  .rail { position: static; }
+  .rail ol { display: none; } .rail > .lbl { display: none; }
+  .rail .back { margin-bottom: 0; }
+}

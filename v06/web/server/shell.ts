@@ -32,7 +32,25 @@ function mascot(px: number, fill = 'var(--tile)'): string {
   const rects = MASCOT.flatMap((row, y) => [...row.matchAll(/#+/g)].map((m) => `<rect x="${m.index}" y="${y}" width="${m[0].length}" height="1"/>`));
   return `<svg class="mascot" width="${px}" height="${px}" viewBox="0 0 16 16" fill="${fill}" shape-rendering="crispEdges" aria-hidden="true">${rects.join('')}</svg>`;
 }
-const favicon = `data:image/svg+xml,${encodeURIComponent(mascot(16, '#B9D9EB').replace('class="mascot" ', 'xmlns="http://www.w3.org/2000/svg" '))}`;
+export const favicon = `data:image/svg+xml,${encodeURIComponent(mascot(16, '#B9D9EB').replace('class="mascot" ', 'xmlns="http://www.w3.org/2000/svg" '))}`;
+
+// A 11x9 eyeball, 1-bit: O outline, w white, I iris, P pupil. The iris and pupil sit in one group the client nudges toward the cursor.
+const EYE = [
+  '...OOOOO...',
+  '.OOwwwwwOO.',
+  '.OwwIIIwwO.',
+  'OwwIIPIIwwO',
+  'OwwIPPPIwwO',
+  'OwwIIPIIwwO',
+  '.OwwIIIwwO.',
+  '.OOwwwwwOO.',
+  '...OOOOO...',
+];
+const EYE_FILL = { O: 'var(--ink)', w: 'var(--bg-raised)', I: 'var(--accent)', P: 'var(--ink)' } as const;
+function eye(n: number): string {
+  const rects = (keys: string) => EYE.flatMap((row, y) => [...row.matchAll(/(.)\1*/g)].filter((m) => keys.includes(m[1])).map((m) => `<rect x="${m.index}" y="${y}" width="${m[0].length}" height="1" fill="${EYE_FILL[m[1] as keyof typeof EYE_FILL]}"/>`)).join('');
+  return `<svg class="eye eye-${n}" width="44" height="36" viewBox="0 0 11 9" aria-hidden="true">${rects('Ow')}<g class="iris">${rects('IP')}</g></svg>`;
+}
 
 export function shell(vm: Static, copy: Copy): string {
   const { product, start, chapters, frameCount } = vm;
@@ -50,6 +68,7 @@ export function shell(vm: Static, copy: Copy): string {
 <meta name="description" content="${esc(product.tagline)}">
 <title>${esc(product.name)}</title>
 <link rel="icon" href="${favicon}">
+<link rel="stylesheet" href="/src/style.css">
 <script type="application/json" id="copy">${json}</script>
 <script type="module" src="/src/main.js"></script>
 </head>
@@ -62,12 +81,16 @@ export function shell(vm: Static, copy: Copy): string {
       <div class="prompt" id="prompt" tabindex="0" role="textbox" aria-readonly="true" aria-label="${aria.prompt}"><span class="gt">${glyph.prompt}</span><span class="cmd">${esc(start.prompt)}</span><i class="caret"></i></div>
       <button type="submit" class="send" id="send" aria-label="${aria.send}" disabled><span class="ret"><svg class="ico ico-ret" width="9" height="7" viewBox="0 0 9 7" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="7" y="0" width="1" height="5"/><rect x="2" y="4" width="6" height="1"/><rect x="1" y="3" width="1" height="3"/><rect x="0" y="4" width="1" height="1"/></svg></span></button>
     </form>
+    <div class="thesis">
+      <a class="btn" href="/about">${esc(copy.link.thesis)}</a>
+      ${[1, 2, 3, 4].map((n) => eye(n)).join('')}
+    </div>
   </div>
 </section>
 
 <div id="app" class="app" hidden>
   <header class="nav" id="top">
-    <div class="brand">${mascot(24)}<span class="wordmark-sm"><span class="hash">#</span>${esc(product.name)}</span></div>
+    <div class="brand">${mascot(24)}<span class="wordmark-sm"><span class="hash">#</span>${esc(product.name)}</span><a class="thesis-link lbl" href="/about">${esc(copy.link.thesisNav)}</a></div>
     <div class="transport" role="group" aria-label="${aria.transport}">
       <button type="button" class="play" id="bPlay" title="${esc(tip.play)}" aria-label="${esc(tip.play)}"><span class="lbl">${glyph.play}</span></button>
       <span class="grp speeds" id="speeds" role="group" aria-label="${aria.speed}">${speeds}</span>
