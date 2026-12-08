@@ -1,5 +1,5 @@
 TLC2 Version 2026.12.06.053005 (rev: ee917f6)
-Running breadth-first search Model-Checking with fp 36 and seed -5110078316507384196 with 2 workers on 8 cores with 7013MB heap and 64MB offheap memory [pid: 482721] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Running breadth-first search Model-Checking with fp 40 and seed 6691701464773515587 with 2 workers on 8 cores with 7013MB heap and 64MB offheap memory [pid: 491776] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
 Linting of module TLCExt
 Linting of module Json
 Linting of module _JsonTrace
@@ -34,9 +34,9 @@ Therefore, DOMAIN [st |-> ...] = {"st"} holds true.
 
 
 
-Starting... (2026-12-08 00:46:13)
+Starting... (2026-12-08 00:51:04)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-08 00:46:13.
+Finished computing initial states: 1 distinct state generated at 2026-12-08 00:51:05.
 Error: Invariant I11_2 is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
@@ -165,25 +165,25 @@ State 2: <Spawn("a1") line 112, col 6 to line 121, col 97 of module Reducer>
 /\ reserve = 5
 /\ judg = {}
 
-State 3: <Spawn("a2") line 112, col 6 to line 121, col 97 of module Reducer>
+State 3: <Spawn("a3") line 112, col 6 to line 121, col 97 of module Reducer>
 /\ att = [ a1 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
   a2 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
   a3 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
   neon |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0] ]
 /\ ag = [ a1 |-> [ep |-> 0, st |-> "queued", cr |-> FALSE],
-  a2 |-> [ep |-> 0, st |-> "queued", cr |-> FALSE],
-  a3 |-> [ep |-> 0, st |-> "none", cr |-> FALSE],
+  a2 |-> [ep |-> 0, st |-> "none", cr |-> FALSE],
+  a3 |-> [ep |-> 0, st |-> "queued", cr |-> FALSE],
   neon |-> [ep |-> 0, st |-> "running", cr |-> FALSE] ]
 /\ steer = [a1 |-> "none", a2 |-> "none", a3 |-> "none", neon |-> "none"]
 /\ dagJ = [dagr |-> FALSE, dagc |-> FALSE]
 /\ free = 135
 /\ holders = {"neon"}
 /\ res = [ a1 |-> [st |-> "open", src |-> "parent", held |-> 8, charged |-> 0],
-  a2 |-> [st |-> "open", src |-> "parent", held |-> 8, charged |-> 0],
-  a3 |-> [st |-> "none", src |-> "none", held |-> 0, charged |-> 0],
+  a2 |-> [st |-> "none", src |-> "none", held |-> 0, charged |-> 0],
+  a3 |-> [st |-> "open", src |-> "parent", held |-> 8, charged |-> 0],
   neon |-> [st |-> "open", src |-> "free", held |-> 84, charged |-> 0] ]
 /\ mail = [a1 |-> FALSE, a2 |-> FALSE, a3 |-> FALSE, neon |-> FALSE]
-/\ lastEv = [kind |-> "requestSpawn", base |-> "ss0", agent |-> "a2"]
+/\ lastEv = [kind |-> "requestSpawn", base |-> "ss0", agent |-> "a3"]
 /\ st = [ d |->
       [ acc |-> FALSE,
         inv |-> "none",
@@ -222,13 +222,13 @@ State 3: <Spawn("a2") line 112, col 6 to line 121, col 97 of module Reducer>
         ig |-> FALSE ] ]
 /\ halted = "none"
 /\ revoked = FALSE
-/\ base = [a1 |-> "ss0", a2 |-> "ss0", a3 |-> "none"]
+/\ base = [a1 |-> "ss0", a2 |-> "none", a3 |-> "ss0"]
 /\ spent = 0
 /\ ws = [c |-> <<>>, root |-> <<>>]
 /\ reserve = 5
 /\ judg = {}
 
-State 4: <Spawn("a3") line 112, col 6 to line 121, col 97 of module Reducer>
+State 4: <Spawn("a2") line 112, col 6 to line 121, col 97 of module Reducer>
 /\ att = [ a1 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
   a2 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
   a3 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
@@ -246,7 +246,7 @@ State 4: <Spawn("a3") line 112, col 6 to line 121, col 97 of module Reducer>
   a3 |-> [st |-> "open", src |-> "parent", held |-> 8, charged |-> 0],
   neon |-> [st |-> "open", src |-> "free", held |-> 76, charged |-> 0] ]
 /\ mail = [a1 |-> FALSE, a2 |-> FALSE, a3 |-> FALSE, neon |-> FALSE]
-/\ lastEv = [kind |-> "requestSpawn", base |-> "ss0", agent |-> "a3"]
+/\ lastEv = [kind |-> "requestSpawn", base |-> "ss0", agent |-> "a2"]
 /\ st = [ d |->
       [ acc |-> FALSE,
         inv |-> "none",
@@ -292,6 +292,6 @@ State 4: <Spawn("a3") line 112, col 6 to line 121, col 97 of module Reducer>
 /\ judg = {}
 
 "CounterExample written: ../../evidence/FV06/traces/mutant-retry-bound.json"
-91 states generated, 62 distinct states found, 40 states left on queue.
+112 states generated, 70 distinct states found, 42 states left on queue.
 The depth of the complete state graph search is 5.
-Finished in 01s at (2026-12-08 00:46:13)
+Finished in 01s at (2026-12-08 00:51:05)

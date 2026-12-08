@@ -1,5 +1,5 @@
 TLC2 Version 2026.12.06.053005 (rev: ee917f6)
-Running breadth-first search Model-Checking with fp 95 and seed 7895102918272608936 with 2 workers on 8 cores with 7013MB heap and 64MB offheap memory [pid: 482862] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Running breadth-first search Model-Checking with fp 118 and seed -179347972638397123 with 2 workers on 8 cores with 7013MB heap and 64MB offheap memory [pid: 492690] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
 Linting of module TLCExt
 Linting of module Json
 Linting of module _JsonTrace
@@ -34,9 +34,9 @@ Therefore, DOMAIN [st |-> ...] = {"st"} holds true.
 
 
 
-Starting... (2026-12-08 00:46:14)
+Starting... (2026-12-08 00:51:20)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-08 00:46:14.
+Finished computing initial states: 1 distinct state generated at 2026-12-08 00:51:20.
 Error: Invariant I09_7 is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
@@ -282,4 +282,4 @@ State 4: <Spawn("c1") line 112, col 6 to line 121, col 97 of module Reducer>
 "CounterExample written: ../../evidence/FV06/traces/finding-review-orchestrator.json"
 14 states generated, 12 distinct states found, 2 states left on queue.
 The depth of the complete state graph search is 5.
-Finished in 00s at (2026-12-08 00:46:14)
+Finished in 00s at (2026-12-08 00:51:20)

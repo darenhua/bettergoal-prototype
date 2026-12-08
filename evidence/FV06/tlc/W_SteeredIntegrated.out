@@ -1,5 +1,5 @@
 TLC2 Version 2026.12.06.053005 (rev: ee917f6)
-Running breadth-first search Model-Checking with fp 92 and seed -7029110737042333795 with 2 workers on 8 cores with 7013MB heap and 64MB offheap memory [pid: 484400] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Running breadth-first search Model-Checking with fp 104 and seed -7291749101200901231 with 2 workers on 8 cores with 7013MB heap and 64MB offheap memory [pid: 490385] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
 Linting of module Reducer
 Linting of module TLCExt
 Linting of module Json
@@ -35,9 +35,9 @@ Therefore, DOMAIN [st |-> ...] = {"st"} holds true.
 
 
 
-Starting... (2026-12-08 00:47:04)
+Starting... (2026-12-08 00:50:30)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-08 00:47:04.
+Finished computing initial states: 1 distinct state generated at 2026-12-08 00:50:30.
 Error: Invariant W_SteeredIntegrated is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
@@ -551,6 +551,6 @@ State 8: <Integrate("a","a1") line 238, col 6 to line 253, col 113 of module Red
 /\ judg = {[n |-> "a", att |-> "a1", v |-> "accept"]}
 
 "CounterExample written: ../../evidence/FV06/traces/W_SteeredIntegrated.json"
-3116 states generated, 1198 distinct states found, 679 states left on queue.
+2766 states generated, 1080 distinct states found, 610 states left on queue.
 The depth of the complete state graph search is 8.
-Finished in 01s at (2026-12-08 00:47:05)
+Finished in 01s at (2026-12-08 00:50:30)

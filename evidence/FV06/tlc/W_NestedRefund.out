@@ -1,5 +1,5 @@
 TLC2 Version 2026.12.06.053005 (rev: ee917f6)
-Running breadth-first search Model-Checking with fp 47 and seed 688417128389097716 with 2 workers on 8 cores with 7013MB heap and 64MB offheap memory [pid: 484798] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Running breadth-first search Model-Checking with fp 33 and seed 2969468208098670942 with 2 workers on 8 cores with 7013MB heap and 64MB offheap memory [pid: 490802] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
 Linting of module Reducer
 Linting of module TLCExt
 Linting of module Json
@@ -35,9 +35,9 @@ Therefore, DOMAIN [st |-> ...] = {"st"} holds true.
 
 
 
-Starting... (2026-12-08 00:47:12)
+Starting... (2026-12-08 00:50:37)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-08 00:47:12.
+Finished computing initial states: 1 distinct state generated at 2026-12-08 00:50:37.
 Error: Invariant W_NestedRefund is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
@@ -545,6 +545,6 @@ State 8: <Settle("o2") line 171, col 6 to line 182, col 90 of module Reducer>
 /\ judg = {}
 
 "CounterExample written: ../../evidence/FV06/traces/W_NestedRefund.json"
-9453 states generated, 3542 distinct states found, 2180 states left on queue.
+9627 states generated, 3576 distinct states found, 2194 states left on queue.
 The depth of the complete state graph search is 8.
-Finished in 02s at (2026-12-08 00:47:13)
+Finished in 02s at (2026-12-08 00:50:38)

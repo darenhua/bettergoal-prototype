@@ -243,7 +243,7 @@
     "flagged": [
       "I11.2"
     ],
-    "faithful": "step 3 requestSpawn {\"kind\":\"requestSpawn\",\"base\":\"ss0\",\"agent\":\"a3\"} -> retry_limit"
+    "faithful": "step 3 requestSpawn {\"kind\":\"requestSpawn\",\"base\":\"ss0\",\"agent\":\"a2\"} -> retry_limit"
   },
   {
     "name": "mutant-epoch-check",
@@ -259,14 +259,14 @@
   {
     "name": "mutant-honest-halt",
     "kind": "mutant",
-    "steps": 2,
+    "steps": 1,
     "agree": true,
     "detail": [],
     "flagged": [
       "I11.7",
       "I11.T3"
     ],
-    "faithful": "step 2 halt {\"kind\":\"halt\",\"reason\":\"root_accepted\"} -> invalid_lifecycle"
+    "faithful": "step 1 halt {\"kind\":\"halt\",\"reason\":\"root_accepted\"} -> invalid_lifecycle"
   },
   {
     "name": "walk-race-1",

@@ -1,5 +1,5 @@
 TLC2 Version 2026.12.06.053005 (rev: ee917f6)
-Running breadth-first search Model-Checking with fp 39 and seed -4224635415235441641 with 2 workers on 8 cores with 7013MB heap and 64MB offheap memory [pid: 484435] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Running breadth-first search Model-Checking with fp 113 and seed -6639028951055117951 with 2 workers on 8 cores with 7013MB heap and 64MB offheap memory [pid: 490437] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
 Linting of module Reducer
 Linting of module TLCExt
 Linting of module Json
@@ -35,9 +35,9 @@ Therefore, DOMAIN [st |-> ...] = {"st"} holds true.
 
 
 
-Starting... (2026-12-08 00:47:05)
+Starting... (2026-12-08 00:50:30)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-08 00:47:05.
+Finished computing initial states: 1 distinct state generated at 2026-12-08 00:50:31.
 Error: Invariant W_RetryLimit is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
@@ -230,6 +230,6 @@ State 3: <Spawn("a2") line 112, col 6 to line 121, col 97 of module Reducer>
 /\ judg = {}
 
 "CounterExample written: ../../evidence/FV06/traces/W_RetryLimit.json"
-15 states generated, 14 distinct states found, 8 states left on queue.
+9 states generated, 9 distinct states found, 4 states left on queue.
 The depth of the complete state graph search is 4.
-Finished in 01s at (2026-12-08 00:47:05)
+Finished in 01s at (2026-12-08 00:50:31)

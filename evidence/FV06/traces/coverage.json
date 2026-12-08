@@ -3,9 +3,9 @@
   "faithfulSteps": 598,
   "faithful": {
     "requestSpawn": 88,
-    "dispatch": 113,
-    "submitReturn": 72,
-    "recordJudgment": 80,
+    "dispatch": 115,
+    "submitReturn": 73,
+    "recordJudgment": 75,
     "integrate:accepted": 12,
     "revoke": 21,
     "integrate:rejected": 2,
@@ -15,12 +15,12 @@
     "commit:accepted": 8,
     "halt": 7,
     "fail": 23,
-    "yield": 51,
+    "yield": 53,
     "cancel": 33,
     "settle": 66
   },
   "mutant": {
-    "requestSpawn": 14,
+    "requestSpawn": 13,
     "dispatch": 9,
     "submitReturn": 11,
     "recordJudgment": 8,

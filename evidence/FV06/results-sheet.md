@@ -119,7 +119,7 @@ The model and the core agree on all 49 traces. One finding is a disagreement bet
 
 ### 7. Recheck skill
 
-The recheck skill is `.claude/skills/reducer-event-orderings/SKILL.md`. It holds the coverage record, sync commit `8b88335`, the commands, how to read each outcome, and how to tell a bug from a modelling error. `pstack:maintain-formal-verification-skill` was run at the end; see the coordination note in the FV06 commit message.
+The recheck skill is `.claude/skills/reducer-event-orderings/SKILL.md`. It holds the coverage record, sync commit `8b88335`, the commands, how to read each outcome, and how to tell a bug from a modelling error. `pstack:maintain-formal-verification-skill` was run at HEAD `976ce47`, and the outcome is **in sync**. `git diff 8b88335 976ce47` over the covered files (`core/h-actors.ts`, `h-verify.ts`, `facts.ts`, `model.ts`, `halt.ts`, `engine.ts`, `contract/` and `docs/contract-v3.md`) is empty. At that HEAD, `npm run fv06:tlc -- witness walk mutant finding` gives `OK` and `npm run fv06:replay` gives 49 of 49 agree. The sync commit stays at `8b88335`. TLC's witness traces can differ between runs, because breadth-first search with several workers does not fix which shortest path it reports, so the trace files change on a rerun. The replay result does not. FV05 owns `core/` in the main tree, so after the merge the coordinator should run the skill against the merged `core/`.
 
 ### Where it falls short (reduced scope, stated plainly)
 

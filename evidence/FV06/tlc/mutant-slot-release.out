@@ -1,5 +1,5 @@
 TLC2 Version 2026.12.06.053005 (rev: ee917f6)
-Running breadth-first search Model-Checking with fp 97 and seed 8351581539960480925 with 2 workers on 8 cores with 7013MB heap and 64MB offheap memory [pid: 482568] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Running breadth-first search Model-Checking with fp 102 and seed -7300799145284489719 with 2 workers on 8 cores with 7013MB heap and 64MB offheap memory [pid: 491582] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
 Linting of module TLCExt
 Linting of module Json
 Linting of module _JsonTrace
@@ -34,9 +34,9 @@ Therefore, DOMAIN [st |-> ...] = {"st"} holds true.
 
 
 
-Starting... (2026-12-08 00:46:11)
+Starting... (2026-12-08 00:51:02)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-08 00:46:11.
+Finished computing initial states: 1 distinct state generated at 2026-12-08 00:51:03.
 Error: Invariant I12_1 is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
@@ -231,4 +231,4 @@ State 3: <Yield("neon") line 132, col 3 to line 137, col 105 of module Reducer>
 "CounterExample written: ../../evidence/FV06/traces/mutant-slot-release.json"
 15 states generated, 15 distinct states found, 10 states left on queue.
 The depth of the complete state graph search is 4.
-Finished in 01s at (2026-12-08 00:46:11)
+Finished in 01s at (2026-12-08 00:51:03)

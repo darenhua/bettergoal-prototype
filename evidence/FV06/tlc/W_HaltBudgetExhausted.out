@@ -1,5 +1,5 @@
 TLC2 Version 2026.12.06.053005 (rev: ee917f6)
-Running breadth-first search Model-Checking with fp 65 and seed 4476251071830646619 with 2 workers on 8 cores with 7013MB heap and 64MB offheap memory [pid: 484969] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Running breadth-first search Model-Checking with fp 78 and seed -5577593658350879881 with 2 workers on 8 cores with 7013MB heap and 64MB offheap memory [pid: 491011] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
 Linting of module Reducer
 Linting of module TLCExt
 Linting of module Json
@@ -35,9 +35,9 @@ Therefore, DOMAIN [st |-> ...] = {"st"} holds true.
 
 
 
-Starting... (2026-12-08 00:47:17)
+Starting... (2026-12-08 00:50:43)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-08 00:47:17.
+Finished computing initial states: 1 distinct state generated at 2026-12-08 00:50:43.
 Error: Invariant W_HaltBudgetExhausted is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
@@ -299,6 +299,6 @@ State 4: <Next line 301, col 6 to line 301, col 77 of module Reducer>
 /\ judg = {}
 
 "CounterExample written: ../../evidence/FV06/traces/W_HaltBudgetExhausted.json"
-308 states generated, 173 distinct states found, 129 states left on queue.
+258 states generated, 144 distinct states found, 106 states left on queue.
 The depth of the complete state graph search is 5.
-Finished in 01s at (2026-12-08 00:47:17)
+Finished in 01s at (2026-12-08 00:50:43)

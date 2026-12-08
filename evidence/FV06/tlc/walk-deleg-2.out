@@ -1,5 +1,5 @@
 TLC2 Version 2026.12.06.053005 (rev: ee917f6)
-Running Random Simulation with seed 2 with 2 workers on 8 cores with 7013MB heap and 64MB offheap memory [pid: 486572] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit).
+Running Random Simulation with seed 2 with 2 workers on 8 cores with 7013MB heap and 64MB offheap memory [pid: 492184] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit).
 Linting of module Reducer
 Linting of module TLCExt
 Linting of module Json
@@ -35,9 +35,9 @@ Therefore, DOMAIN [st |-> ...] = {"st"} holds true.
 
 
 
-Starting... (2026-12-08 00:48:10)
+Starting... (2026-12-08 00:51:10)
 Computed 1 initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-08 00:48:10.
+Finished computing initial states: 1 distinct state generated at 2026-12-08 00:51:11.
 Error: Invariant W_Deep is violated.
 Error: The behavior up to this point is:
 State 1: <Init line 68, col 3 to line 85, col 31 of module Reducer>
@@ -1678,8 +1678,8 @@ State 26: <Next line 301, col 6 to line 301, col 77 of module Reducer>
 /\ reserve = 0
 /\ judg = {[n |-> "d", att |-> "none", v |-> "accept"]}
 
-The number of states generated: 46960
+The number of states generated: 48278
 Simulation using seed 2 and aril 0
 "CounterExample written: ../../evidence/FV06/traces/walk-deleg-2.json"
-Progress: 46966 states checked, 7647 traces generated (trace length: mean=7, var(x)=13, sd=4)
-Finished in 03s at (2026-12-08 00:48:12)
+Progress: 48282 states checked, 7859 traces generated (trace length: mean=6, var(x)=13, sd=4)
+Finished in 03s at (2026-12-08 00:51:13)

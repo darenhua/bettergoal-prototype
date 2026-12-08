@@ -1,5 +1,5 @@
 TLC2 Version 2026.12.06.053005 (rev: ee917f6)
-Running Random Simulation with seed 6 with 2 workers on 8 cores with 7013MB heap and 64MB offheap memory [pid: 486407] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit).
+Running Random Simulation with seed 6 with 2 workers on 8 cores with 7013MB heap and 64MB offheap memory [pid: 492035] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit).
 Linting of module Reducer
 Linting of module TLCExt
 Linting of module Json
@@ -35,9 +35,9 @@ Therefore, DOMAIN [st |-> ...] = {"st"} holds true.
 
 
 
-Starting... (2026-12-08 00:48:08)
+Starting... (2026-12-08 00:51:08)
 Computed 1 initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-08 00:48:08.
+Finished computing initial states: 1 distinct state generated at 2026-12-08 00:51:08.
 Error: Invariant W_Deep is violated.
 Error: The behavior up to this point is:
 State 1: <Init line 68, col 3 to line 85, col 31 of module Reducer>
@@ -1744,8 +1744,8 @@ State 26: <Settle("neon") line 171, col 6 to line 182, col 90 of module Reducer>
   [n |-> "b", att |-> "b1", v |-> "reject"],
   [n |-> "b", att |-> "b1", v |-> "accept"] }
 
-The number of states generated: 610
+The number of states generated: 563
 Simulation using seed 6 and aril 0
 "CounterExample written: ../../evidence/FV06/traces/walk-race-6.json"
-Progress: 612 states checked, 41 traces generated (trace length: mean=9, var(x)=31, sd=6)
-Finished in 01s at (2026-12-08 00:48:09)
+Progress: 563 states checked, 39 traces generated (trace length: mean=9, var(x)=32, sd=6)
+Finished in 01s at (2026-12-08 00:51:09)

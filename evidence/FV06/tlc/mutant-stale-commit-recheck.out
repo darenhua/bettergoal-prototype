@@ -1,5 +1,5 @@
 TLC2 Version 2026.12.06.053005 (rev: ee917f6)
-Running breadth-first search Model-Checking with fp 81 and seed -3601011429442658621 with 2 workers on 8 cores with 7013MB heap and 64MB offheap memory [pid: 482630] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Running breadth-first search Model-Checking with fp 31 and seed 1397818459504886221 with 2 workers on 8 cores with 7013MB heap and 64MB offheap memory [pid: 491645] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
 Linting of module TLCExt
 Linting of module Json
 Linting of module _JsonTrace
@@ -34,9 +34,9 @@ Therefore, DOMAIN [st |-> ...] = {"st"} holds true.
 
 
 
-Starting... (2026-12-08 00:46:11)
+Starting... (2026-12-08 00:51:03)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-08 00:46:12.
+Finished computing initial states: 1 distinct state generated at 2026-12-08 00:51:03.
 Error: Invariant I06_1 is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
@@ -424,6 +424,6 @@ State 6: <Integrate("b","b1") line 238, col 6 to line 253, col 113 of module Red
 /\ judg = {[n |-> "b", att |-> "b1", v |-> "accept"]}
 
 "CounterExample written: ../../evidence/FV06/traces/mutant-stale-commit-recheck.json"
-1117 states generated, 473 distinct states found, 272 states left on queue.
+1164 states generated, 502 distinct states found, 293 states left on queue.
 The depth of the complete state graph search is 7.
-Finished in 01s at (2026-12-08 00:46:12)
+Finished in 01s at (2026-12-08 00:51:04)

@@ -1,5 +1,5 @@
 TLC2 Version 2026.12.06.053005 (rev: ee917f6)
-Running breadth-first search Model-Checking with fp 97 and seed -7439926517278794141 with 2 workers on 8 cores with 7013MB heap and 64MB offheap memory [pid: 484126] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Running breadth-first search Model-Checking with fp 37 and seed -3935159349686178220 with 2 workers on 8 cores with 7013MB heap and 64MB offheap memory [pid: 490142] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
 Linting of module Reducer
 Linting of module TLCExt
 Linting of module Json
@@ -35,9 +35,9 @@ Therefore, DOMAIN [st |-> ...] = {"st"} holds true.
 
 
 
-Starting... (2026-12-08 00:46:59)
+Starting... (2026-12-08 00:50:25)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-08 00:47:00.
+Finished computing initial states: 1 distinct state generated at 2026-12-08 00:50:26.
 Error: Invariant W_RevocationCascade is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
@@ -818,6 +818,6 @@ State 12: <Next line 300, col 6 to line 300, col 29 of module Reducer>
   [n |-> "b", att |-> "b1", v |-> "accept"] }
 
 "CounterExample written: ../../evidence/FV06/traces/W_RevocationCascade.json"
-71335 states generated, 20013 distinct states found, 8644 states left on queue.
+70690 states generated, 19852 distinct states found, 8595 states left on queue.
 The depth of the complete state graph search is 12.
-Finished in 03s at (2026-12-08 00:47:02)
+Finished in 04s at (2026-12-08 00:50:28)

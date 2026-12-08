@@ -1,5 +1,5 @@
 TLC2 Version 2026.12.06.053005 (rev: ee917f6)
-Running breadth-first search Model-Checking with fp 90 and seed -995404159478683100 with 2 workers on 8 cores with 7013MB heap and 64MB offheap memory [pid: 484561] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Running breadth-first search Model-Checking with fp 78 and seed -5371129653233524736 with 2 workers on 8 cores with 7013MB heap and 64MB offheap memory [pid: 490559] (Linux 7.0.0-1018-aws amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
 Linting of module Reducer
 Linting of module TLCExt
 Linting of module Json
@@ -35,9 +35,9 @@ Therefore, DOMAIN [st |-> ...] = {"st"} holds true.
 
 
 
-Starting... (2026-12-08 00:47:07)
+Starting... (2026-12-08 00:50:32)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-08 00:47:07.
+Finished computing initial states: 1 distinct state generated at 2026-12-08 00:50:32.
 Error: Invariant W_RevokeDelegated is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
@@ -292,25 +292,25 @@ State 4: <Spawn("c1") line 112, col 6 to line 121, col 97 of module Reducer>
 /\ reserve = 5
 /\ judg = {}
 
-State 5: <Next line 293, col 49 to line 293, col 71 of module Reducer>
-/\ att = [ o2 |-> [kind |-> "failed", disp |-> "work", ep |-> 0, actual |-> 12],
+State 5: <Dispatch("c1") line 124, col 3 to line 129, col 99 of module Reducer>
+/\ att = [ o2 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
   c1 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
   rv |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
   neon |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0] ]
-/\ ag = [ o2 |-> [st |-> "returned", ep |-> 0, cr |-> FALSE],
-  c1 |-> [st |-> "queued", ep |-> 0, cr |-> FALSE],
+/\ ag = [ o2 |-> [st |-> "running", ep |-> 0, cr |-> FALSE],
+  c1 |-> [st |-> "running", ep |-> 0, cr |-> FALSE],
   rv |-> [st |-> "none", ep |-> 0, cr |-> FALSE],
   neon |-> [st |-> "running", ep |-> 0, cr |-> FALSE] ]
 /\ steer = [o2 |-> "none", c1 |-> "none", rv |-> "none", neon |-> "none"]
 /\ dagJ = [dagr |-> FALSE, dagc |-> FALSE]
 /\ free = 135
-/\ holders = {"neon"}
+/\ holders = {"o2", "c1", "neon"}
 /\ res = [ o2 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 12],
   c1 |-> [st |-> "open", charged |-> 0, src |-> "parent", held |-> 8],
   rv |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
   neon |-> [st |-> "open", charged |-> 0, src |-> "free", held |-> 80] ]
-/\ mail = [o2 |-> FALSE, c1 |-> FALSE, rv |-> FALSE, neon |-> TRUE]
-/\ lastEv = [kind |-> "fail", agent |-> "o2"]
+/\ mail = [o2 |-> FALSE, c1 |-> FALSE, rv |-> FALSE, neon |-> FALSE]
+/\ lastEv = [kind |-> "dispatch", agent |-> "c1"]
 /\ st = [ d |->
       [ ig |-> FALSE,
         batt |-> "none",
@@ -355,7 +355,7 @@ State 5: <Next line 293, col 49 to line 293, col 71 of module Reducer>
 /\ reserve = 5
 /\ judg = {}
 
-State 6: <Dispatch("c1") line 124, col 3 to line 129, col 99 of module Reducer>
+State 6: <Next line 293, col 49 to line 293, col 71 of module Reducer>
 /\ att = [ o2 |-> [kind |-> "failed", disp |-> "work", ep |-> 0, actual |-> 12],
   c1 |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
   rv |-> [kind |-> "none", disp |-> "none", ep |-> 0, actual |-> 0],
@@ -373,7 +373,7 @@ State 6: <Dispatch("c1") line 124, col 3 to line 129, col 99 of module Reducer>
   rv |-> [st |-> "none", charged |-> 0, src |-> "none", held |-> 0],
   neon |-> [st |-> "open", charged |-> 0, src |-> "free", held |-> 80] ]
 /\ mail = [o2 |-> FALSE, c1 |-> FALSE, rv |-> FALSE, neon |-> TRUE]
-/\ lastEv = [kind |-> "dispatch", agent |-> "c1"]
+/\ lastEv = [kind |-> "fail", agent |-> "o2"]
 /\ st = [ d |->
       [ ig |-> FALSE,
         batt |-> "none",
@@ -935,6 +935,6 @@ State 14: <Next line 300, col 6 to line 300, col 29 of module Reducer>
   [n |-> "c", att |-> "c1", v |-> "accept"] }
 
 "CounterExample written: ../../evidence/FV06/traces/W_RevokeDelegated.json"
-985828 states generated, 265437 distinct states found, 112234 states left on queue.
+986735 states generated, 265653 distinct states found, 112288 states left on queue.
 The depth of the complete state graph search is 14.
-Finished in 14s at (2026-12-08 00:47:20)
+Finished in 15s at (2026-12-08 00:50:46)
