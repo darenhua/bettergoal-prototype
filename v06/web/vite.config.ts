@@ -11,5 +11,5 @@ const warm = (): Plugin => ({
 
 export default defineConfig({
   plugins: [warm(), devServer({ entry: 'server/app.ts' })],
-  build: { rollupOptions: { input: 'src/main.js' }, outDir: 'dist' },
+  build: { rollupOptions: { input: ['src/main.js', 'src/about.js'] }, outDir: 'dist' },
 });

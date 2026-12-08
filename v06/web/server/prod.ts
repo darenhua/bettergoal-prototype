@@ -9,15 +9,17 @@ import app from './app';
 const DIST = join(process.cwd(), 'v06/web/dist');
 const manifest = JSON.parse(readFileSync(join(DIST, '.vite/manifest.json'), 'utf8'));
 const entry = manifest['src/main.js'];
+const aboutEntry = manifest['src/about.js'];
 // The shell asks for /src/main.js and /src/style.css (the dev paths); in production the first loads the hashed bundle and the
 // second is the built stylesheet, linked in <head> so the page never renders unstyled.
-const loader = `import('/${entry.file}');`;
+const loader = (e: { file: string }) => `import('/${e.file}');`;
 const css = (entry.css ?? []).map((f: string) => readFileSync(join(DIST, f), 'utf8')).join('\n');
 
 const TYPES: Record<string, string> = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.woff2': 'font/woff2' };
 
 app.get('/health', (c) => c.text('ok'));
-app.get('/src/main.js', (c) => c.body(loader, 200, { 'content-type': 'text/javascript' }));
+app.get('/src/main.js', (c) => c.body(loader(entry), 200, { 'content-type': 'text/javascript' }));
+app.get('/src/about.js', (c) => c.body(loader(aboutEntry), 200, { 'content-type': 'text/javascript' }));
 app.get('/src/style.css', (c) => c.body(css, 200, { 'content-type': 'text/css' }));
 app.get('/assets/*', (c) => {
   const file = normalize(join(DIST, c.req.path));

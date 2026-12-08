@@ -2,14 +2,10 @@
 // are idle, not gone: they dim (ink and weight) and a message or change that reaches one wakes its row again. The tree fits the
 // pane by density, never by hiding: when it is too tall, the oldest settled subtrees first shrink to one compact line, then
 // fully settled sibling groups fold into one line of tiny pills (a click opens the group). When there is room, rows expand.
-import { siClaude, siOpenai, siGooglegemini } from 'simple-icons';
 import { copy, el, esc, reducedMotion } from './dom.js';
 import { flashEl } from './flash.js';
 import { createStatusIcon, staticIcon } from './status-icon.js';
-
-// which model an agent runs: a monochrome mark (attribution only, not this product's brand)
-const LOGO = { neon: siGooglegemini.path, claude: siClaude.path, codex: siOpenai.path };
-const logo = (role, px = 12) => `<svg class="logo" width="${px}" height="${px}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${LOGO[role]}"/></svg>`;
+import { logo } from './logos.js';
 
 const CHUNK = 12; // a settled run folds in chunks of about this many agents, so a tight tree loses lines a few at a time
 const ENTER_MS = 180, MOVE_MS = 160, HOT_MS = 1200, ANIMATE_MAX = 40, LIST_PAD = 8;

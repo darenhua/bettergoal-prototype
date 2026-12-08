@@ -271,7 +271,7 @@ button, a, .prompt, .scrub { transition: color var(--dur) var(--ease-out), backg
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .prompt .caret { animation: none; }
+  .prompt .caret, .prose .caret { animation: none; }
   * { transition-duration: 0ms !important; }
 }
 .prompt .cmd { white-space: normal; overflow-wrap: anywhere; }
@@ -283,10 +283,10 @@ a { color: inherit; text-decoration: none; }
 .btn:hover { border-color: var(--ink-3); }
 .eye { position: absolute; display: block; pointer-events: none; }
 .eye .iris { transform: translate(calc(var(--dx, 0) * 1px), calc(var(--dy, 0) * 1px)); }
-.eye-1 { left: -44px; top: -32px; transform: rotate(-20deg); }
-.eye-2 { right: -40px; top: -36px; transform: rotate(18deg); }
-.eye-3 { left: 24px; bottom: -44px; transform: rotate(25deg); }
-.eye-4 { right: 16px; bottom: -40px; transform: rotate(-8deg); }
+.eye-1 { left: -28px; top: -24px; }
+.eye-2 { right: -24px; top: -28px; }
+.eye-3 { left: 28px; bottom: -26px; }
+.eye-4 { right: 20px; bottom: -24px; }
 .thesis-link { margin-left: 4px; } .thesis-link:hover { color: var(--ink); }
 
 /* ---------------------------------------------------------------- article (/about) */
@@ -301,10 +301,82 @@ a { color: inherit; text-decoration: none; }
 .prose h2 { margin: 48px 0 12px; font: 500 20px/26px var(--sans); scroll-margin-top: 48px; }
 .prose p, .prose ul { margin: 0 0 12px; } .prose ul { padding-left: 20px; } .prose li { margin-bottom: 4px; }
 .prose code { font: 400 13px/20px var(--mono); padding: 0 4px; background: var(--bg-raised); border: 1px solid var(--line-soft); }
-.viz { margin: 0; min-height: 0; }
 @media (max-width: 899px) {
   .article { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-top: 24px; }
   .rail { position: static; }
   .rail ol { display: none; } .rail > .lbl { display: none; }
   .rail .back { margin-bottom: 0; }
+}
+
+/* ---------------------------------------------------------------- article accents and figures (/about) */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.prose .caret { display: inline-block; width: .55em; height: 1.05em; margin-left: 4px; vertical-align: -.2em; background: var(--accent); animation: blink 1.1s steps(1) infinite; }
+.hier { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.hier .chip { height: 20px; padding: 0 8px; font-size: 12px; line-height: 18px; }
+.chip.tile { background: var(--tile); border-color: var(--tile); color: var(--tile-ink); }
+.px3 { display: inline-block; margin-left: 4px; vertical-align: -1px; }
+.stats .chip { margin: 0 2px; }
+.pchip { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border: 1px solid var(--line); font: 400 13px/18px var(--mono); white-space: nowrap; vertical-align: middle; }
+.pchip:hover { border-color: var(--accent); }
+.pchip .gt { color: var(--accent); margin-right: 6px; }
+.pchip .caret { width: .5em; height: 1em; margin-left: 2px; vertical-align: -.15em; }
+
+.fig { max-width: 620px; margin: 24px 0; }
+.fig figcaption { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--line-soft); font: 400 11px/16px var(--mono); color: var(--ink-3); }
+.fig figcaption .num { margin-right: 4px; color: var(--ink-4); text-transform: uppercase; letter-spacing: .02em; }
+.fnote b { font-weight: 400; } .fnote .ok { color: var(--ok); }
+.fnote { font: 400 11px/16px var(--mono); color: var(--ink-3); white-space: nowrap; transition: opacity 240ms var(--ease-out); }
+
+/* fig 1: Bacon's table. Rows reveal 300ms apart; the struck hypothesis follows its row. Without .fig-js the final state shows. */
+.bacon { width: 100%; border-collapse: collapse; font: 400 13px/20px var(--mono); }
+.bacon th { text-align: left; font-weight: 400; }
+.bacon thead th { height: 28px; font-size: 11px; line-height: 16px; text-transform: uppercase; letter-spacing: .02em; color: var(--ink-3); }
+.bacon tbody th, .bacon td { height: 32px; border-bottom: 1px solid var(--line-soft); }
+.bacon tbody th { color: var(--ink-2); width: 40%; }
+.bacon .ok { color: var(--ok); } .bacon .err { color: var(--err); }
+.bacon tbody tr { transition: opacity 240ms var(--ease-out) calc(var(--i) * 300ms); }
+.fig-js .fig:not(.in) .bacon tbody tr { opacity: 0; }
+.hyp-h { margin: 12px 0 4px; }
+.prose .hyp { list-style: none; margin: 0; padding: 0; font: 400 13px/20px var(--mono); }
+.prose .hyp li { margin: 0; }
+.hyp li::before { content: "›"; display: inline-block; width: 2ch; color: var(--accent); }
+.hyp .struck::before { color: var(--ink-4); }
+.hyp .t { position: relative; display: inline-block; }
+.hyp .struck .t { color: var(--ink-4); transition: color 300ms var(--ease-out) calc(var(--i) * 300ms + 240ms); }
+.hyp .struck .t::after { content: ""; position: absolute; left: -2px; right: -2px; top: 50%; height: 1px; background: var(--ink-4); transform-origin: 0 50%; transition: transform 300ms var(--ease-out) calc(var(--i) * 300ms + 240ms); }
+.fig-js .fig:not(.in) .hyp .struck .t { color: var(--ink); }
+.fig-js .fig:not(.in) .hyp .struck .t::after { transform: scaleX(0); }
+
+/* fig 2: the frontier graph, flat discs. Colors follow src/frontier.js FILL. */
+.gwrap { position: relative; border: 1px solid var(--line-soft); background: var(--bg-raised); }
+.gwrap svg { display: block; width: 100%; height: auto; }
+.gwrap .fnote { position: absolute; transform: translate(0, -50%); }
+.gwrap .fnote[data-note="goal"], .gwrap .fnote[data-note="moves"] { transform: translate(-50%, -50%); }
+.lk { stroke: var(--ink-3); stroke-opacity: .28; stroke-width: 1; transition: stroke-opacity 360ms var(--ease-out), opacity 300ms var(--ease-out); }
+.lk.st-discarded { stroke-opacity: .12; }
+.nd { transition: fill 360ms var(--ease-out); }
+.nd.st-open, .nd.st-seed { fill: var(--ink-4); } .nd.st-trial { fill: var(--ink-2); } .nd.st-accepted { fill: var(--ok); }
+.nd.st-stale { fill: var(--warn); } .nd.st-rejected, .nd.st-blocked { fill: var(--err); } .nd.st-discarded { fill: var(--line); }
+.halo { transition: transform 360ms var(--ease-out), opacity 200ms var(--ease-out); }
+.halo .h1 { fill: var(--tile); fill-opacity: .22; } .halo .h2 { fill: var(--tile); fill-opacity: .5; }
+.fig-js .gn:not(.on), .fig-js .lk:not(.on), .fig-js .halo:not(.on), .fig-js .fnote:not(.on) { opacity: 0; }
+.prose .glegend { display: flex; flex-wrap: wrap; gap: 12px; margin: 8px 0 0; padding: 0; list-style: none; }
+.prose .glegend li { display: flex; align-items: center; gap: 6px; margin: 0; }
+.sw { display: inline-block; width: 8px; height: 8px; }
+.sw.st-open { background: var(--ink-4); } .sw.st-trial { background: var(--ink-2); } .sw.st-accepted { background: var(--ok); } .sw.st-discarded { background: var(--line); }
+
+/* fig 3: the subagent pane, replayed. Rows reuse .ag, .pill, .aop and the pixel status icon. */
+.agfig { min-height: 114px; border: 1px solid var(--line-soft); background: var(--bg-raised); }
+.agrow { display: grid; grid-template-columns: minmax(0, 1fr) 184px; align-items: center; }
+.fig-js .agrow { animation: agin 180ms var(--ease-out); }
+@keyframes agin { from { opacity: 0; } }
+.agfig .says { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.agfig .aop { min-width: 12ch; }
+.agrow .fnote:empty { display: none; }
+.agrow .fnote { padding-right: 8px; }
+.fig-js .agrow .fnote:not(.on) { opacity: 0; }
+@media (max-width: 560px) {
+  .agrow { grid-template-columns: minmax(0, 1fr); }
+  .agrow .fnote { padding: 0 12px 4px 48px; }
+  .agfig .aop { min-width: 0; }
 }

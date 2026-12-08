@@ -47,9 +47,17 @@ const EYE = [
   '...OOOOO...',
 ];
 const EYE_FILL = { O: 'var(--ink)', w: 'var(--bg-raised)', I: 'var(--accent)', P: 'var(--ink)' } as const;
+// Each eye is tilted on the pixel grid, not by CSS: a row shift per line (a shear) gives the four hand-picked angles, so every edge
+// stays a whole cell. The grid is 15 wide to hold the shift; a cell is 2px, so the eyeball is about 22px.
+const TILT = [-0.4, 0.4, 0.25, -0.15]; // left, right, slight right, slight left
+const PAD = 2;
 function eye(n: number): string {
-  const rects = (keys: string) => EYE.flatMap((row, y) => [...row.matchAll(/(.)\1*/g)].filter((m) => keys.includes(m[1])).map((m) => `<rect x="${m.index}" y="${y}" width="${m[0].length}" height="1" fill="${EYE_FILL[m[1] as keyof typeof EYE_FILL]}"/>`)).join('');
-  return `<svg class="eye eye-${n}" width="44" height="36" viewBox="0 0 11 9" aria-hidden="true">${rects('Ow')}<g class="iris">${rects('IP')}</g></svg>`;
+  const slope = TILT[n - 1]!;
+  const rects = (keys: string) => EYE.flatMap((row, y) => {
+    const shift = PAD + Math.round((y - 4) * slope);
+    return [...row.matchAll(/(.)\1*/g)].filter((m) => keys.includes(m[1])).map((m) => `<rect x="${m.index + shift}" y="${y}" width="${m[0].length}" height="1" fill="${EYE_FILL[m[1] as keyof typeof EYE_FILL]}"/>`);
+  }).join('');
+  return `<svg class="eye eye-${n}" width="30" height="18" viewBox="0 0 15 9" shape-rendering="crispEdges" aria-hidden="true">${rects('Ow')}<g class="iris">${rects('IP')}</g></svg>`;
 }
 
 export function shell(vm: Static, copy: Copy): string {
