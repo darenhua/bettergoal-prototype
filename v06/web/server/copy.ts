@@ -11,7 +11,7 @@ export const copy = {
   glyph: { play: '▶', pause: '❚❚', replay: '↻', close: '×', legend: '?', ret: '↵', prompt: '>' },
   tip: {
     play: 'Play or pause', replay: 'Replay', prev: 'Previous beat', next: 'Next beat', chPrev: 'Previous chapter', chNext: 'Next chapter',
-    theme: 'Switch light and dark', closed: 'Show closed agents', legend: 'Legend',
+    theme: 'Switch light and dark', unfold: 'Show these agents', legend: 'Legend',
     slot: 'holds a worker slot', noSlot: 'no worker slot', inbox: 'inbox', more: 'show all versions', less: 'fold earlier versions',
     open: 'Open the core concepts', here: 'the search is working here', dropped: 'the taken request is not among the listed templates',
     rejected: 'rejected', finding: 'finding', frame: 'frame', beat: 'beat',
@@ -29,7 +29,7 @@ export const copy = {
   // plain-English agent sentences; view-model.ts fills the {slots} from the core's records
   agent: {
     role: { neon: 'Neon', claude: 'Claude', codex: 'Codex' },
-    life: { queued: 'queued', running: 'working', waiting: 'waiting on children', closed: 'done' },
+    life: { queued: 'queued', running: 'working', waiting: 'waiting on children', closed: 'idle' },
     noun: { problem: 'Problem', idea: 'Idea', spec: 'Spec', dag: 'DAG', results: 'Results sheet', trust: 'Trust ledger', output: 'output', node: 'DAG node', slice: 'slice', judgment: 'judgment', attempt: 'attempt', artifact: 'artifact' },
     review: { faithful: 'faithfulness', interface: 'interface', review: 'quality', known: 'known-answer' },
     relation: { trial: 'Exploring: ', rolling: '' },

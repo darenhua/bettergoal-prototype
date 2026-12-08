@@ -1,10 +1,11 @@
-// Row flashes (design-system 9): a changed row tints with --accent-bg, --warn-bg (stale) or --err-bg (rejected) and fades
-// to transparent in 400 ms, once. Reduced motion swaps the flash for a static 1px marker.
+// Row flashes (design-system 9): a bar tinted --accent-bg, --warn-bg (stale) or --err-bg (rejected) sweeps across the changed
+// row from the left edge, then fades, once, in 420 ms. The bar is the row's ::after (style.css, [data-flash]). Reduced motion
+// swaps the sweep for a static 1px marker.
 import { reducedMotion } from './dom.js';
 
-const TOKEN = { added: '--accent-bg', revised: '--accent-bg', accepted: '--accent-bg', stale: '--warn-bg', invalidated: '--warn-bg', rejected: '--err-bg' };
+const TONE = { added: 'accent', revised: 'accent', accepted: 'accent', stale: 'warn', invalidated: 'warn', rejected: 'err' };
 const RANK = { rejected: 3, stale: 2, invalidated: 2, accepted: 1, revised: 1, added: 1 };
-export const FLASH_MS = 400;
+export const FLASH_MS = 420;
 
 export function flashEl(node, kind) {
   if (reducedMotion()) {
@@ -13,7 +14,13 @@ export function flashEl(node, kind) {
     node._mark = setTimeout(() => node.classList.remove('mark'), 1200);
     return;
   }
-  node.animate([{ backgroundColor: `var(${TOKEN[kind] ?? '--accent-bg'})` }, { backgroundColor: 'transparent' }], { duration: FLASH_MS, easing: 'cubic-bezier(.19,1,.22,1)' });
+  node.dataset.flash = TONE[kind] ?? 'accent';
+  const ease = getComputedStyle(document.documentElement).getPropertyValue('--ease-out').trim() || 'ease-out';
+  node.animate([
+    { transform: 'scaleX(0)', opacity: 1, easing: ease },
+    { transform: 'scaleX(1)', opacity: 1, easing: 'linear', offset: 0.5 },
+    { transform: 'scaleX(1)', opacity: 0 },
+  ], { duration: FLASH_MS, pseudoElement: '::after' });
 }
 
 /** The strongest kind per row id, so a row changed twice in one beat flashes once. */

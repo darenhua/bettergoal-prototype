@@ -127,7 +127,7 @@ These are all mono 13/20, with rows snapping to 20px.
 ## 9. Motion
 - Hover and focus color changes take 120ms `--ease-out`. No scale, lift or bounce.
 - Menus take 120ms; modals 160ms, opacity only.
-- Change flash for this dashboard: when a row is replanned, re-specced or goes stale, flash its background (`--accent-bg`, or `--warn-bg` for stale, or `--err-bg` for rejected) and fade it back to transparent over at most 400ms. It plays once per change.
+- Change flash for this dashboard: when a row is replanned, re-specced or goes stale, sweep a bar across it from the left edge (`--accent-bg`, or `--warn-bg` for stale, or `--err-bg` for rejected; `--ease-out`) and fade it out, 420ms in all. Reduced motion shows a static 1px marker instead. It plays once per change.
 - Respect `prefers-reduced-motion`: no stagger and no spinner rotation (show a static ●). Flashes become a static 1px marker.
 
 ## 11. Self-check (fix every "no")

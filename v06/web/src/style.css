@@ -26,6 +26,10 @@
   --err: #A04545; --err-bg: rgba(180, 90, 90, 0.09);
   --warn: #8A6A12; --warn-bg: rgba(200, 160, 60, 0.12);
 }
+/* flash host: flashEl() sets data-flash; the sweep bar is its ::after, driven by the Web Animations API (src/flash.js) */
+[data-flash] { position: relative; }
+[data-flash]::after { content: ""; position: absolute; inset: 0; background: var(--accent-bg); transform-origin: 0 50%; transform: scaleX(0); opacity: 0; pointer-events: none; }
+[data-flash="warn"]::after { background: var(--warn-bg); } [data-flash="err"]::after { background: var(--err-bg); }
 *:not(.pill), *:not(.pill)::before, *:not(.pill)::after { border-radius: 0 !important; box-sizing: border-box; }
 .pill { box-sizing: border-box; }
 html { font-size: 15px; }
@@ -193,21 +197,41 @@ button, a, .prompt, .scrub { transition: color var(--dur) var(--ease-out), backg
 .hint { margin: 0; padding: 4px 8px; border-top: 1px solid var(--line-soft); font: 400 11px/16px var(--mono); color: var(--ink-4); }
 
 /* ---------------------------------------------------------------- subagents */
+/* Every agent stays listed. Ink and weight carry its state: working --ink 500, waiting --ink-2, queued --ink-3, idle --ink-4. */
+.agwrap { position: relative; }
 .aglist { padding: 4px 0; }
-.ag { display: flex; align-items: flex-start; gap: 8px; min-height: 28px; padding: 4px 12px; font: 400 13px/20px var(--sans); cursor: default; }
+.aglist.ruler { position: absolute; left: 0; right: 0; top: 0; height: 0; overflow: hidden; visibility: hidden; pointer-events: none; padding: 0; }
+.ag { --ag-ink: var(--ink); --ag-w: 500; display: flex; align-items: flex-start; gap: 8px; min-height: 28px; padding: 4px 12px; font: 400 13px/20px var(--sans); cursor: default; }
+.ag.life-waiting { --ag-ink: var(--ink-2); --ag-w: 400; }
+.ag.life-queued { --ag-ink: var(--ink-3); --ag-w: 400; }
+.ag.life-closed { --ag-ink: var(--ink-4); --ag-w: 400; }
+.ag.touch { --ag-ink: var(--ink); --ag-w: 500; }
 .ag:hover, .ag.on { background: var(--hover-row); }
 .ag.on { border-left: 1px solid var(--accent); padding-left: 11px; }
 .ag .tr { flex: none; white-space: pre; font: 400 12px/20px var(--mono); color: var(--ink-4); }
-.ag .pill { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px 0 6px; margin-right: 8px; border: 1px solid var(--line); border-radius: 999px; font: 400 11px/16px var(--mono); color: var(--ink-3); }
-.ag .pill span { color: var(--ink-2); } .ag .logo { display: block; }
-.ag .says { flex: 1; min-width: 0; color: var(--ink); overflow-wrap: anywhere; }
-.ag.life-closed .says, .ag.life-queued .says { color: var(--ink-3); }
+.ag .pill { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px 0 6px; margin-right: 8px; border: 1px solid var(--line); border-radius: 999px; font: 400 11px/16px var(--mono); color: var(--ag-ink); transition: color 160ms var(--ease-out), border-color 160ms var(--ease-out); }
+.ag.life-closed .pill, .ag.life-queued .pill { border-color: var(--line-soft); }
+.ag .pill span { color: inherit; font-weight: var(--ag-w); } .ag .logo { display: block; }
+.ag .says { flex: 1; min-width: 0; color: var(--ag-ink); font-weight: var(--ag-w); overflow-wrap: anywhere; transition: color 160ms var(--ease-out), font-weight 160ms var(--ease-out); }
 .abadges { display: inline-flex; align-items: center; gap: 8px; flex: none; margin-left: auto; height: 20px; font: 400 11px/16px var(--mono); }
-.astate { color: var(--ink-3); white-space: nowrap; } .astate.st-running { color: var(--accent); } .astate.st-closed { color: var(--ink-4); }
+.astate { color: var(--ink-3); white-space: nowrap; transition: color 160ms var(--ease-out); } .astate.st-running { color: var(--accent); } .astate.st-closed { color: var(--ink-4); }
 .ag .pip { display: inline-block; width: 8px; height: 8px; border: 1px solid var(--ink-4); } .ag .pip.on { background: var(--ink); border-color: var(--ink); }
 .ag .inb { min-width: 3ch; text-align: right; color: var(--ink-4); } .ag .inb.has { color: var(--ink); }
-.ag.life-closed { opacity: .6; }
-.agmore { padding: 4px 12px; font: 400 12px/16px var(--mono); color: var(--ink-4); }
+/* compact: a settled subtree's row is one line, smaller, with a truncated description */
+.ag.mode-compact { align-items: center; min-height: 20px; height: 20px; padding-top: 0; padding-bottom: 0; font-size: 12px; }
+.ag.mode-compact.on { padding-left: 11px; }
+.ag.mode-compact .says { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ag.mode-compact .pill { height: 16px; padding: 0 6px 0 4px; margin-right: 4px; font-size: 10px; line-height: 14px; }
+.ag.mode-compact .tr { line-height: 20px; }
+.ag.mode-compact .pip { width: 6px; height: 6px; }
+/* folded: a fully settled sibling group is one line listing each agent as a tiny pill; a click opens it */
+.agfold { display: flex; align-items: flex-start; flex-wrap: nowrap; gap: 8px; width: 100%; min-height: 24px; padding: 4px 12px; font: 400 11px/16px var(--mono); color: var(--ink-4); }
+.agfold:hover { background: var(--hover-row); color: var(--ink-3); }
+.agfold .tr { flex: none; white-space: pre; font: 400 12px/16px var(--mono); }
+.agfold .fcount { flex: none; white-space: nowrap; }
+.agfold .fps { display: flex; flex-wrap: wrap; gap: 2px; min-width: 0; }
+.agfold .fp { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border: 1px solid var(--line-soft); border-radius: 999px; }
+.agfold .fp svg { display: block; }
 
 /* header: transport and chapter scrubber */
 .transport { display: flex; align-items: center; gap: 8px; flex: none; }

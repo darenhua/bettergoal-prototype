@@ -109,7 +109,11 @@ async function boot() {
     if (frames.length) {
       const changes = frames.flatMap((fr) => fr.changes);
       flashRows(changes, mat.fallback);
-      for (const fr of frames) for (const m of fr.messages) { const inb = document.querySelector(`.ag[data-row="${CSS.escape(m.to)}"] .inb`); if (inb) flashEl(inb, 'revised'); }
+      // an idle agent is never gone: a delivered message or a change that names it wakes its row
+      for (const fr of frames) {
+        for (const m of fr.messages) agents.touch(m.to);
+        for (const c of fr.changes) agents.touch(c.id);
+      }
     }
     const t3 = performance.now();
     perf.renders++; perf.total += t3 - t0; perf.viewAt += t1 - t0; perf.panes += t2 - t1; perf.max = Math.max(perf.max, t3 - t0);
@@ -160,7 +164,6 @@ async function boot() {
     else if (k === '[') act(() => player.chapter(-1));
     else if (k === 'Home') act(() => player.goFrame(0));
     else if (k === 'End') act(() => player.goFrame(player.last));
-    else if (k === 'c' || k === 'C') act(() => agents.setShowClosed(!agents.showClosed));
     else if (k === 't' || k === 'T') act(toggleScheme);
     else if (k === 'Backspace' && concepts.isOpen) act(() => concepts.collapseOne());
     else if (k === 'Escape') {
