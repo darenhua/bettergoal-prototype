@@ -1,0 +1,11 @@
+{
+  "name": "v06",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run",
+    "replay": "tsx export/replay.ts",
+    "fixture": "tsx export/fixture.ts"
+  }
+}

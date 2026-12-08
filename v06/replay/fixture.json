@@ -1,0 +1,8587 @@
+{
+ "meta": {
+  "specVersion": "0.6",
+  "generatedBy": "v06/export/run.ts",
+  "commit": "uncommitted",
+  "scenario": "fixture cut from the full scenario: rt: recurring-task CLI, nested modules, results-sheet design, falsification, replan and limits",
+  "frames": 12
+ },
+ "chapters": [
+  {
+   "id": "ch1",
+   "title": "Bootstrap and direct task",
+   "useCases": [
+    "U01",
+    "U02",
+    "U07"
+   ],
+   "from": 0,
+   "to": 7
+  },
+  {
+   "id": "ch2",
+   "title": "Cheap research fan-out and returns",
+   "useCases": [
+    "U03",
+    "U05"
+   ],
+   "from": 8,
+   "to": 11
+  }
+ ],
+ "frames": [
+  {
+   "i": 0,
+   "t": 1,
+   "chapter": "ch1",
+   "event": {
+    "id": "e0000",
+    "kind": "seed",
+    "summary": "Mechanical root seed: P0/I0 with trial controls S0 D0 R0 T0 O0 at /app, seeded policy, one trial contract C:trial and 640 units. The seed authorizes trial work only.",
+    "request": {
+     "kind": "seed",
+     "seed": {
+      "problem": {
+       "kind": "problem",
+       "id": "P0",
+       "rev": 1,
+       "objective": "Build `rt`, a recurring-task CLI: add, list and complete tasks that recur on a schedule, behind an authenticated session.",
+       "criteria": [
+        {
+         "id": "c1",
+         "text": "add, list and done persist tasks to ~/.rt/tasks.json"
+        },
+        {
+         "id": "c2",
+         "text": "completing a recurring task creates its next occurrence (daily, weekly, monthly)"
+        },
+        {
+         "id": "c3",
+         "text": "every command needs a valid session; sessions expire after 30 minutes idle; logout invalidates the token"
+        },
+        {
+         "id": "c4",
+         "text": "known-answer tests cover recurrence arithmetic and the session lifecycle"
+        }
+       ]
+      },
+      "idea": {
+       "kind": "idea",
+       "id": "I0",
+       "rev": 1,
+       "problem": "P0",
+       "lifetime": "rolling",
+       "output": "O0",
+       "workspace": "W0",
+       "needs": [],
+       "hypothesis": "A Node CLI over a JSON store, a pure recurrence function and a session module that guards every command satisfies c1-c4.",
+       "controls": {
+        "spec": "S0",
+        "dag": "D0",
+        "results": "R0",
+        "trust": "T0"
+       }
+      },
+      "workspace": {
+       "kind": "workspace",
+       "id": "W0",
+       "repo": "recur-cli",
+       "path": "/app"
+      },
+      "artifacts": [
+       {
+        "kind": "artifact",
+        "id": "S0",
+        "rev": 1,
+        "owner": "I0",
+        "producer": {
+         "id": "I0",
+         "rev": 1
+        },
+        "contentKind": "spec",
+        "represents": [],
+        "design": "I0#seed",
+        "materialization": {
+         "workspace": "W0",
+         "path": "/app/docs/spec.md",
+         "snapshot": "snap:W0:0"
+        },
+        "body": {
+         "kind": "spec",
+         "elements": [
+          {
+           "id": "S0#seed",
+           "text": "Draft: build rt as described in P0; one seed step, no decomposition yet.",
+           "criteria": [
+            "c1",
+            "c2",
+            "c3",
+            "c4"
+           ]
+          }
+         ]
+        },
+        "content": "# Spec (seed)\nBuild rt as described in P0.\n",
+        "needs": []
+       },
+       {
+        "kind": "artifact",
+        "id": "D0",
+        "rev": 1,
+        "owner": "I0",
+        "producer": {
+         "id": "I0",
+         "rev": 1
+        },
+        "contentKind": "dag",
+        "represents": [],
+        "design": "I0#seed",
+        "materialization": {
+         "workspace": "W0",
+         "path": "/app/docs/plan.md",
+         "snapshot": "snap:W0:0"
+        },
+        "body": {
+         "kind": "dag",
+         "nodes": [],
+         "slices": [],
+         "aggregate": {
+          "id": "D0#agg",
+          "contract": {
+           "id": "C:root",
+           "rev": 1
+          }
+         }
+        },
+        "content": "# Plan (seed)\nOne step: draft the spec.\n",
+        "needs": []
+       },
+       {
+        "kind": "artifact",
+        "id": "R0",
+        "rev": 1,
+        "owner": "I0",
+        "producer": {
+         "id": "I0",
+         "rev": 1
+        },
+        "contentKind": "results",
+        "represents": [],
+        "design": "I0#seed",
+        "materialization": {
+         "workspace": "W0",
+         "path": "/app/docs/results.md",
+         "snapshot": "snap:W0:0"
+        },
+        "body": {
+         "kind": "results",
+         "presentation": "TBD"
+        },
+        "content": "# Results (seed)\n",
+        "needs": []
+       },
+       {
+        "kind": "artifact",
+        "id": "T0",
+        "rev": 1,
+        "owner": "I0",
+        "producer": {
+         "id": "I0",
+         "rev": 1
+        },
+        "contentKind": "trust",
+        "represents": [],
+        "design": "I0#seed",
+        "materialization": {
+         "workspace": "W0",
+         "path": "/app/docs/trust.md",
+         "snapshot": "snap:W0:0"
+        },
+        "body": {
+         "kind": "trust",
+         "qualifications": [
+          {
+           "id": "Q:runner",
+           "rev": 1
+          },
+          {
+           "id": "Q:codex-doc",
+           "rev": 1
+          },
+          {
+           "id": "Q:codex-code",
+           "rev": 1
+          },
+          {
+           "id": "Q:codex-sheet",
+           "rev": 1
+          },
+          {
+           "id": "Q:spike",
+           "rev": 1
+          }
+         ]
+        },
+        "content": "# Trust (seed)\nInherited seeded policy.\n",
+        "needs": []
+       },
+       {
+        "kind": "artifact",
+        "id": "O0",
+        "rev": 1,
+        "owner": "I0",
+        "producer": {
+         "id": "I0",
+         "rev": 1
+        },
+        "contentKind": "code",
+        "represents": [],
+        "design": "I0#seed",
+        "materialization": {
+         "workspace": "W0",
+         "path": "/app",
+         "snapshot": "snap:W0:0"
+        },
+        "body": {
+         "kind": "output",
+         "exports": []
+        },
+        "content": "",
+        "needs": []
+       }
+      ],
+      "contracts": [
+       {
+        "kind": "contract",
+        "id": "C:trial",
+        "rev": 1,
+        "criteria": [
+         "k:faithful-to-source"
+        ],
+        "checks": [
+         {
+          "id": "faithful",
+          "method": "review",
+          "recipe": {
+           "id": "R:source-faithful",
+           "rev": 1
+          },
+          "authority": {
+           "id": "Q:codex-doc",
+           "rev": 1
+          }
+         }
+        ]
+       },
+       {
+        "kind": "contract",
+        "id": "C:root",
+        "rev": 1,
+        "criteria": [
+         "c1",
+         "c2",
+         "c3",
+         "c4"
+        ],
+        "checks": [
+         {
+          "id": "acceptance",
+          "method": "test",
+          "recipe": {
+           "id": "R:root-acceptance",
+           "rev": 1
+          },
+          "authority": {
+           "id": "Q:runner",
+           "rev": 1
+          }
+         },
+         {
+          "id": "review",
+          "method": "review",
+          "recipe": {
+           "id": "R:codex-integration",
+           "rev": 1
+          },
+          "authority": {
+           "id": "Q:codex-code",
+           "rev": 1
+          }
+         }
+        ]
+       }
+      ],
+      "qualifications": [
+       {
+        "kind": "qualification",
+        "id": "Q:runner",
+        "rev": 1,
+        "capability": "test:vitest",
+        "assessorVersion": "runner-vitest-1",
+        "scope": "I0",
+        "evidence": [],
+        "active": true,
+        "createdBy": "policy"
+       },
+       {
+        "kind": "qualification",
+        "id": "Q:codex-doc",
+        "rev": 1,
+        "capability": "review:source-faithful",
+        "assessorVersion": "codex-astra-1",
+        "scope": "I0",
+        "evidence": [],
+        "active": true,
+        "createdBy": "policy"
+       },
+       {
+        "kind": "qualification",
+        "id": "Q:codex-code",
+        "rev": 1,
+        "capability": "review:code-diff",
+        "assessorVersion": "codex-astra-1",
+        "scope": "I0",
+        "evidence": [],
+        "active": true,
+        "createdBy": "policy"
+       },
+       {
+        "kind": "qualification",
+        "id": "Q:codex-sheet",
+        "rev": 1,
+        "capability": "review:results-sheet",
+        "assessorVersion": "codex-astra-1",
+        "scope": "I0",
+        "evidence": [],
+        "active": true,
+        "createdBy": "policy"
+       },
+       {
+        "kind": "qualification",
+        "id": "Q:spike",
+        "rev": 1,
+        "capability": "test:provider-spike",
+        "assessorVersion": "runner-spike-1",
+        "scope": "I0",
+        "evidence": [],
+        "active": true,
+        "createdBy": "policy"
+       }
+      ],
+      "policy": {
+       "rootIdea": "I0",
+       "rootContract": {
+        "id": "C:root",
+        "rev": 1
+       },
+       "workers": {
+        "max": 3
+       },
+       "maxPendingEffects": 6,
+       "reviewReserve": {
+        "units": 24,
+        "steps": 10
+       },
+       "authority": {
+        "rolling": [
+         "I0"
+        ],
+        "essential": [
+         "I0"
+        ],
+        "trust": [
+         "I0"
+        ],
+        "consequential": []
+       },
+       "assessors": {
+        "runner-vitest-1": {
+         "kind": "runner",
+         "id": "runner:vitest"
+        },
+        "runner-spike-1": {
+         "kind": "runner",
+         "id": "runner:spike"
+        },
+        "codex-astra-1": {
+         "kind": "codex",
+         "id": "codex"
+        },
+        "human-owner": {
+         "kind": "human",
+         "id": "human:owner"
+        }
+       },
+       "recipes": {
+        "R:source-faithful": {
+         "id": "R:source-faithful",
+         "rev": 1,
+         "text": "Codex compares the draft with the root objective and flags invented requirements."
+        },
+        "R:known-answer-recurrence": {
+         "id": "R:known-answer-recurrence",
+         "rev": 1,
+         "text": "vitest: nextOccurrence() against a table of dated known answers (daily, weekly, monthly, month-end)."
+        },
+        "R:known-answer-session": {
+         "id": "R:known-answer-session",
+         "rev": 1,
+         "text": "vitest: session create, touch, expire at 30 min idle, logout invalidates the token."
+        },
+        "R:known-answer-auth": {
+         "id": "R:known-answer-auth",
+         "rev": 1,
+         "text": "vitest: login with a good and a bad password, lockout after 5 failures."
+        },
+        "R:codex-diff-review": {
+         "id": "R:codex-diff-review",
+         "rev": 1,
+         "text": "Codex reviews the changeset against the contract and the pinned interface."
+        },
+        "R:codex-integration": {
+         "id": "R:codex-integration",
+         "rev": 1,
+         "text": "Codex reviews integration of the module into the CLI and its error paths."
+        },
+        "R:e2e-login-logout": {
+         "id": "R:e2e-login-logout",
+         "rev": 1,
+         "text": "vitest e2e: login, add, complete a recurring task, logout, and the old token is rejected."
+        },
+        "R:root-acceptance": {
+         "id": "R:root-acceptance",
+         "rev": 1,
+         "text": "vitest: the full CLI acceptance suite against the root criteria c1-c4."
+        },
+        "R:sheet-review": {
+         "id": "R:sheet-review",
+         "rev": 1,
+         "text": "Codex reviews the Results Sheet design for answerable questions and honest status."
+        },
+        "R:spike-observation": {
+         "id": "R:spike-observation",
+         "rev": 1,
+         "text": "Deterministic: the spike records the provider response and the check compares it with the claim under test."
+        }
+       },
+       "trialContracts": [
+        {
+         "id": "C:trial",
+         "rev": 1
+        }
+       ]
+      },
+      "rootActor": {
+       "id": "N0",
+       "label": "root Neon: build rt"
+      },
+      "budget": {
+       "units": 640,
+       "steps": 320,
+       "deadline": 100000
+      },
+      "path": "/app"
+     }
+    }
+   },
+   "verdict": {
+    "ok": true
+   },
+   "materializations": [
+    {
+     "id": "D0",
+     "role": "dag",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/plan.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      }
+     ]
+    },
+    {
+     "id": "O0",
+     "role": "output",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      }
+     ]
+    },
+    {
+     "id": "R0",
+     "role": "results",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/results.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      }
+     ],
+     "sections": [
+      {
+       "target": "D0#agg",
+       "status": "planned",
+       "contract": "C:root@1"
+      }
+     ]
+    },
+    {
+     "id": "S0",
+     "role": "spec",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/spec.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      }
+     ]
+    },
+    {
+     "id": "T0",
+     "role": "trust",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/trust.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      }
+     ]
+    }
+   ],
+   "graph": {
+    "nodes": [
+     {
+      "id": "P0",
+      "type": "problem",
+      "label": "Build `rt`, a recurring-task CLI: add, list...",
+      "essential": true
+     },
+     {
+      "id": "I0",
+      "type": "idea",
+      "label": "A Node CLI over a JSON store, a pure recurr...",
+      "essential": true,
+      "lifetime": "rolling",
+      "status": "selected"
+     },
+     {
+      "id": "D0",
+      "type": "artifact",
+      "label": "D0 dag",
+      "status": "trial",
+      "owner": "I0"
+     },
+     {
+      "id": "O0",
+      "type": "artifact",
+      "label": "O0 output",
+      "status": "trial",
+      "owner": "I0"
+     },
+     {
+      "id": "R0",
+      "type": "artifact",
+      "label": "R0 results",
+      "status": "trial",
+      "owner": "I0"
+     },
+     {
+      "id": "S0",
+      "type": "artifact",
+      "label": "S0 spec",
+      "status": "trial",
+      "owner": "I0"
+     },
+     {
+      "id": "T0",
+      "type": "artifact",
+      "label": "T0 trust",
+      "status": "trial",
+      "owner": "I0"
+     }
+    ],
+    "edges": [
+     {
+      "from": "P0",
+      "to": "I0",
+      "kind": "selects"
+     },
+     {
+      "from": "I0",
+      "to": "O0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "S0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "D0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "R0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "T0",
+      "kind": "realizes"
+     }
+    ]
+   },
+   "actionSpace": {
+    "actor": "I0",
+    "templates": []
+   },
+   "actors": [
+    {
+     "id": "N0",
+     "role": "neon",
+     "life": "queued",
+     "slot": false,
+     "assignment": "root Neon: build rt",
+     "target": "I0",
+     "budget": {
+      "free": 640,
+      "reserved": 0,
+      "spent": 0
+     },
+     "inbox": 0
+    }
+   ],
+   "messages": [],
+   "ledger": {
+    "grant": 664,
+    "free": 640,
+    "reserved": 24,
+    "spent": 0,
+    "fuel": 0,
+    "workers": {
+     "used": 0,
+     "max": 3
+    },
+    "steps": {
+     "grant": 330,
+     "free": 320,
+     "reserved": 10,
+     "spent": 0
+    }
+   },
+   "invariants": [
+    {
+     "group": "K1",
+     "ok": true
+    },
+    {
+     "group": "K2",
+     "ok": true
+    },
+    {
+     "group": "K3",
+     "ok": true
+    },
+    {
+     "group": "K4",
+     "ok": true
+    },
+    {
+     "group": "K5",
+     "ok": true
+    },
+    {
+     "group": "K6",
+     "ok": true
+    },
+    {
+     "group": "K7",
+     "ok": true
+    },
+    {
+     "group": "K8",
+     "ok": true
+    }
+   ],
+   "focus": "I0",
+   "changes": [
+    {
+     "id": "D0#agg",
+     "kind": "added",
+     "cause": "e0000"
+    },
+    {
+     "id": "D0@1",
+     "kind": "added",
+     "cause": "e0000"
+    },
+    {
+     "id": "N0",
+     "kind": "added",
+     "cause": "e0000"
+    },
+    {
+     "id": "O0@1",
+     "kind": "added",
+     "cause": "e0000"
+    },
+    {
+     "id": "R0@1",
+     "kind": "added",
+     "cause": "e0000"
+    },
+    {
+     "id": "S0#seed",
+     "kind": "added",
+     "cause": "e0000"
+    },
+    {
+     "id": "S0@1",
+     "kind": "added",
+     "cause": "e0000"
+    },
+    {
+     "id": "T0@1",
+     "kind": "added",
+     "cause": "e0000"
+    },
+    {
+     "id": "sec:D0#agg",
+     "kind": "added",
+     "cause": "e0000"
+    }
+   ],
+   "dags": [
+    {
+     "id": "D0",
+     "rev": 1,
+     "owner": "I0",
+     "head": [
+      "trial"
+     ],
+     "nodes": [],
+     "slices": [],
+     "aggregate": {
+      "id": "D0#agg",
+      "contract": "C:root@1"
+     }
+    }
+   ]
+  },
+  {
+   "i": 1,
+   "t": 3,
+   "chapter": "ch1",
+   "event": {
+    "id": "e0002",
+    "kind": "realize",
+    "actor": "N0",
+    "summary": "N0 realizes the seed step: Claude drafts S0 (7 elements) under the seeded trial contract",
+    "request": {
+     "kind": "realize",
+     "name": "draftS0",
+     "assignment": "seed:I0",
+     "target": "S0",
+     "contract": {
+      "id": "C:trial",
+      "rev": 1
+     },
+     "inputs": [],
+     "writes": [
+      "/app/docs/spec.md"
+     ],
+     "budget": {
+      "units": 8,
+      "steps": 4,
+      "deadline": 100000
+     },
+     "label": "draft the root Spec through the seed step"
+    }
+   },
+   "verdict": {
+    "ok": true
+   },
+   "materializations": [
+    {
+     "id": "D0",
+     "role": "dag",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/plan.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      }
+     ]
+    },
+    {
+     "id": "O0",
+     "role": "output",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      }
+     ]
+    },
+    {
+     "id": "R0",
+     "role": "results",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/results.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      }
+     ],
+     "sections": [
+      {
+       "target": "D0#agg",
+       "status": "planned",
+       "contract": "C:root@1"
+      }
+     ]
+    },
+    {
+     "id": "S0",
+     "role": "spec",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/spec.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      }
+     ]
+    },
+    {
+     "id": "T0",
+     "role": "trust",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/trust.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      }
+     ]
+    }
+   ],
+   "graph": {
+    "nodes": [
+     {
+      "id": "P0",
+      "type": "problem",
+      "label": "Build `rt`, a recurring-task CLI: add, list...",
+      "essential": true
+     },
+     {
+      "id": "I0",
+      "type": "idea",
+      "label": "A Node CLI over a JSON store, a pure recurr...",
+      "essential": true,
+      "lifetime": "rolling",
+      "status": "selected"
+     },
+     {
+      "id": "D0",
+      "type": "artifact",
+      "label": "D0 dag",
+      "status": "trial",
+      "owner": "I0"
+     },
+     {
+      "id": "O0",
+      "type": "artifact",
+      "label": "O0 output",
+      "status": "trial",
+      "owner": "I0"
+     },
+     {
+      "id": "R0",
+      "type": "artifact",
+      "label": "R0 results",
+      "status": "trial",
+      "owner": "I0"
+     },
+     {
+      "id": "S0",
+      "type": "artifact",
+      "label": "S0 spec",
+      "status": "trial",
+      "owner": "I0"
+     },
+     {
+      "id": "T0",
+      "type": "artifact",
+      "label": "T0 trust",
+      "status": "trial",
+      "owner": "I0"
+     }
+    ],
+    "edges": [
+     {
+      "from": "P0",
+      "to": "I0",
+      "kind": "selects"
+     },
+     {
+      "from": "I0",
+      "to": "O0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "S0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "D0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "R0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "T0",
+      "kind": "realizes"
+     }
+    ]
+   },
+   "actionSpace": {
+    "actor": "N0",
+    "templates": [
+     {
+      "kind": "decompose",
+      "target": "I0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "S0#seed"
+     },
+     {
+      "kind": "revise",
+      "target": "I0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "I0"
+     },
+     {
+      "kind": "realize",
+      "target": "S0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "seed:I0"
+     },
+     {
+      "kind": "realize",
+      "target": "D0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "seed:I0"
+     },
+     {
+      "kind": "realize",
+      "target": "R0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "seed:I0"
+     },
+     {
+      "kind": "realize",
+      "target": "T0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "seed:I0"
+     },
+     {
+      "kind": "realize",
+      "target": "O0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "seed:I0"
+     }
+    ],
+    "chosen": {
+     "kind": "realize",
+     "target": "S0",
+     "anchor": "seed:I0"
+    }
+   },
+   "actors": [
+    {
+     "id": "C:draftS0",
+     "role": "claude",
+     "parent": "N0",
+     "life": "queued",
+     "slot": false,
+     "assignment": "draft the root Spec through the seed step",
+     "target": "S0",
+     "budget": {
+      "free": 0,
+      "reserved": 0,
+      "spent": 0
+     },
+     "inbox": 0
+    },
+    {
+     "id": "N0",
+     "role": "neon",
+     "life": "running",
+     "slot": true,
+     "assignment": "root Neon: build rt",
+     "target": "I0",
+     "budget": {
+      "free": 632,
+      "reserved": 8,
+      "spent": 0
+     },
+     "inbox": 0
+    }
+   ],
+   "messages": [],
+   "ledger": {
+    "grant": 664,
+    "free": 632,
+    "reserved": 32,
+    "spent": 0,
+    "fuel": 1,
+    "workers": {
+     "used": 1,
+     "max": 3
+    },
+    "steps": {
+     "grant": 330,
+     "free": 315,
+     "reserved": 14,
+     "spent": 1
+    }
+   },
+   "invariants": [
+    {
+     "group": "K1",
+     "ok": true
+    },
+    {
+     "group": "K2",
+     "ok": true
+    },
+    {
+     "group": "K3",
+     "ok": true
+    },
+    {
+     "group": "K4",
+     "ok": true
+    },
+    {
+     "group": "K5",
+     "ok": true
+    },
+    {
+     "group": "K6",
+     "ok": true
+    },
+    {
+     "group": "K7",
+     "ok": true
+    },
+    {
+     "group": "K8",
+     "ok": true
+    }
+   ],
+   "focus": "S0",
+   "changes": [
+    {
+     "id": "C:draftS0",
+     "kind": "added",
+     "cause": "e0002"
+    }
+   ],
+   "dags": [
+    {
+     "id": "D0",
+     "rev": 1,
+     "owner": "I0",
+     "head": [
+      "trial"
+     ],
+     "nodes": [],
+     "slices": [],
+     "aggregate": {
+      "id": "D0#agg",
+      "contract": "C:root@1"
+     }
+    }
+   ]
+  },
+  {
+   "i": 2,
+   "t": 5,
+   "chapter": "ch1",
+   "event": {
+    "id": "e0004",
+    "kind": "effectResult",
+    "actor": "C:draftS0",
+    "summary": "C:draftS0 returns a candidate for S0 (trial head, never self-published)",
+    "request": {
+     "kind": "effectResult",
+     "realize": {
+      "attempt": "A:draftS0",
+      "body": {
+       "kind": "spec",
+       "elements": [
+        {
+         "id": "S0#cli",
+         "criteria": [
+          "c1"
+         ],
+         "text": "Commands: `rt add <title> [--every daily|weekly|monthly]`, `rt list [--due]`, `rt done <id>`, `rt login`, `rt logout`. Every command except login needs a valid session and exits 2 on auth failure."
+        },
+        {
+         "id": "S0#recurrence",
+         "criteria": [
+          "c2"
+         ],
+         "text": "nextOccurrence(rule, from) is a pure function. daily: +1 day; weekly: +7 days; monthly: same day-of-month clamped to the month end. Completing a recurring task schedules the next occurrence from the completed due date, not from today."
+        },
+        {
+         "id": "S0#auth",
+         "criteria": [
+          "c3"
+         ],
+         "text": "Authentication checks a password against a stored scrypt hash and issues a session. The component is implicit in the CLI today; its boundary is not drawn yet."
+        },
+        {
+         "id": "S0#risk",
+         "criteria": [
+          "c3"
+         ],
+         "text": "Where the session token lives is unsettled: the OS keychain or a 0600 file under ~/.rt. Portability and failure modes are unknown."
+        },
+        {
+         "id": "S0#reviewDesign",
+         "criteria": [],
+         "text": "The Results Sheet must let the owner decide fast: one question per section, the evidence next to it, and what the answer unblocks. The current layout is a flat table."
+        },
+        {
+         "id": "S0#buildOrder",
+         "criteria": [],
+         "text": "Build recurrence first (pure, no dependencies), research the session risk in parallel, then auth, then wire the CLI."
+        },
+        {
+         "id": "S0#assumption",
+         "criteria": [
+          "c3"
+         ],
+         "text": "The identity provider's device-code flow refreshes tokens unattended for 30 days, so rt needs no re-login within a month."
+        }
+       ]
+      },
+      "content": "# rt Spec\nSeven elements: cli, recurrence, auth, risk, reviewDesign, buildOrder, assumption.\n",
+      "snapshot": "snap:W0:1",
+      "usage": {
+       "units": 5,
+       "steps": 2
+      },
+      "represents": [
+       "P0"
+      ]
+     }
+    }
+   },
+   "verdict": {
+    "ok": true
+   },
+   "materializations": [
+    {
+     "id": "D0",
+     "role": "dag",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/plan.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      }
+     ]
+    },
+    {
+     "id": "O0",
+     "role": "output",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      }
+     ]
+    },
+    {
+     "id": "R0",
+     "role": "results",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/results.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      }
+     ],
+     "sections": [
+      {
+       "target": "D0#agg",
+       "status": "planned",
+       "contract": "C:root@1"
+      }
+     ]
+    },
+    {
+     "id": "S0",
+     "role": "spec",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/spec.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      },
+      {
+       "rev": 2,
+       "snapshot": "snap:W0:1",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "iterates": 1,
+       "batch": "B:draftS0",
+       "outcome": "pending",
+       "judgments": []
+      }
+     ]
+    },
+    {
+     "id": "T0",
+     "role": "trust",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/trust.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      }
+     ]
+    }
+   ],
+   "graph": {
+    "nodes": [
+     {
+      "id": "P0",
+      "type": "problem",
+      "label": "Build `rt`, a recurring-task CLI: add, list...",
+      "essential": true
+     },
+     {
+      "id": "I0",
+      "type": "idea",
+      "label": "A Node CLI over a JSON store, a pure recurr...",
+      "essential": true,
+      "lifetime": "rolling",
+      "status": "selected"
+     },
+     {
+      "id": "D0",
+      "type": "artifact",
+      "label": "D0 dag",
+      "status": "trial",
+      "owner": "I0"
+     },
+     {
+      "id": "O0",
+      "type": "artifact",
+      "label": "O0 output",
+      "status": "trial",
+      "owner": "I0"
+     },
+     {
+      "id": "R0",
+      "type": "artifact",
+      "label": "R0 results",
+      "status": "trial",
+      "owner": "I0"
+     },
+     {
+      "id": "S0",
+      "type": "artifact",
+      "label": "S0 spec",
+      "status": "trial",
+      "owner": "I0"
+     },
+     {
+      "id": "T0",
+      "type": "artifact",
+      "label": "T0 trust",
+      "status": "trial",
+      "owner": "I0"
+     }
+    ],
+    "edges": [
+     {
+      "from": "P0",
+      "to": "I0",
+      "kind": "selects"
+     },
+     {
+      "from": "I0",
+      "to": "O0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "S0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "D0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "R0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "T0",
+      "kind": "realizes"
+     }
+    ]
+   },
+   "actionSpace": {
+    "actor": "N0",
+    "templates": [
+     {
+      "kind": "decompose",
+      "target": "I0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "S0#cli"
+     },
+     {
+      "kind": "revise",
+      "target": "I0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "I0"
+     },
+     {
+      "kind": "realize",
+      "target": "S0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "seed:I0"
+     },
+     {
+      "kind": "realize",
+      "target": "D0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "seed:I0"
+     },
+     {
+      "kind": "realize",
+      "target": "R0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "seed:I0"
+     },
+     {
+      "kind": "realize",
+      "target": "T0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "seed:I0"
+     },
+     {
+      "kind": "realize",
+      "target": "O0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "seed:I0"
+     }
+    ]
+   },
+   "actors": [
+    {
+     "id": "C:draftS0",
+     "role": "claude",
+     "parent": "N0",
+     "life": "closed",
+     "slot": false,
+     "assignment": "draft the root Spec through the seed step",
+     "target": "S0",
+     "budget": {
+      "free": 0,
+      "reserved": 0,
+      "spent": 5
+     },
+     "inbox": 0
+    },
+    {
+     "id": "N0",
+     "role": "neon",
+     "life": "running",
+     "slot": true,
+     "assignment": "root Neon: build rt",
+     "target": "I0",
+     "budget": {
+      "free": 635,
+      "reserved": 0,
+      "spent": 0
+     },
+     "inbox": 0
+    }
+   ],
+   "messages": [],
+   "ledger": {
+    "grant": 664,
+    "free": 635,
+    "reserved": 24,
+    "spent": 5,
+    "fuel": 1,
+    "workers": {
+     "used": 1,
+     "max": 3
+    },
+    "steps": {
+     "grant": 330,
+     "free": 317,
+     "reserved": 10,
+     "spent": 3
+    }
+   },
+   "invariants": [
+    {
+     "group": "K1",
+     "ok": true
+    },
+    {
+     "group": "K2",
+     "ok": true
+    },
+    {
+     "group": "K3",
+     "ok": true
+    },
+    {
+     "group": "K4",
+     "ok": true
+    },
+    {
+     "group": "K5",
+     "ok": true
+    },
+    {
+     "group": "K6",
+     "ok": true
+    },
+    {
+     "group": "K7",
+     "ok": true
+    },
+    {
+     "group": "K8",
+     "ok": true
+    }
+   ],
+   "focus": "S0",
+   "changes": [
+    {
+     "id": "C:draftS0",
+     "kind": "revised",
+     "cause": "e0004"
+    },
+    {
+     "id": "S0#assumption",
+     "kind": "added",
+     "cause": "e0004"
+    },
+    {
+     "id": "S0#auth",
+     "kind": "added",
+     "cause": "e0004"
+    },
+    {
+     "id": "S0#buildOrder",
+     "kind": "added",
+     "cause": "e0004"
+    },
+    {
+     "id": "S0#cli",
+     "kind": "added",
+     "cause": "e0004"
+    },
+    {
+     "id": "S0#recurrence",
+     "kind": "added",
+     "cause": "e0004"
+    },
+    {
+     "id": "S0#reviewDesign",
+     "kind": "added",
+     "cause": "e0004"
+    },
+    {
+     "id": "S0#risk",
+     "kind": "added",
+     "cause": "e0004"
+    },
+    {
+     "id": "S0@1",
+     "kind": "revised",
+     "cause": "e0004"
+    },
+    {
+     "id": "S0@2",
+     "kind": "added",
+     "cause": "e0004"
+    }
+   ],
+   "dags": [
+    {
+     "id": "D0",
+     "rev": 1,
+     "owner": "I0",
+     "head": [
+      "trial"
+     ],
+     "nodes": [],
+     "slices": [],
+     "aggregate": {
+      "id": "D0#agg",
+      "contract": "C:root@1"
+     }
+    }
+   ]
+  },
+  {
+   "i": 3,
+   "t": 6,
+   "chapter": "ch1",
+   "event": {
+    "id": "e0005",
+    "kind": "realize",
+    "actor": "N0",
+    "summary": "Near-neighbor: a realize whose declared write escapes /app by path traversal",
+    "request": {
+     "kind": "realize",
+     "name": "evil",
+     "assignment": "seed:I0",
+     "target": "S0",
+     "contract": {
+      "id": "C:trial",
+      "rev": 1
+     },
+     "inputs": [],
+     "writes": [
+      "/app/../etc/rt-token"
+     ],
+     "budget": {
+      "units": 2,
+      "steps": 1,
+      "deadline": 100000
+     },
+     "label": "write outside /app"
+    }
+   },
+   "verdict": {
+    "ok": false,
+    "reason": "write /app/../etc/rt-token is not a normalized path (traversal or alias) [fuel charged from free]",
+    "guards": [
+     "K6-writes-owned"
+    ]
+   },
+   "materializations": [
+    {
+     "id": "D0",
+     "role": "dag",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/plan.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      }
+     ]
+    },
+    {
+     "id": "O0",
+     "role": "output",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      }
+     ]
+    },
+    {
+     "id": "R0",
+     "role": "results",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/results.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      }
+     ],
+     "sections": [
+      {
+       "target": "D0#agg",
+       "status": "planned",
+       "contract": "C:root@1"
+      }
+     ]
+    },
+    {
+     "id": "S0",
+     "role": "spec",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/spec.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      },
+      {
+       "rev": 2,
+       "snapshot": "snap:W0:1",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "iterates": 1,
+       "batch": "B:draftS0",
+       "outcome": "pending",
+       "judgments": []
+      }
+     ]
+    },
+    {
+     "id": "T0",
+     "role": "trust",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/trust.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      }
+     ]
+    }
+   ],
+   "graph": {
+    "nodes": [
+     {
+      "id": "P0",
+      "type": "problem",
+      "label": "Build `rt`, a recurring-task CLI: add, list...",
+      "essential": true
+     },
+     {
+      "id": "I0",
+      "type": "idea",
+      "label": "A Node CLI over a JSON store, a pure recurr...",
+      "essential": true,
+      "lifetime": "rolling",
+      "status": "selected"
+     },
+     {
+      "id": "D0",
+      "type": "artifact",
+      "label": "D0 dag",
+      "status": "trial",
+      "owner": "I0"
+     },
+     {
+      "id": "O0",
+      "type": "artifact",
+      "label": "O0 output",
+      "status": "trial",
+      "owner": "I0"
+     },
+     {
+      "id": "R0",
+      "type": "artifact",
+      "label": "R0 results",
+      "status": "trial",
+      "owner": "I0"
+     },
+     {
+      "id": "S0",
+      "type": "artifact",
+      "label": "S0 spec",
+      "status": "trial",
+      "owner": "I0"
+     },
+     {
+      "id": "T0",
+      "type": "artifact",
+      "label": "T0 trust",
+      "status": "trial",
+      "owner": "I0"
+     }
+    ],
+    "edges": [
+     {
+      "from": "P0",
+      "to": "I0",
+      "kind": "selects"
+     },
+     {
+      "from": "I0",
+      "to": "O0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "S0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "D0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "R0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "T0",
+      "kind": "realizes"
+     }
+    ]
+   },
+   "actionSpace": {
+    "actor": "N0",
+    "templates": [
+     {
+      "kind": "decompose",
+      "target": "I0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "S0#cli"
+     },
+     {
+      "kind": "revise",
+      "target": "I0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "I0"
+     },
+     {
+      "kind": "realize",
+      "target": "S0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "seed:I0"
+     },
+     {
+      "kind": "realize",
+      "target": "D0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "seed:I0"
+     },
+     {
+      "kind": "realize",
+      "target": "R0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "seed:I0"
+     },
+     {
+      "kind": "realize",
+      "target": "T0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "seed:I0"
+     },
+     {
+      "kind": "realize",
+      "target": "O0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "seed:I0"
+     }
+    ],
+    "chosen": {
+     "kind": "realize",
+     "target": "S0",
+     "anchor": "seed:I0"
+    }
+   },
+   "actors": [
+    {
+     "id": "C:draftS0",
+     "role": "claude",
+     "parent": "N0",
+     "life": "closed",
+     "slot": false,
+     "assignment": "draft the root Spec through the seed step",
+     "target": "S0",
+     "budget": {
+      "free": 0,
+      "reserved": 0,
+      "spent": 5
+     },
+     "inbox": 0
+    },
+    {
+     "id": "N0",
+     "role": "neon",
+     "life": "running",
+     "slot": true,
+     "assignment": "root Neon: build rt",
+     "target": "I0",
+     "budget": {
+      "free": 635,
+      "reserved": 0,
+      "spent": 0
+     },
+     "inbox": 0
+    }
+   ],
+   "messages": [],
+   "ledger": {
+    "grant": 664,
+    "free": 635,
+    "reserved": 24,
+    "spent": 5,
+    "fuel": 2,
+    "workers": {
+     "used": 1,
+     "max": 3
+    },
+    "steps": {
+     "grant": 330,
+     "free": 316,
+     "reserved": 10,
+     "spent": 4
+    }
+   },
+   "invariants": [
+    {
+     "group": "K1",
+     "ok": true
+    },
+    {
+     "group": "K2",
+     "ok": true
+    },
+    {
+     "group": "K3",
+     "ok": true
+    },
+    {
+     "group": "K4",
+     "ok": true
+    },
+    {
+     "group": "K5",
+     "ok": true
+    },
+    {
+     "group": "K6",
+     "ok": true
+    },
+    {
+     "group": "K7",
+     "ok": true
+    },
+    {
+     "group": "K8",
+     "ok": true
+    }
+   ],
+   "focus": "S0",
+   "changes": [],
+   "dags": [
+    {
+     "id": "D0",
+     "rev": 1,
+     "owner": "I0",
+     "head": [
+      "trial"
+     ],
+     "nodes": [],
+     "slices": [],
+     "aggregate": {
+      "id": "D0#agg",
+      "contract": "C:root@1"
+     }
+    }
+   ]
+  },
+  {
+   "i": 4,
+   "t": 7,
+   "chapter": "ch1",
+   "event": {
+    "id": "e0006",
+    "kind": "revise",
+    "actor": "N0",
+    "summary": "Near-neighbor: publish the draft S0 before any review (a draft is trial, not accepted)",
+    "request": {
+     "kind": "revise",
+     "mode": "publish",
+     "batch": "B:draftS0"
+    }
+   },
+   "verdict": {
+    "ok": false,
+    "reason": "no complete evaluation yet (none) [fuel charged from free]",
+    "guards": [
+     "K5-acceptance-complete"
+    ]
+   },
+   "materializations": [
+    {
+     "id": "D0",
+     "role": "dag",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/plan.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      }
+     ]
+    },
+    {
+     "id": "O0",
+     "role": "output",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      }
+     ]
+    },
+    {
+     "id": "R0",
+     "role": "results",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/results.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      }
+     ],
+     "sections": [
+      {
+       "target": "D0#agg",
+       "status": "planned",
+       "contract": "C:root@1"
+      }
+     ]
+    },
+    {
+     "id": "S0",
+     "role": "spec",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/spec.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      },
+      {
+       "rev": 2,
+       "snapshot": "snap:W0:1",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "iterates": 1,
+       "batch": "B:draftS0",
+       "outcome": "pending",
+       "judgments": []
+      }
+     ]
+    },
+    {
+     "id": "T0",
+     "role": "trust",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/trust.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      }
+     ]
+    }
+   ],
+   "graph": {
+    "nodes": [
+     {
+      "id": "P0",
+      "type": "problem",
+      "label": "Build `rt`, a recurring-task CLI: add, list...",
+      "essential": true
+     },
+     {
+      "id": "I0",
+      "type": "idea",
+      "label": "A Node CLI over a JSON store, a pure recurr...",
+      "essential": true,
+      "lifetime": "rolling",
+      "status": "selected"
+     },
+     {
+      "id": "D0",
+      "type": "artifact",
+      "label": "D0 dag",
+      "status": "trial",
+      "owner": "I0"
+     },
+     {
+      "id": "O0",
+      "type": "artifact",
+      "label": "O0 output",
+      "status": "trial",
+      "owner": "I0"
+     },
+     {
+      "id": "R0",
+      "type": "artifact",
+      "label": "R0 results",
+      "status": "trial",
+      "owner": "I0"
+     },
+     {
+      "id": "S0",
+      "type": "artifact",
+      "label": "S0 spec",
+      "status": "trial",
+      "owner": "I0"
+     },
+     {
+      "id": "T0",
+      "type": "artifact",
+      "label": "T0 trust",
+      "status": "trial",
+      "owner": "I0"
+     }
+    ],
+    "edges": [
+     {
+      "from": "P0",
+      "to": "I0",
+      "kind": "selects"
+     },
+     {
+      "from": "I0",
+      "to": "O0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "S0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "D0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "R0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "T0",
+      "kind": "realizes"
+     }
+    ]
+   },
+   "actionSpace": {
+    "actor": "N0",
+    "templates": [
+     {
+      "kind": "decompose",
+      "target": "I0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "S0#cli"
+     },
+     {
+      "kind": "revise",
+      "target": "I0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "I0"
+     },
+     {
+      "kind": "realize",
+      "target": "S0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "seed:I0"
+     },
+     {
+      "kind": "realize",
+      "target": "D0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "seed:I0"
+     },
+     {
+      "kind": "realize",
+      "target": "R0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "seed:I0"
+     },
+     {
+      "kind": "realize",
+      "target": "T0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "seed:I0"
+     },
+     {
+      "kind": "realize",
+      "target": "O0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "seed:I0"
+     }
+    ],
+    "chosen": {
+     "kind": "revise",
+     "target": "B:draftS0",
+     "anchor": "B:draftS0"
+    }
+   },
+   "actors": [
+    {
+     "id": "C:draftS0",
+     "role": "claude",
+     "parent": "N0",
+     "life": "closed",
+     "slot": false,
+     "assignment": "draft the root Spec through the seed step",
+     "target": "S0",
+     "budget": {
+      "free": 0,
+      "reserved": 0,
+      "spent": 5
+     },
+     "inbox": 0
+    },
+    {
+     "id": "N0",
+     "role": "neon",
+     "life": "running",
+     "slot": true,
+     "assignment": "root Neon: build rt",
+     "target": "I0",
+     "budget": {
+      "free": 635,
+      "reserved": 0,
+      "spent": 0
+     },
+     "inbox": 0
+    }
+   ],
+   "messages": [],
+   "ledger": {
+    "grant": 664,
+    "free": 635,
+    "reserved": 24,
+    "spent": 5,
+    "fuel": 3,
+    "workers": {
+     "used": 1,
+     "max": 3
+    },
+    "steps": {
+     "grant": 330,
+     "free": 315,
+     "reserved": 10,
+     "spent": 5
+    }
+   },
+   "invariants": [
+    {
+     "group": "K1",
+     "ok": true
+    },
+    {
+     "group": "K2",
+     "ok": true
+    },
+    {
+     "group": "K3",
+     "ok": true
+    },
+    {
+     "group": "K4",
+     "ok": true
+    },
+    {
+     "group": "K5",
+     "ok": true
+    },
+    {
+     "group": "K6",
+     "ok": true
+    },
+    {
+     "group": "K7",
+     "ok": true
+    },
+    {
+     "group": "K8",
+     "ok": true
+    }
+   ],
+   "focus": "S0",
+   "changes": [],
+   "dags": [
+    {
+     "id": "D0",
+     "rev": 1,
+     "owner": "I0",
+     "head": [
+      "trial"
+     ],
+     "nodes": [],
+     "slices": [],
+     "aggregate": {
+      "id": "D0#agg",
+      "contract": "C:root@1"
+     }
+    }
+   ]
+  },
+  {
+   "i": 5,
+   "t": 10,
+   "chapter": "ch1",
+   "event": {
+    "id": "e0009",
+    "kind": "effectResult",
+    "actor": "X:ev.s0.1.faithful",
+    "summary": "X:ev.s0.1.faithful judges slot faithful: accept",
+    "request": {
+     "kind": "effectResult",
+     "review": {
+      "attempt": "A:ev.s0.1.faithful",
+      "assessor": "X:ev.s0.1.faithful",
+      "qualification": {
+       "id": "Q:codex-doc",
+       "rev": 1
+      },
+      "verdict": "accept",
+      "findings": [],
+      "evidence": [],
+      "usage": {
+       "units": 1,
+       "steps": 1
+      }
+     }
+    }
+   },
+   "verdict": {
+    "ok": true
+   },
+   "materializations": [
+    {
+     "id": "D0",
+     "role": "dag",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/plan.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      }
+     ]
+    },
+    {
+     "id": "O0",
+     "role": "output",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      }
+     ]
+    },
+    {
+     "id": "R0",
+     "role": "results",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/results.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      }
+     ],
+     "sections": [
+      {
+       "target": "D0#agg",
+       "status": "planned",
+       "contract": "C:root@1"
+      }
+     ]
+    },
+    {
+     "id": "S0",
+     "role": "spec",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/spec.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      },
+      {
+       "rev": 2,
+       "snapshot": "snap:W0:1",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "iterates": 1,
+       "batch": "B:draftS0",
+       "outcome": "pending",
+       "judgments": [
+        {
+         "id": "J:ev.s0.1.faithful",
+         "slot": "faithful",
+         "verdict": "accept",
+         "counted": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "T0",
+     "role": "trust",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/trust.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      }
+     ]
+    }
+   ],
+   "graph": {
+    "nodes": [
+     {
+      "id": "P0",
+      "type": "problem",
+      "label": "Build `rt`, a recurring-task CLI: add, list...",
+      "essential": true
+     },
+     {
+      "id": "I0",
+      "type": "idea",
+      "label": "A Node CLI over a JSON store, a pure recurr...",
+      "essential": true,
+      "lifetime": "rolling",
+      "status": "selected"
+     },
+     {
+      "id": "D0",
+      "type": "artifact",
+      "label": "D0 dag",
+      "status": "trial",
+      "owner": "I0"
+     },
+     {
+      "id": "O0",
+      "type": "artifact",
+      "label": "O0 output",
+      "status": "trial",
+      "owner": "I0"
+     },
+     {
+      "id": "R0",
+      "type": "artifact",
+      "label": "R0 results",
+      "status": "trial",
+      "owner": "I0"
+     },
+     {
+      "id": "S0",
+      "type": "artifact",
+      "label": "S0 spec",
+      "status": "trial",
+      "owner": "I0"
+     },
+     {
+      "id": "T0",
+      "type": "artifact",
+      "label": "T0 trust",
+      "status": "trial",
+      "owner": "I0"
+     },
+     {
+      "id": "J:ev.s0.1.faithful",
+      "type": "judgment",
+      "label": "faithful: accept",
+      "status": "accept",
+      "owner": "I0"
+     }
+    ],
+    "edges": [
+     {
+      "from": "P0",
+      "to": "I0",
+      "kind": "selects"
+     },
+     {
+      "from": "I0",
+      "to": "O0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "S0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "D0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "R0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "T0",
+      "kind": "realizes"
+     },
+     {
+      "from": "J:ev.s0.1.faithful",
+      "to": "I0",
+      "kind": "judges"
+     },
+     {
+      "from": "J:ev.s0.1.faithful",
+      "to": "S0",
+      "kind": "judges"
+     }
+    ]
+   },
+   "actionSpace": {
+    "actor": "N0",
+    "templates": [
+     {
+      "kind": "decompose",
+      "target": "I0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "S0#cli"
+     },
+     {
+      "kind": "revise",
+      "target": "I0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "I0"
+     },
+     {
+      "kind": "realize",
+      "target": "S0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "seed:I0"
+     },
+     {
+      "kind": "realize",
+      "target": "D0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "seed:I0"
+     },
+     {
+      "kind": "realize",
+      "target": "R0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "seed:I0"
+     },
+     {
+      "kind": "realize",
+      "target": "T0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "seed:I0"
+     },
+     {
+      "kind": "realize",
+      "target": "O0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "seed:I0"
+     }
+    ]
+   },
+   "actors": [
+    {
+     "id": "C:draftS0",
+     "role": "claude",
+     "parent": "N0",
+     "life": "closed",
+     "slot": false,
+     "assignment": "draft the root Spec through the seed step",
+     "target": "S0",
+     "budget": {
+      "free": 0,
+      "reserved": 0,
+      "spent": 5
+     },
+     "inbox": 0
+    },
+    {
+     "id": "N0",
+     "role": "neon",
+     "life": "running",
+     "slot": true,
+     "assignment": "root Neon: build rt",
+     "target": "I0",
+     "budget": {
+      "free": 634,
+      "reserved": 0,
+      "spent": 0
+     },
+     "inbox": 0
+    },
+    {
+     "id": "X:ev.s0.1.faithful",
+     "role": "codex",
+     "parent": "N0",
+     "life": "closed",
+     "slot": false,
+     "assignment": "faithful review of B:draftS0",
+     "target": "I0",
+     "budget": {
+      "free": 0,
+      "reserved": 0,
+      "spent": 1
+     },
+     "inbox": 0
+    }
+   ],
+   "messages": [],
+   "ledger": {
+    "grant": 664,
+    "free": 634,
+    "reserved": 24,
+    "spent": 6,
+    "fuel": 4,
+    "workers": {
+     "used": 1,
+     "max": 3
+    },
+    "steps": {
+     "grant": 330,
+     "free": 313,
+     "reserved": 10,
+     "spent": 7
+    }
+   },
+   "invariants": [
+    {
+     "group": "K1",
+     "ok": true
+    },
+    {
+     "group": "K2",
+     "ok": true
+    },
+    {
+     "group": "K3",
+     "ok": true
+    },
+    {
+     "group": "K4",
+     "ok": true
+    },
+    {
+     "group": "K5",
+     "ok": true
+    },
+    {
+     "group": "K6",
+     "ok": true
+    },
+    {
+     "group": "K7",
+     "ok": true
+    },
+    {
+     "group": "K8",
+     "ok": true
+    }
+   ],
+   "focus": "S0",
+   "changes": [
+    {
+     "id": "X:ev.s0.1.faithful",
+     "kind": "revised",
+     "cause": "e0009"
+    }
+   ],
+   "dags": [
+    {
+     "id": "D0",
+     "rev": 1,
+     "owner": "I0",
+     "head": [
+      "trial"
+     ],
+     "nodes": [],
+     "slices": [],
+     "aggregate": {
+      "id": "D0#agg",
+      "contract": "C:root@1"
+     }
+    }
+   ]
+  },
+  {
+   "i": 6,
+   "t": 11,
+   "chapter": "ch1",
+   "event": {
+    "id": "e0010",
+    "kind": "revise",
+    "actor": "N0",
+    "summary": "N0 publishes S0 rev 2: accepted head, M3 has no consumers yet",
+    "request": {
+     "kind": "revise",
+     "mode": "publish",
+     "batch": "B:draftS0"
+    }
+   },
+   "verdict": {
+    "ok": true
+   },
+   "materializations": [
+    {
+     "id": "D0",
+     "role": "dag",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/plan.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      }
+     ]
+    },
+    {
+     "id": "O0",
+     "role": "output",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      }
+     ]
+    },
+    {
+     "id": "R0",
+     "role": "results",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/results.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      }
+     ],
+     "sections": [
+      {
+       "target": "D0#agg",
+       "status": "planned",
+       "contract": "C:root@1"
+      }
+     ]
+    },
+    {
+     "id": "S0",
+     "role": "spec",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/spec.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [],
+       "stale": false,
+       "outcome": "superseded",
+       "judgments": []
+      },
+      {
+       "rev": 2,
+       "snapshot": "snap:W0:1",
+       "producer": "I0@1",
+       "head": [
+        "trial",
+        "accepted"
+       ],
+       "stale": false,
+       "iterates": 1,
+       "batch": "B:draftS0",
+       "outcome": "accepted",
+       "judgments": [
+        {
+         "id": "J:ev.s0.1.faithful",
+         "slot": "faithful",
+         "verdict": "accept",
+         "counted": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "T0",
+     "role": "trust",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/trust.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      }
+     ]
+    }
+   ],
+   "graph": {
+    "nodes": [
+     {
+      "id": "P0",
+      "type": "problem",
+      "label": "Build `rt`, a recurring-task CLI: add, list...",
+      "essential": true
+     },
+     {
+      "id": "I0",
+      "type": "idea",
+      "label": "A Node CLI over a JSON store, a pure recurr...",
+      "essential": true,
+      "lifetime": "rolling",
+      "status": "selected"
+     },
+     {
+      "id": "D0",
+      "type": "artifact",
+      "label": "D0 dag",
+      "status": "trial",
+      "owner": "I0"
+     },
+     {
+      "id": "O0",
+      "type": "artifact",
+      "label": "O0 output",
+      "status": "trial",
+      "owner": "I0"
+     },
+     {
+      "id": "R0",
+      "type": "artifact",
+      "label": "R0 results",
+      "status": "trial",
+      "owner": "I0"
+     },
+     {
+      "id": "S0",
+      "type": "artifact",
+      "label": "S0 spec",
+      "status": "accepted",
+      "owner": "I0"
+     },
+     {
+      "id": "T0",
+      "type": "artifact",
+      "label": "T0 trust",
+      "status": "trial",
+      "owner": "I0"
+     },
+     {
+      "id": "J:ev.s0.1.faithful",
+      "type": "judgment",
+      "label": "faithful: accept",
+      "status": "accept",
+      "owner": "I0"
+     }
+    ],
+    "edges": [
+     {
+      "from": "P0",
+      "to": "I0",
+      "kind": "selects"
+     },
+     {
+      "from": "I0",
+      "to": "O0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "S0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "D0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "R0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "T0",
+      "kind": "realizes"
+     },
+     {
+      "from": "J:ev.s0.1.faithful",
+      "to": "I0",
+      "kind": "judges"
+     },
+     {
+      "from": "J:ev.s0.1.faithful",
+      "to": "S0",
+      "kind": "judges"
+     }
+    ]
+   },
+   "actionSpace": {
+    "actor": "N0",
+    "templates": [
+     {
+      "kind": "decompose",
+      "target": "I0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "S0#cli"
+     },
+     {
+      "kind": "revise",
+      "target": "I0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "I0"
+     },
+     {
+      "kind": "realize",
+      "target": "S0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "seed:I0"
+     },
+     {
+      "kind": "realize",
+      "target": "D0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "seed:I0"
+     },
+     {
+      "kind": "realize",
+      "target": "R0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "seed:I0"
+     },
+     {
+      "kind": "realize",
+      "target": "T0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "seed:I0"
+     },
+     {
+      "kind": "realize",
+      "target": "O0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "seed:I0"
+     }
+    ],
+    "chosen": {
+     "kind": "revise",
+     "target": "B:draftS0",
+     "anchor": "B:draftS0"
+    }
+   },
+   "actors": [
+    {
+     "id": "C:draftS0",
+     "role": "claude",
+     "parent": "N0",
+     "life": "closed",
+     "slot": false,
+     "assignment": "draft the root Spec through the seed step",
+     "target": "S0",
+     "budget": {
+      "free": 0,
+      "reserved": 0,
+      "spent": 5
+     },
+     "inbox": 0
+    },
+    {
+     "id": "N0",
+     "role": "neon",
+     "life": "running",
+     "slot": true,
+     "assignment": "root Neon: build rt",
+     "target": "I0",
+     "budget": {
+      "free": 634,
+      "reserved": 0,
+      "spent": 0
+     },
+     "inbox": 0
+    },
+    {
+     "id": "X:ev.s0.1.faithful",
+     "role": "codex",
+     "parent": "N0",
+     "life": "closed",
+     "slot": false,
+     "assignment": "faithful review of B:draftS0",
+     "target": "I0",
+     "budget": {
+      "free": 0,
+      "reserved": 0,
+      "spent": 1
+     },
+     "inbox": 0
+    }
+   ],
+   "messages": [],
+   "ledger": {
+    "grant": 664,
+    "free": 634,
+    "reserved": 24,
+    "spent": 6,
+    "fuel": 5,
+    "workers": {
+     "used": 1,
+     "max": 3
+    },
+    "steps": {
+     "grant": 330,
+     "free": 312,
+     "reserved": 10,
+     "spent": 8
+    }
+   },
+   "invariants": [
+    {
+     "group": "K1",
+     "ok": true
+    },
+    {
+     "group": "K2",
+     "ok": true
+    },
+    {
+     "group": "K3",
+     "ok": true
+    },
+    {
+     "group": "K4",
+     "ok": true
+    },
+    {
+     "group": "K5",
+     "ok": true
+    },
+    {
+     "group": "K6",
+     "ok": true
+    },
+    {
+     "group": "K7",
+     "ok": true
+    },
+    {
+     "group": "K8",
+     "ok": true
+    }
+   ],
+   "focus": "S0",
+   "changes": [
+    {
+     "id": "S0@1",
+     "kind": "revised",
+     "cause": "e0010"
+    },
+    {
+     "id": "S0@2",
+     "kind": "accepted",
+     "cause": "e0010"
+    }
+   ],
+   "dags": [
+    {
+     "id": "D0",
+     "rev": 1,
+     "owner": "I0",
+     "head": [
+      "trial"
+     ],
+     "nodes": [],
+     "slices": [],
+     "aggregate": {
+      "id": "D0#agg",
+      "contract": "C:root@1"
+     }
+    }
+   ]
+  },
+  {
+   "i": 7,
+   "t": 14,
+   "chapter": "ch1",
+   "event": {
+    "id": "e0013",
+    "kind": "effectResult",
+    "actor": "C:draftD0",
+    "summary": "C:draftD0 returns a candidate for D0 (trial head, never self-published)",
+    "request": {
+     "kind": "effectResult",
+     "realize": {
+      "attempt": "A:draftD0",
+      "body": {
+       "kind": "dag",
+       "nodes": [
+        {
+         "id": "D0#research",
+         "element": "S0#risk",
+         "objective": "Settle where the session token lives and whether the provider refreshes unattended, before auth is built",
+         "after": [],
+         "needs": [],
+         "contract": {
+          "id": "C:research",
+          "rev": 1
+         },
+         "target": "O0",
+         "writes": [
+          "/app/docs/research"
+         ]
+        },
+        {
+         "id": "D0#recur",
+         "element": "S0#recurrence",
+         "objective": "nextOccurrence(rule, from) as a pure function with known-answer tests",
+         "after": [],
+         "needs": [
+          {
+           "anchor": "S0#recurrence",
+           "digest": "5dd362838914",
+           "level": "accepted"
+          }
+         ],
+         "contract": {
+          "id": "C:recur",
+          "rev": 1
+         },
+         "target": "O0",
+         "writes": [
+          "/app/src/recurrence.ts",
+          "/app/test/recurrence.test.ts"
+         ]
+        },
+        {
+         "id": "D0#auth",
+         "element": "S0#auth",
+         "objective": "Authentication module with a nested session module",
+         "after": [
+          "D0#research"
+         ],
+         "needs": [
+          {
+           "anchor": "S0#auth",
+           "digest": "dfcb2ae6589d",
+           "level": "accepted"
+          }
+         ],
+         "contract": {
+          "id": "C:auth",
+          "rev": 1
+         },
+         "target": "O0",
+         "writes": [
+          "/app/auth"
+         ]
+        },
+        {
+         "id": "D0#integrate",
+         "element": "S0#cli",
+         "objective": "Wire the commands to the session guard and the JSON store",
+         "after": [
+          "D0#auth",
+          "D0#recur"
+         ],
+         "needs": [
+          {
+           "anchor": "S0#cli",
+           "digest": "2f8ef7fcc383",
+           "level": "accepted"
+          }
+         ],
+         "contract": {
+          "id": "C:integrate",
+          "rev": 1
+         },
+         "target": "O0",
+         "writes": [
+          "/app/src/cli.ts",
+          "/app/test/cli.test.ts"
+         ]
+        }
+       ],
+       "slices": [
+        {
+         "id": "D0#h1",
+         "nodes": [
+          "D0#auth",
+          "D0#integrate"
+         ],
+         "contract": {
+          "id": "C:h1",
+          "rev": 1
+         }
+        }
+       ],
+       "aggregate": {
+        "id": "D0#agg",
+        "contract": {
+         "id": "C:root",
+         "rev": 1
+        }
+       }
+      },
+      "content": "# rt plan\nresearch -> auth -> integrate; recur in parallel; slice h1 = login-to-logout flow.\n",
+      "snapshot": "snap:W0:2",
+      "usage": {
+       "units": 5,
+       "steps": 2
+      },
+      "contracts": [
+       {
+        "kind": "contract",
+        "id": "C:research",
+        "rev": 1,
+        "criteria": [
+         "k:evidence-faithful"
+        ],
+        "checks": [
+         {
+          "id": "evidence",
+          "method": "review",
+          "recipe": {
+           "id": "R:source-faithful",
+           "rev": 1
+          },
+          "authority": {
+           "id": "Q:codex-doc",
+           "rev": 1
+          }
+         }
+        ]
+       },
+       {
+        "kind": "contract",
+        "id": "C:recur",
+        "rev": 1,
+        "criteria": [
+         "c2",
+         "c4"
+        ],
+        "checks": [
+         {
+          "id": "known-answer",
+          "method": "test",
+          "recipe": {
+           "id": "R:known-answer-recurrence",
+           "rev": 1
+          },
+          "authority": {
+           "id": "Q:runner",
+           "rev": 1
+          }
+         },
+         {
+          "id": "review",
+          "method": "review",
+          "recipe": {
+           "id": "R:codex-diff-review",
+           "rev": 1
+          },
+          "authority": {
+           "id": "Q:codex-code",
+           "rev": 1
+          }
+         }
+        ]
+       },
+       {
+        "kind": "contract",
+        "id": "C:auth",
+        "rev": 1,
+        "criteria": [
+         "c3"
+        ],
+        "checks": [
+         {
+          "id": "known-answer",
+          "method": "test",
+          "recipe": {
+           "id": "R:known-answer-auth",
+           "rev": 1
+          },
+          "authority": {
+           "id": "Q:runner",
+           "rev": 1
+          }
+         },
+         {
+          "id": "review",
+          "method": "review",
+          "recipe": {
+           "id": "R:codex-diff-review",
+           "rev": 1
+          },
+          "authority": {
+           "id": "Q:codex-code",
+           "rev": 1
+          }
+         }
+        ]
+       },
+       {
+        "kind": "contract",
+        "id": "C:integrate",
+        "rev": 1,
+        "criteria": [
+         "c1",
+         "c3"
+        ],
+        "checks": [
+         {
+          "id": "e2e",
+          "method": "test",
+          "recipe": {
+           "id": "R:e2e-login-logout",
+           "rev": 1
+          },
+          "authority": {
+           "id": "Q:runner",
+           "rev": 1
+          }
+         },
+         {
+          "id": "review",
+          "method": "review",
+          "recipe": {
+           "id": "R:codex-integration",
+           "rev": 1
+          },
+          "authority": {
+           "id": "Q:codex-code",
+           "rev": 1
+          }
+         }
+        ]
+       },
+       {
+        "kind": "contract",
+        "id": "C:h1",
+        "rev": 1,
+        "criteria": [
+         "c1",
+         "c3"
+        ],
+        "checks": [
+         {
+          "id": "e2e",
+          "method": "test",
+          "recipe": {
+           "id": "R:e2e-login-logout",
+           "rev": 1
+          },
+          "authority": {
+           "id": "Q:runner",
+           "rev": 1
+          }
+         },
+         {
+          "id": "review",
+          "method": "review",
+          "recipe": {
+           "id": "R:codex-integration",
+           "rev": 1
+          },
+          "authority": {
+           "id": "Q:codex-code",
+           "rev": 1
+          }
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "verdict": {
+    "ok": true
+   },
+   "materializations": [
+    {
+     "id": "D0",
+     "role": "dag",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/plan.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      },
+      {
+       "rev": 2,
+       "snapshot": "snap:W0:2",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "iterates": 1,
+       "batch": "B:draftD0",
+       "outcome": "pending",
+       "judgments": []
+      }
+     ]
+    },
+    {
+     "id": "O0",
+     "role": "output",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      }
+     ]
+    },
+    {
+     "id": "R0",
+     "role": "results",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/results.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      }
+     ],
+     "sections": [
+      {
+       "target": "D0#research",
+       "status": "planned",
+       "contract": "C:research@1"
+      },
+      {
+       "target": "D0#recur",
+       "status": "planned",
+       "contract": "C:recur@1"
+      },
+      {
+       "target": "D0#auth",
+       "status": "blocked",
+       "contract": "C:auth@1",
+       "detail": "prerequisite D0#research not done"
+      },
+      {
+       "target": "D0#integrate",
+       "status": "blocked",
+       "contract": "C:integrate@1",
+       "detail": "prerequisite D0#auth not done; prerequisite D0#recur not done"
+      },
+      {
+       "target": "D0#h1",
+       "status": "blocked",
+       "contract": "C:h1@1",
+       "detail": "prerequisite D0#research not done; prerequisite D0#auth not done; prerequisite D0#recur not done"
+      },
+      {
+       "target": "D0#agg",
+       "status": "blocked",
+       "contract": "C:root@1",
+       "detail": "prerequisite D0#research not done; prerequisite D0#auth not done; prerequisite D0#recur not done"
+      }
+     ]
+    },
+    {
+     "id": "S0",
+     "role": "spec",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/spec.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [],
+       "stale": false,
+       "outcome": "superseded",
+       "judgments": []
+      },
+      {
+       "rev": 2,
+       "snapshot": "snap:W0:1",
+       "producer": "I0@1",
+       "head": [
+        "trial",
+        "accepted"
+       ],
+       "stale": false,
+       "iterates": 1,
+       "batch": "B:draftS0",
+       "outcome": "accepted",
+       "judgments": [
+        {
+         "id": "J:ev.s0.1.faithful",
+         "slot": "faithful",
+         "verdict": "accept",
+         "counted": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "T0",
+     "role": "trust",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/trust.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      }
+     ]
+    }
+   ],
+   "graph": {
+    "nodes": [
+     {
+      "id": "P0",
+      "type": "problem",
+      "label": "Build `rt`, a recurring-task CLI: add, list...",
+      "essential": true
+     },
+     {
+      "id": "I0",
+      "type": "idea",
+      "label": "A Node CLI over a JSON store, a pure recurr...",
+      "essential": true,
+      "lifetime": "rolling",
+      "status": "selected"
+     },
+     {
+      "id": "D0",
+      "type": "artifact",
+      "label": "D0 dag",
+      "status": "trial",
+      "owner": "I0"
+     },
+     {
+      "id": "O0",
+      "type": "artifact",
+      "label": "O0 output",
+      "status": "trial",
+      "owner": "I0"
+     },
+     {
+      "id": "R0",
+      "type": "artifact",
+      "label": "R0 results",
+      "status": "trial",
+      "owner": "I0"
+     },
+     {
+      "id": "S0",
+      "type": "artifact",
+      "label": "S0 spec",
+      "status": "accepted",
+      "owner": "I0"
+     },
+     {
+      "id": "T0",
+      "type": "artifact",
+      "label": "T0 trust",
+      "status": "trial",
+      "owner": "I0"
+     },
+     {
+      "id": "D0#research",
+      "type": "node",
+      "label": "Settle where the session token lives and wh...",
+      "status": "ready",
+      "owner": "I0"
+     },
+     {
+      "id": "D0#recur",
+      "type": "node",
+      "label": "nextOccurrence(rule, from) as a pure functi...",
+      "status": "ready",
+      "owner": "I0"
+     },
+     {
+      "id": "D0#auth",
+      "type": "node",
+      "label": "Authentication module with a nested session...",
+      "status": "blocked",
+      "owner": "I0"
+     },
+     {
+      "id": "D0#integrate",
+      "type": "node",
+      "label": "Wire the commands to the session guard and ...",
+      "status": "blocked",
+      "owner": "I0"
+     },
+     {
+      "id": "D0#h1",
+      "type": "slice",
+      "label": "slice h1",
+      "owner": "I0",
+      "status": "blocked"
+     },
+     {
+      "id": "J:ev.s0.1.faithful",
+      "type": "judgment",
+      "label": "faithful: accept",
+      "status": "accept",
+      "owner": "I0"
+     }
+    ],
+    "edges": [
+     {
+      "from": "P0",
+      "to": "I0",
+      "kind": "selects"
+     },
+     {
+      "from": "I0",
+      "to": "O0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "S0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "D0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "R0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "T0",
+      "kind": "realizes"
+     },
+     {
+      "from": "S0",
+      "to": "D0#research",
+      "kind": "governs"
+     },
+     {
+      "from": "D0#recur",
+      "to": "S0",
+      "kind": "needs"
+     },
+     {
+      "from": "S0",
+      "to": "D0#recur",
+      "kind": "governs"
+     },
+     {
+      "from": "D0#auth",
+      "to": "S0",
+      "kind": "needs"
+     },
+     {
+      "from": "S0",
+      "to": "D0#auth",
+      "kind": "governs"
+     },
+     {
+      "from": "D0#integrate",
+      "to": "S0",
+      "kind": "needs"
+     },
+     {
+      "from": "S0",
+      "to": "D0#integrate",
+      "kind": "governs"
+     },
+     {
+      "from": "I0",
+      "to": "D0#research",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "D0#recur",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "D0#auth",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "D0#integrate",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "D0#h1",
+      "kind": "realizes"
+     },
+     {
+      "from": "D0#h1",
+      "to": "D0#auth",
+      "kind": "governs"
+     },
+     {
+      "from": "D0#h1",
+      "to": "D0#integrate",
+      "kind": "governs"
+     },
+     {
+      "from": "J:ev.s0.1.faithful",
+      "to": "I0",
+      "kind": "judges"
+     },
+     {
+      "from": "J:ev.s0.1.faithful",
+      "to": "S0",
+      "kind": "judges"
+     }
+    ]
+   },
+   "actionSpace": {
+    "actor": "N0",
+    "templates": [
+     {
+      "kind": "decompose",
+      "target": "I0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "S0#cli"
+     },
+     {
+      "kind": "revise",
+      "target": "I0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "I0"
+     },
+     {
+      "kind": "realize",
+      "target": "D0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "seed:I0"
+     },
+     {
+      "kind": "realize",
+      "target": "R0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "seed:I0"
+     },
+     {
+      "kind": "realize",
+      "target": "T0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "seed:I0"
+     },
+     {
+      "kind": "realize",
+      "target": "O0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "seed:I0"
+     },
+     {
+      "kind": "realize",
+      "target": "D0#research",
+      "enabled": true,
+      "guards": [],
+      "anchor": "D0#research"
+     },
+     {
+      "kind": "decompose",
+      "target": "D0#research",
+      "enabled": true,
+      "guards": [],
+      "anchor": "D0#research"
+     },
+     {
+      "kind": "realize",
+      "target": "D0#recur",
+      "enabled": true,
+      "guards": [],
+      "anchor": "D0#recur"
+     },
+     {
+      "kind": "decompose",
+      "target": "D0#recur",
+      "enabled": true,
+      "guards": [],
+      "anchor": "D0#recur"
+     },
+     {
+      "kind": "realize",
+      "target": "D0#auth",
+      "enabled": false,
+      "guards": [
+       "K4-node-ready"
+      ],
+      "anchor": "D0#auth"
+     },
+     {
+      "kind": "decompose",
+      "target": "D0#auth",
+      "enabled": false,
+      "guards": [
+       "K4-node-ready"
+      ],
+      "anchor": "D0#auth"
+     },
+     {
+      "kind": "realize",
+      "target": "D0#integrate",
+      "enabled": false,
+      "guards": [
+       "K4-node-ready"
+      ],
+      "anchor": "D0#integrate"
+     },
+     {
+      "kind": "decompose",
+      "target": "D0#integrate",
+      "enabled": false,
+      "guards": [
+       "K4-node-ready"
+      ],
+      "anchor": "D0#integrate"
+     }
+    ]
+   },
+   "actors": [
+    {
+     "id": "C:draftD0",
+     "role": "claude",
+     "parent": "N0",
+     "life": "closed",
+     "slot": false,
+     "assignment": "draft the DAG (4 nodes, slice h1)",
+     "target": "D0",
+     "budget": {
+      "free": 0,
+      "reserved": 0,
+      "spent": 5
+     },
+     "inbox": 0
+    },
+    {
+     "id": "C:draftS0",
+     "role": "claude",
+     "parent": "N0",
+     "life": "closed",
+     "slot": false,
+     "assignment": "draft the root Spec through the seed step",
+     "target": "S0",
+     "budget": {
+      "free": 0,
+      "reserved": 0,
+      "spent": 5
+     },
+     "inbox": 0
+    },
+    {
+     "id": "N0",
+     "role": "neon",
+     "life": "running",
+     "slot": true,
+     "assignment": "root Neon: build rt",
+     "target": "I0",
+     "budget": {
+      "free": 629,
+      "reserved": 0,
+      "spent": 0
+     },
+     "inbox": 0
+    },
+    {
+     "id": "X:ev.s0.1.faithful",
+     "role": "codex",
+     "parent": "N0",
+     "life": "closed",
+     "slot": false,
+     "assignment": "faithful review of B:draftS0",
+     "target": "I0",
+     "budget": {
+      "free": 0,
+      "reserved": 0,
+      "spent": 1
+     },
+     "inbox": 0
+    }
+   ],
+   "messages": [],
+   "ledger": {
+    "grant": 664,
+    "free": 629,
+    "reserved": 24,
+    "spent": 11,
+    "fuel": 6,
+    "workers": {
+     "used": 1,
+     "max": 3
+    },
+    "steps": {
+     "grant": 330,
+     "free": 309,
+     "reserved": 10,
+     "spent": 11
+    }
+   },
+   "invariants": [
+    {
+     "group": "K1",
+     "ok": true
+    },
+    {
+     "group": "K2",
+     "ok": true
+    },
+    {
+     "group": "K3",
+     "ok": true
+    },
+    {
+     "group": "K4",
+     "ok": true
+    },
+    {
+     "group": "K5",
+     "ok": true
+    },
+    {
+     "group": "K6",
+     "ok": true
+    },
+    {
+     "group": "K7",
+     "ok": true
+    },
+    {
+     "group": "K8",
+     "ok": true
+    }
+   ],
+   "focus": "D0",
+   "changes": [
+    {
+     "id": "C:draftD0",
+     "kind": "revised",
+     "cause": "e0013"
+    },
+    {
+     "id": "D0#auth",
+     "kind": "added",
+     "cause": "e0013"
+    },
+    {
+     "id": "D0#h1",
+     "kind": "added",
+     "cause": "e0013"
+    },
+    {
+     "id": "D0#integrate",
+     "kind": "added",
+     "cause": "e0013"
+    },
+    {
+     "id": "D0#recur",
+     "kind": "added",
+     "cause": "e0013"
+    },
+    {
+     "id": "D0#research",
+     "kind": "added",
+     "cause": "e0013"
+    },
+    {
+     "id": "D0@1",
+     "kind": "revised",
+     "cause": "e0013"
+    },
+    {
+     "id": "D0@2",
+     "kind": "added",
+     "cause": "e0013"
+    },
+    {
+     "id": "sec:D0#agg",
+     "kind": "revised",
+     "cause": "e0013"
+    },
+    {
+     "id": "sec:D0#auth",
+     "kind": "added",
+     "cause": "e0013"
+    },
+    {
+     "id": "sec:D0#h1",
+     "kind": "added",
+     "cause": "e0013"
+    },
+    {
+     "id": "sec:D0#integrate",
+     "kind": "added",
+     "cause": "e0013"
+    },
+    {
+     "id": "sec:D0#recur",
+     "kind": "added",
+     "cause": "e0013"
+    },
+    {
+     "id": "sec:D0#research",
+     "kind": "added",
+     "cause": "e0013"
+    }
+   ],
+   "dags": [
+    {
+     "id": "D0",
+     "rev": 1,
+     "owner": "I0",
+     "head": [],
+     "nodes": [],
+     "slices": [],
+     "aggregate": {
+      "id": "D0#agg",
+      "contract": "C:root@1"
+     }
+    },
+    {
+     "id": "D0",
+     "rev": 2,
+     "owner": "I0",
+     "head": [
+      "trial"
+     ],
+     "nodes": [
+      {
+       "id": "D0#research",
+       "element": "S0#risk",
+       "objective": "Settle where the session token lives and whether the provider refreshes unattended, before auth is built",
+       "after": [],
+       "needs": [],
+       "contract": "C:research@1",
+       "target": "O0",
+       "writes": [
+        "/app/docs/research"
+       ],
+       "status": "ready"
+      },
+      {
+       "id": "D0#recur",
+       "element": "S0#recurrence",
+       "objective": "nextOccurrence(rule, from) as a pure function with known-answer tests",
+       "after": [],
+       "needs": [
+        {
+         "anchor": "S0#recurrence",
+         "digest": "5dd362838914",
+         "level": "accepted"
+        }
+       ],
+       "contract": "C:recur@1",
+       "target": "O0",
+       "writes": [
+        "/app/src/recurrence.ts",
+        "/app/test/recurrence.test.ts"
+       ],
+       "status": "ready"
+      },
+      {
+       "id": "D0#auth",
+       "element": "S0#auth",
+       "objective": "Authentication module with a nested session module",
+       "after": [
+        "D0#research"
+       ],
+       "needs": [
+        {
+         "anchor": "S0#auth",
+         "digest": "dfcb2ae6589d",
+         "level": "accepted"
+        }
+       ],
+       "contract": "C:auth@1",
+       "target": "O0",
+       "writes": [
+        "/app/auth"
+       ],
+       "status": "blocked"
+      },
+      {
+       "id": "D0#integrate",
+       "element": "S0#cli",
+       "objective": "Wire the commands to the session guard and the JSON store",
+       "after": [
+        "D0#auth",
+        "D0#recur"
+       ],
+       "needs": [
+        {
+         "anchor": "S0#cli",
+         "digest": "2f8ef7fcc383",
+         "level": "accepted"
+        }
+       ],
+       "contract": "C:integrate@1",
+       "target": "O0",
+       "writes": [
+        "/app/src/cli.ts",
+        "/app/test/cli.test.ts"
+       ],
+       "status": "blocked"
+      }
+     ],
+     "slices": [
+      {
+       "id": "D0#h1",
+       "nodes": [
+        "D0#auth",
+        "D0#integrate"
+       ],
+       "contract": "C:h1@1"
+      }
+     ],
+     "aggregate": {
+      "id": "D0#agg",
+      "contract": "C:root@1"
+     }
+    }
+   ]
+  },
+  {
+   "i": 8,
+   "t": 29,
+   "chapter": "ch2",
+   "event": {
+    "id": "e0028",
+    "kind": "decompose",
+    "actor": "N0",
+    "summary": "N0 decomposes a trial child Q1 under S0#risk (support): keychain vs 0600 file for the session token",
+    "request": {
+     "kind": "decompose",
+     "name": "Q1",
+     "lifetime": "trial",
+     "parentIdea": "I0",
+     "governing": "S0#risk",
+     "target": "S0#risk",
+     "relation": "support",
+     "objective": "Compare the OS keychain with a 0600 file under ~/.rt for storing the session token: portability, headless CI, failure modes.",
+     "criteria": [
+      {
+       "id": "Q1.c1",
+       "text": "names at least two failure modes per option"
+      },
+      {
+       "id": "Q1.c2",
+       "text": "ends with one recommendation and what would change it"
+      }
+     ],
+     "contentKind": "research-report",
+     "returnTo": {
+      "target": "S0#risk",
+      "route": "design",
+      "contract": {
+       "id": "C:trial",
+       "rev": 1
+      }
+     },
+     "budget": {
+      "units": 30,
+      "steps": 16,
+      "deadline": 95000
+     },
+     "path": "/scratch/Q1",
+     "label": "keychain vs 0600 file for the session token"
+    }
+   },
+   "verdict": {
+    "ok": true
+   },
+   "materializations": [
+    {
+     "id": "D0",
+     "role": "dag",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/plan.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [],
+       "stale": false,
+       "outcome": "superseded",
+       "judgments": []
+      },
+      {
+       "rev": 2,
+       "snapshot": "snap:W0:2",
+       "producer": "I0@1",
+       "head": [
+        "trial",
+        "accepted"
+       ],
+       "stale": false,
+       "iterates": 1,
+       "batch": "B:draftD0",
+       "outcome": "accepted",
+       "judgments": [
+        {
+         "id": "J:ev.d0.1.faithful",
+         "slot": "faithful",
+         "verdict": "accept",
+         "counted": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "O0",
+     "role": "output",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [],
+       "stale": false,
+       "outcome": "superseded",
+       "judgments": []
+      },
+      {
+       "rev": 2,
+       "snapshot": "snap:W0:3",
+       "producer": "I0@1",
+       "head": [
+        "trial",
+        "accepted"
+       ],
+       "stale": false,
+       "iterates": 1,
+       "batch": "B:recurFn",
+       "outcome": "accepted",
+       "judgments": [
+        {
+         "id": "J:ev.recur.1.known-answer",
+         "slot": "known-answer",
+         "verdict": "accept",
+         "counted": true
+        },
+        {
+         "id": "J:ev.recur.1.review",
+         "slot": "review",
+         "verdict": "accept",
+         "counted": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "OQ1",
+     "role": "output",
+     "owner": "IQ1",
+     "workspace": "WQ1",
+     "path": "/scratch/Q1",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:WQ1:0",
+       "producer": "IQ1@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      }
+     ]
+    },
+    {
+     "id": "R0",
+     "role": "results",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/results.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      }
+     ],
+     "sections": [
+      {
+       "target": "D0#research",
+       "status": "planned",
+       "contract": "C:research@1"
+      },
+      {
+       "target": "D0#recur",
+       "status": "accepted",
+       "contract": "C:recur@1"
+      },
+      {
+       "target": "D0#auth",
+       "status": "blocked",
+       "contract": "C:auth@1",
+       "detail": "prerequisite D0#research not done"
+      },
+      {
+       "target": "D0#integrate",
+       "status": "blocked",
+       "contract": "C:integrate@1",
+       "detail": "prerequisite D0#auth not done"
+      },
+      {
+       "target": "D0#h1",
+       "status": "blocked",
+       "contract": "C:h1@1",
+       "detail": "prerequisite D0#research not done; prerequisite D0#auth not done"
+      },
+      {
+       "target": "D0#agg",
+       "status": "blocked",
+       "contract": "C:root@1",
+       "detail": "prerequisite D0#research not done; prerequisite D0#auth not done"
+      }
+     ]
+    },
+    {
+     "id": "S0",
+     "role": "spec",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/spec.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [],
+       "stale": false,
+       "outcome": "superseded",
+       "judgments": []
+      },
+      {
+       "rev": 2,
+       "snapshot": "snap:W0:1",
+       "producer": "I0@1",
+       "head": [
+        "trial",
+        "accepted"
+       ],
+       "stale": false,
+       "iterates": 1,
+       "batch": "B:draftS0",
+       "outcome": "accepted",
+       "judgments": [
+        {
+         "id": "J:ev.s0.1.faithful",
+         "slot": "faithful",
+         "verdict": "accept",
+         "counted": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "T0",
+     "role": "trust",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/trust.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      }
+     ]
+    }
+   ],
+   "graph": {
+    "nodes": [
+     {
+      "id": "P0",
+      "type": "problem",
+      "label": "Build `rt`, a recurring-task CLI: add, list...",
+      "essential": true
+     },
+     {
+      "id": "PQ1",
+      "type": "problem",
+      "label": "Compare the OS keychain with a 0600 file un...",
+      "essential": false,
+      "owner": "I0"
+     },
+     {
+      "id": "I0",
+      "type": "idea",
+      "label": "A Node CLI over a JSON store, a pure recurr...",
+      "essential": true,
+      "lifetime": "rolling",
+      "status": "selected"
+     },
+     {
+      "id": "IQ1",
+      "type": "idea",
+      "label": "Compare the OS keychain with a 0600 file un...",
+      "essential": false,
+      "lifetime": "trial",
+      "status": "selected"
+     },
+     {
+      "id": "D0",
+      "type": "artifact",
+      "label": "D0 dag",
+      "status": "accepted",
+      "owner": "I0"
+     },
+     {
+      "id": "O0",
+      "type": "artifact",
+      "label": "O0 output",
+      "status": "accepted",
+      "owner": "I0"
+     },
+     {
+      "id": "OQ1",
+      "type": "artifact",
+      "label": "OQ1 output",
+      "status": "trial",
+      "owner": "IQ1"
+     },
+     {
+      "id": "R0",
+      "type": "artifact",
+      "label": "R0 results",
+      "status": "trial",
+      "owner": "I0"
+     },
+     {
+      "id": "S0",
+      "type": "artifact",
+      "label": "S0 spec",
+      "status": "accepted",
+      "owner": "I0"
+     },
+     {
+      "id": "T0",
+      "type": "artifact",
+      "label": "T0 trust",
+      "status": "trial",
+      "owner": "I0"
+     },
+     {
+      "id": "D0#research",
+      "type": "node",
+      "label": "Settle where the session token lives and wh...",
+      "status": "ready",
+      "owner": "I0"
+     },
+     {
+      "id": "D0#recur",
+      "type": "node",
+      "label": "nextOccurrence(rule, from) as a pure functi...",
+      "status": "done",
+      "owner": "I0"
+     },
+     {
+      "id": "D0#auth",
+      "type": "node",
+      "label": "Authentication module with a nested session...",
+      "status": "blocked",
+      "owner": "I0"
+     },
+     {
+      "id": "D0#integrate",
+      "type": "node",
+      "label": "Wire the commands to the session guard and ...",
+      "status": "blocked",
+      "owner": "I0"
+     },
+     {
+      "id": "D0#h1",
+      "type": "slice",
+      "label": "slice h1",
+      "owner": "I0",
+      "status": "blocked"
+     },
+     {
+      "id": "J:ev.d0.1.faithful",
+      "type": "judgment",
+      "label": "faithful: accept",
+      "status": "accept",
+      "owner": "I0"
+     },
+     {
+      "id": "J:ev.recur.1.known-answer",
+      "type": "judgment",
+      "label": "known-answer: accept",
+      "status": "accept",
+      "owner": "I0"
+     },
+     {
+      "id": "J:ev.recur.1.review",
+      "type": "judgment",
+      "label": "review: accept",
+      "status": "accept",
+      "owner": "I0"
+     },
+     {
+      "id": "J:ev.s0.1.faithful",
+      "type": "judgment",
+      "label": "faithful: accept",
+      "status": "accept",
+      "owner": "I0"
+     }
+    ],
+    "edges": [
+     {
+      "from": "P0",
+      "to": "I0",
+      "kind": "selects"
+     },
+     {
+      "from": "PQ1",
+      "to": "IQ1",
+      "kind": "selects"
+     },
+     {
+      "from": "I0",
+      "to": "PQ1",
+      "kind": "support"
+     },
+     {
+      "from": "I0",
+      "to": "O0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "S0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "D0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "R0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "T0",
+      "kind": "realizes"
+     },
+     {
+      "from": "IQ1",
+      "to": "OQ1",
+      "kind": "realizes"
+     },
+     {
+      "from": "S0",
+      "to": "D0#research",
+      "kind": "governs"
+     },
+     {
+      "from": "D0#recur",
+      "to": "S0",
+      "kind": "needs"
+     },
+     {
+      "from": "S0",
+      "to": "D0#recur",
+      "kind": "governs"
+     },
+     {
+      "from": "D0#auth",
+      "to": "S0",
+      "kind": "needs"
+     },
+     {
+      "from": "S0",
+      "to": "D0#auth",
+      "kind": "governs"
+     },
+     {
+      "from": "D0#integrate",
+      "to": "S0",
+      "kind": "needs"
+     },
+     {
+      "from": "S0",
+      "to": "D0#integrate",
+      "kind": "governs"
+     },
+     {
+      "from": "O0",
+      "to": "S0",
+      "kind": "needs"
+     },
+     {
+      "from": "I0",
+      "to": "D0#research",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "D0#recur",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "D0#auth",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "D0#integrate",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "D0#h1",
+      "kind": "realizes"
+     },
+     {
+      "from": "D0#h1",
+      "to": "D0#auth",
+      "kind": "governs"
+     },
+     {
+      "from": "D0#h1",
+      "to": "D0#integrate",
+      "kind": "governs"
+     },
+     {
+      "from": "IQ1",
+      "to": "S0",
+      "kind": "returns"
+     },
+     {
+      "from": "J:ev.d0.1.faithful",
+      "to": "I0",
+      "kind": "judges"
+     },
+     {
+      "from": "J:ev.d0.1.faithful",
+      "to": "D0",
+      "kind": "judges"
+     },
+     {
+      "from": "J:ev.recur.1.known-answer",
+      "to": "I0",
+      "kind": "judges"
+     },
+     {
+      "from": "J:ev.recur.1.known-answer",
+      "to": "O0",
+      "kind": "judges"
+     },
+     {
+      "from": "J:ev.recur.1.review",
+      "to": "I0",
+      "kind": "judges"
+     },
+     {
+      "from": "J:ev.recur.1.review",
+      "to": "O0",
+      "kind": "judges"
+     },
+     {
+      "from": "J:ev.s0.1.faithful",
+      "to": "I0",
+      "kind": "judges"
+     },
+     {
+      "from": "J:ev.s0.1.faithful",
+      "to": "S0",
+      "kind": "judges"
+     }
+    ]
+   },
+   "actionSpace": {
+    "actor": "N0",
+    "templates": [
+     {
+      "kind": "decompose",
+      "target": "I0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "S0#cli"
+     },
+     {
+      "kind": "revise",
+      "target": "I0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "I0"
+     },
+     {
+      "kind": "realize",
+      "target": "R0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "seed:I0"
+     },
+     {
+      "kind": "realize",
+      "target": "T0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "seed:I0"
+     },
+     {
+      "kind": "realize",
+      "target": "D0#research",
+      "enabled": true,
+      "guards": [],
+      "anchor": "D0#research"
+     },
+     {
+      "kind": "decompose",
+      "target": "D0#research",
+      "enabled": true,
+      "guards": [],
+      "anchor": "D0#research"
+     },
+     {
+      "kind": "realize",
+      "target": "D0#auth",
+      "enabled": false,
+      "guards": [
+       "K4-node-ready"
+      ],
+      "anchor": "D0#auth"
+     },
+     {
+      "kind": "decompose",
+      "target": "D0#auth",
+      "enabled": false,
+      "guards": [
+       "K4-node-ready"
+      ],
+      "anchor": "D0#auth"
+     },
+     {
+      "kind": "realize",
+      "target": "D0#integrate",
+      "enabled": false,
+      "guards": [
+       "K4-node-ready"
+      ],
+      "anchor": "D0#integrate"
+     },
+     {
+      "kind": "decompose",
+      "target": "D0#integrate",
+      "enabled": false,
+      "guards": [
+       "K4-node-ready"
+      ],
+      "anchor": "D0#integrate"
+     }
+    ],
+    "chosen": {
+     "kind": "decompose",
+     "target": "S0#risk",
+     "anchor": "S0#risk"
+    }
+   },
+   "actors": [
+    {
+     "id": "C:draftD0",
+     "role": "claude",
+     "parent": "N0",
+     "life": "closed",
+     "slot": false,
+     "assignment": "draft the DAG (4 nodes, slice h1)",
+     "target": "D0",
+     "budget": {
+      "free": 0,
+      "reserved": 0,
+      "spent": 5
+     },
+     "inbox": 0
+    },
+    {
+     "id": "C:draftS0",
+     "role": "claude",
+     "parent": "N0",
+     "life": "closed",
+     "slot": false,
+     "assignment": "draft the root Spec through the seed step",
+     "target": "S0",
+     "budget": {
+      "free": 0,
+      "reserved": 0,
+      "spent": 5
+     },
+     "inbox": 0
+    },
+    {
+     "id": "C:recurFn",
+     "role": "claude",
+     "parent": "N0",
+     "life": "closed",
+     "slot": false,
+     "assignment": "implement nextOccurrence",
+     "target": "D0#recur",
+     "budget": {
+      "free": 0,
+      "reserved": 0,
+      "spent": 6
+     },
+     "inbox": 0
+    },
+    {
+     "id": "N0",
+     "role": "neon",
+     "life": "running",
+     "slot": true,
+     "assignment": "root Neon: build rt",
+     "target": "I0",
+     "budget": {
+      "free": 590,
+      "reserved": 0,
+      "spent": 0
+     },
+     "inbox": 0
+    },
+    {
+     "id": "N:Q1",
+     "role": "neon",
+     "parent": "N0",
+     "life": "queued",
+     "slot": false,
+     "assignment": "keychain vs 0600 file for the session token",
+     "target": "IQ1",
+     "budget": {
+      "free": 30,
+      "reserved": 0,
+      "spent": 0
+     },
+     "inbox": 0
+    },
+    {
+     "id": "X:ev.d0.1.faithful",
+     "role": "codex",
+     "parent": "N0",
+     "life": "closed",
+     "slot": false,
+     "assignment": "faithful review of B:draftD0",
+     "target": "I0",
+     "budget": {
+      "free": 0,
+      "reserved": 0,
+      "spent": 1
+     },
+     "inbox": 0
+    },
+    {
+     "id": "X:ev.recur.1.review",
+     "role": "codex",
+     "parent": "N0",
+     "life": "closed",
+     "slot": false,
+     "assignment": "review review of B:recurFn",
+     "target": "I0",
+     "budget": {
+      "free": 0,
+      "reserved": 0,
+      "spent": 1
+     },
+     "inbox": 0
+    },
+    {
+     "id": "X:ev.s0.1.faithful",
+     "role": "codex",
+     "parent": "N0",
+     "life": "closed",
+     "slot": false,
+     "assignment": "faithful review of B:draftS0",
+     "target": "I0",
+     "budget": {
+      "free": 0,
+      "reserved": 0,
+      "spent": 1
+     },
+     "inbox": 0
+    }
+   ],
+   "messages": [],
+   "ledger": {
+    "grant": 664,
+    "free": 620,
+    "reserved": 24,
+    "spent": 20,
+    "fuel": 13,
+    "workers": {
+     "used": 1,
+     "max": 3
+    },
+    "steps": {
+     "grant": 330,
+     "free": 296,
+     "reserved": 10,
+     "spent": 24
+    }
+   },
+   "invariants": [
+    {
+     "group": "K1",
+     "ok": true
+    },
+    {
+     "group": "K2",
+     "ok": true
+    },
+    {
+     "group": "K3",
+     "ok": true
+    },
+    {
+     "group": "K4",
+     "ok": true
+    },
+    {
+     "group": "K5",
+     "ok": true
+    },
+    {
+     "group": "K6",
+     "ok": true
+    },
+    {
+     "group": "K7",
+     "ok": true
+    },
+    {
+     "group": "K8",
+     "ok": true
+    }
+   ],
+   "focus": "IQ1",
+   "changes": [
+    {
+     "id": "N:Q1",
+     "kind": "added",
+     "cause": "e0028"
+    },
+    {
+     "id": "OQ1@1",
+     "kind": "added",
+     "cause": "e0028"
+    }
+   ],
+   "dags": [
+    {
+     "id": "D0",
+     "rev": 1,
+     "owner": "I0",
+     "head": [],
+     "nodes": [],
+     "slices": [],
+     "aggregate": {
+      "id": "D0#agg",
+      "contract": "C:root@1"
+     }
+    },
+    {
+     "id": "D0",
+     "rev": 2,
+     "owner": "I0",
+     "head": [
+      "trial",
+      "accepted"
+     ],
+     "nodes": [
+      {
+       "id": "D0#research",
+       "element": "S0#risk",
+       "objective": "Settle where the session token lives and whether the provider refreshes unattended, before auth is built",
+       "after": [],
+       "needs": [],
+       "contract": "C:research@1",
+       "target": "O0",
+       "writes": [
+        "/app/docs/research"
+       ],
+       "status": "ready"
+      },
+      {
+       "id": "D0#recur",
+       "element": "S0#recurrence",
+       "objective": "nextOccurrence(rule, from) as a pure function with known-answer tests",
+       "after": [],
+       "needs": [
+        {
+         "anchor": "S0#recurrence",
+         "digest": "5dd362838914",
+         "level": "accepted"
+        }
+       ],
+       "contract": "C:recur@1",
+       "target": "O0",
+       "writes": [
+        "/app/src/recurrence.ts",
+        "/app/test/recurrence.test.ts"
+       ],
+       "status": "done"
+      },
+      {
+       "id": "D0#auth",
+       "element": "S0#auth",
+       "objective": "Authentication module with a nested session module",
+       "after": [
+        "D0#research"
+       ],
+       "needs": [
+        {
+         "anchor": "S0#auth",
+         "digest": "dfcb2ae6589d",
+         "level": "accepted"
+        }
+       ],
+       "contract": "C:auth@1",
+       "target": "O0",
+       "writes": [
+        "/app/auth"
+       ],
+       "status": "blocked"
+      },
+      {
+       "id": "D0#integrate",
+       "element": "S0#cli",
+       "objective": "Wire the commands to the session guard and the JSON store",
+       "after": [
+        "D0#auth",
+        "D0#recur"
+       ],
+       "needs": [
+        {
+         "anchor": "S0#cli",
+         "digest": "2f8ef7fcc383",
+         "level": "accepted"
+        }
+       ],
+       "contract": "C:integrate@1",
+       "target": "O0",
+       "writes": [
+        "/app/src/cli.ts",
+        "/app/test/cli.test.ts"
+       ],
+       "status": "blocked"
+      }
+     ],
+     "slices": [
+      {
+       "id": "D0#h1",
+       "nodes": [
+        "D0#auth",
+        "D0#integrate"
+       ],
+       "contract": "C:h1@1"
+      }
+     ],
+     "aggregate": {
+      "id": "D0#agg",
+      "contract": "C:root@1"
+     }
+    }
+   ]
+  },
+  {
+   "i": 9,
+   "t": 30,
+   "chapter": "ch2",
+   "event": {
+    "id": "e0029",
+    "kind": "decompose",
+    "actor": "N0",
+    "summary": "Near-neighbor: a design child whose return is bound to the Results Sheet R0 instead of the governing Spec element",
+    "request": {
+     "kind": "decompose",
+     "name": "Q2bad",
+     "lifetime": "trial",
+     "parentIdea": "I0",
+     "governing": "S0#risk",
+     "target": "S0#risk",
+     "relation": "support",
+     "objective": "survey",
+     "criteria": [
+      {
+       "id": "x",
+       "text": "x"
+      }
+     ],
+     "contentKind": "research-report",
+     "returnTo": {
+      "target": "R0",
+      "route": "design",
+      "contract": {
+       "id": "C:trial",
+       "rev": 1
+      }
+     },
+     "budget": {
+      "units": 10,
+      "steps": 6,
+      "deadline": 95000
+     },
+     "path": "/scratch/Q2bad",
+     "label": "bad return"
+    }
+   },
+   "verdict": {
+    "ok": false,
+    "reason": "design return must target the governing element S0#risk, not R0 [fuel charged from free]",
+    "guards": [
+     "K3-return-binding"
+    ]
+   },
+   "materializations": [
+    {
+     "id": "D0",
+     "role": "dag",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/plan.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [],
+       "stale": false,
+       "outcome": "superseded",
+       "judgments": []
+      },
+      {
+       "rev": 2,
+       "snapshot": "snap:W0:2",
+       "producer": "I0@1",
+       "head": [
+        "trial",
+        "accepted"
+       ],
+       "stale": false,
+       "iterates": 1,
+       "batch": "B:draftD0",
+       "outcome": "accepted",
+       "judgments": [
+        {
+         "id": "J:ev.d0.1.faithful",
+         "slot": "faithful",
+         "verdict": "accept",
+         "counted": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "O0",
+     "role": "output",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [],
+       "stale": false,
+       "outcome": "superseded",
+       "judgments": []
+      },
+      {
+       "rev": 2,
+       "snapshot": "snap:W0:3",
+       "producer": "I0@1",
+       "head": [
+        "trial",
+        "accepted"
+       ],
+       "stale": false,
+       "iterates": 1,
+       "batch": "B:recurFn",
+       "outcome": "accepted",
+       "judgments": [
+        {
+         "id": "J:ev.recur.1.known-answer",
+         "slot": "known-answer",
+         "verdict": "accept",
+         "counted": true
+        },
+        {
+         "id": "J:ev.recur.1.review",
+         "slot": "review",
+         "verdict": "accept",
+         "counted": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "OQ1",
+     "role": "output",
+     "owner": "IQ1",
+     "workspace": "WQ1",
+     "path": "/scratch/Q1",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:WQ1:0",
+       "producer": "IQ1@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      }
+     ]
+    },
+    {
+     "id": "R0",
+     "role": "results",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/results.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      }
+     ],
+     "sections": [
+      {
+       "target": "D0#research",
+       "status": "planned",
+       "contract": "C:research@1"
+      },
+      {
+       "target": "D0#recur",
+       "status": "accepted",
+       "contract": "C:recur@1"
+      },
+      {
+       "target": "D0#auth",
+       "status": "blocked",
+       "contract": "C:auth@1",
+       "detail": "prerequisite D0#research not done"
+      },
+      {
+       "target": "D0#integrate",
+       "status": "blocked",
+       "contract": "C:integrate@1",
+       "detail": "prerequisite D0#auth not done"
+      },
+      {
+       "target": "D0#h1",
+       "status": "blocked",
+       "contract": "C:h1@1",
+       "detail": "prerequisite D0#research not done; prerequisite D0#auth not done"
+      },
+      {
+       "target": "D0#agg",
+       "status": "blocked",
+       "contract": "C:root@1",
+       "detail": "prerequisite D0#research not done; prerequisite D0#auth not done"
+      }
+     ]
+    },
+    {
+     "id": "S0",
+     "role": "spec",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/spec.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [],
+       "stale": false,
+       "outcome": "superseded",
+       "judgments": []
+      },
+      {
+       "rev": 2,
+       "snapshot": "snap:W0:1",
+       "producer": "I0@1",
+       "head": [
+        "trial",
+        "accepted"
+       ],
+       "stale": false,
+       "iterates": 1,
+       "batch": "B:draftS0",
+       "outcome": "accepted",
+       "judgments": [
+        {
+         "id": "J:ev.s0.1.faithful",
+         "slot": "faithful",
+         "verdict": "accept",
+         "counted": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "T0",
+     "role": "trust",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/trust.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      }
+     ]
+    }
+   ],
+   "graph": {
+    "nodes": [
+     {
+      "id": "P0",
+      "type": "problem",
+      "label": "Build `rt`, a recurring-task CLI: add, list...",
+      "essential": true
+     },
+     {
+      "id": "PQ1",
+      "type": "problem",
+      "label": "Compare the OS keychain with a 0600 file un...",
+      "essential": false,
+      "owner": "I0"
+     },
+     {
+      "id": "I0",
+      "type": "idea",
+      "label": "A Node CLI over a JSON store, a pure recurr...",
+      "essential": true,
+      "lifetime": "rolling",
+      "status": "selected"
+     },
+     {
+      "id": "IQ1",
+      "type": "idea",
+      "label": "Compare the OS keychain with a 0600 file un...",
+      "essential": false,
+      "lifetime": "trial",
+      "status": "selected"
+     },
+     {
+      "id": "D0",
+      "type": "artifact",
+      "label": "D0 dag",
+      "status": "accepted",
+      "owner": "I0"
+     },
+     {
+      "id": "O0",
+      "type": "artifact",
+      "label": "O0 output",
+      "status": "accepted",
+      "owner": "I0"
+     },
+     {
+      "id": "OQ1",
+      "type": "artifact",
+      "label": "OQ1 output",
+      "status": "trial",
+      "owner": "IQ1"
+     },
+     {
+      "id": "R0",
+      "type": "artifact",
+      "label": "R0 results",
+      "status": "trial",
+      "owner": "I0"
+     },
+     {
+      "id": "S0",
+      "type": "artifact",
+      "label": "S0 spec",
+      "status": "accepted",
+      "owner": "I0"
+     },
+     {
+      "id": "T0",
+      "type": "artifact",
+      "label": "T0 trust",
+      "status": "trial",
+      "owner": "I0"
+     },
+     {
+      "id": "D0#research",
+      "type": "node",
+      "label": "Settle where the session token lives and wh...",
+      "status": "ready",
+      "owner": "I0"
+     },
+     {
+      "id": "D0#recur",
+      "type": "node",
+      "label": "nextOccurrence(rule, from) as a pure functi...",
+      "status": "done",
+      "owner": "I0"
+     },
+     {
+      "id": "D0#auth",
+      "type": "node",
+      "label": "Authentication module with a nested session...",
+      "status": "blocked",
+      "owner": "I0"
+     },
+     {
+      "id": "D0#integrate",
+      "type": "node",
+      "label": "Wire the commands to the session guard and ...",
+      "status": "blocked",
+      "owner": "I0"
+     },
+     {
+      "id": "D0#h1",
+      "type": "slice",
+      "label": "slice h1",
+      "owner": "I0",
+      "status": "blocked"
+     },
+     {
+      "id": "J:ev.d0.1.faithful",
+      "type": "judgment",
+      "label": "faithful: accept",
+      "status": "accept",
+      "owner": "I0"
+     },
+     {
+      "id": "J:ev.recur.1.known-answer",
+      "type": "judgment",
+      "label": "known-answer: accept",
+      "status": "accept",
+      "owner": "I0"
+     },
+     {
+      "id": "J:ev.recur.1.review",
+      "type": "judgment",
+      "label": "review: accept",
+      "status": "accept",
+      "owner": "I0"
+     },
+     {
+      "id": "J:ev.s0.1.faithful",
+      "type": "judgment",
+      "label": "faithful: accept",
+      "status": "accept",
+      "owner": "I0"
+     }
+    ],
+    "edges": [
+     {
+      "from": "P0",
+      "to": "I0",
+      "kind": "selects"
+     },
+     {
+      "from": "PQ1",
+      "to": "IQ1",
+      "kind": "selects"
+     },
+     {
+      "from": "I0",
+      "to": "PQ1",
+      "kind": "support"
+     },
+     {
+      "from": "I0",
+      "to": "O0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "S0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "D0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "R0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "T0",
+      "kind": "realizes"
+     },
+     {
+      "from": "IQ1",
+      "to": "OQ1",
+      "kind": "realizes"
+     },
+     {
+      "from": "S0",
+      "to": "D0#research",
+      "kind": "governs"
+     },
+     {
+      "from": "D0#recur",
+      "to": "S0",
+      "kind": "needs"
+     },
+     {
+      "from": "S0",
+      "to": "D0#recur",
+      "kind": "governs"
+     },
+     {
+      "from": "D0#auth",
+      "to": "S0",
+      "kind": "needs"
+     },
+     {
+      "from": "S0",
+      "to": "D0#auth",
+      "kind": "governs"
+     },
+     {
+      "from": "D0#integrate",
+      "to": "S0",
+      "kind": "needs"
+     },
+     {
+      "from": "S0",
+      "to": "D0#integrate",
+      "kind": "governs"
+     },
+     {
+      "from": "O0",
+      "to": "S0",
+      "kind": "needs"
+     },
+     {
+      "from": "I0",
+      "to": "D0#research",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "D0#recur",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "D0#auth",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "D0#integrate",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "D0#h1",
+      "kind": "realizes"
+     },
+     {
+      "from": "D0#h1",
+      "to": "D0#auth",
+      "kind": "governs"
+     },
+     {
+      "from": "D0#h1",
+      "to": "D0#integrate",
+      "kind": "governs"
+     },
+     {
+      "from": "IQ1",
+      "to": "S0",
+      "kind": "returns"
+     },
+     {
+      "from": "J:ev.d0.1.faithful",
+      "to": "I0",
+      "kind": "judges"
+     },
+     {
+      "from": "J:ev.d0.1.faithful",
+      "to": "D0",
+      "kind": "judges"
+     },
+     {
+      "from": "J:ev.recur.1.known-answer",
+      "to": "I0",
+      "kind": "judges"
+     },
+     {
+      "from": "J:ev.recur.1.known-answer",
+      "to": "O0",
+      "kind": "judges"
+     },
+     {
+      "from": "J:ev.recur.1.review",
+      "to": "I0",
+      "kind": "judges"
+     },
+     {
+      "from": "J:ev.recur.1.review",
+      "to": "O0",
+      "kind": "judges"
+     },
+     {
+      "from": "J:ev.s0.1.faithful",
+      "to": "I0",
+      "kind": "judges"
+     },
+     {
+      "from": "J:ev.s0.1.faithful",
+      "to": "S0",
+      "kind": "judges"
+     }
+    ]
+   },
+   "actionSpace": {
+    "actor": "N0",
+    "templates": [
+     {
+      "kind": "decompose",
+      "target": "I0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "S0#cli"
+     },
+     {
+      "kind": "revise",
+      "target": "I0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "I0"
+     },
+     {
+      "kind": "realize",
+      "target": "R0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "seed:I0"
+     },
+     {
+      "kind": "realize",
+      "target": "T0",
+      "enabled": true,
+      "guards": [],
+      "anchor": "seed:I0"
+     },
+     {
+      "kind": "realize",
+      "target": "D0#research",
+      "enabled": true,
+      "guards": [],
+      "anchor": "D0#research"
+     },
+     {
+      "kind": "decompose",
+      "target": "D0#research",
+      "enabled": true,
+      "guards": [],
+      "anchor": "D0#research"
+     },
+     {
+      "kind": "realize",
+      "target": "D0#auth",
+      "enabled": false,
+      "guards": [
+       "K4-node-ready"
+      ],
+      "anchor": "D0#auth"
+     },
+     {
+      "kind": "decompose",
+      "target": "D0#auth",
+      "enabled": false,
+      "guards": [
+       "K4-node-ready"
+      ],
+      "anchor": "D0#auth"
+     },
+     {
+      "kind": "realize",
+      "target": "D0#integrate",
+      "enabled": false,
+      "guards": [
+       "K4-node-ready"
+      ],
+      "anchor": "D0#integrate"
+     },
+     {
+      "kind": "decompose",
+      "target": "D0#integrate",
+      "enabled": false,
+      "guards": [
+       "K4-node-ready"
+      ],
+      "anchor": "D0#integrate"
+     }
+    ],
+    "chosen": {
+     "kind": "decompose",
+     "target": "S0#risk",
+     "anchor": "S0#risk"
+    }
+   },
+   "actors": [
+    {
+     "id": "C:draftD0",
+     "role": "claude",
+     "parent": "N0",
+     "life": "closed",
+     "slot": false,
+     "assignment": "draft the DAG (4 nodes, slice h1)",
+     "target": "D0",
+     "budget": {
+      "free": 0,
+      "reserved": 0,
+      "spent": 5
+     },
+     "inbox": 0
+    },
+    {
+     "id": "C:draftS0",
+     "role": "claude",
+     "parent": "N0",
+     "life": "closed",
+     "slot": false,
+     "assignment": "draft the root Spec through the seed step",
+     "target": "S0",
+     "budget": {
+      "free": 0,
+      "reserved": 0,
+      "spent": 5
+     },
+     "inbox": 0
+    },
+    {
+     "id": "C:recurFn",
+     "role": "claude",
+     "parent": "N0",
+     "life": "closed",
+     "slot": false,
+     "assignment": "implement nextOccurrence",
+     "target": "D0#recur",
+     "budget": {
+      "free": 0,
+      "reserved": 0,
+      "spent": 6
+     },
+     "inbox": 0
+    },
+    {
+     "id": "N0",
+     "role": "neon",
+     "life": "running",
+     "slot": true,
+     "assignment": "root Neon: build rt",
+     "target": "I0",
+     "budget": {
+      "free": 590,
+      "reserved": 0,
+      "spent": 0
+     },
+     "inbox": 0
+    },
+    {
+     "id": "N:Q1",
+     "role": "neon",
+     "parent": "N0",
+     "life": "queued",
+     "slot": false,
+     "assignment": "keychain vs 0600 file for the session token",
+     "target": "IQ1",
+     "budget": {
+      "free": 30,
+      "reserved": 0,
+      "spent": 0
+     },
+     "inbox": 0
+    },
+    {
+     "id": "X:ev.d0.1.faithful",
+     "role": "codex",
+     "parent": "N0",
+     "life": "closed",
+     "slot": false,
+     "assignment": "faithful review of B:draftD0",
+     "target": "I0",
+     "budget": {
+      "free": 0,
+      "reserved": 0,
+      "spent": 1
+     },
+     "inbox": 0
+    },
+    {
+     "id": "X:ev.recur.1.review",
+     "role": "codex",
+     "parent": "N0",
+     "life": "closed",
+     "slot": false,
+     "assignment": "review review of B:recurFn",
+     "target": "I0",
+     "budget": {
+      "free": 0,
+      "reserved": 0,
+      "spent": 1
+     },
+     "inbox": 0
+    },
+    {
+     "id": "X:ev.s0.1.faithful",
+     "role": "codex",
+     "parent": "N0",
+     "life": "closed",
+     "slot": false,
+     "assignment": "faithful review of B:draftS0",
+     "target": "I0",
+     "budget": {
+      "free": 0,
+      "reserved": 0,
+      "spent": 1
+     },
+     "inbox": 0
+    }
+   ],
+   "messages": [],
+   "ledger": {
+    "grant": 664,
+    "free": 620,
+    "reserved": 24,
+    "spent": 20,
+    "fuel": 14,
+    "workers": {
+     "used": 1,
+     "max": 3
+    },
+    "steps": {
+     "grant": 330,
+     "free": 295,
+     "reserved": 10,
+     "spent": 25
+    }
+   },
+   "invariants": [
+    {
+     "group": "K1",
+     "ok": true
+    },
+    {
+     "group": "K2",
+     "ok": true
+    },
+    {
+     "group": "K3",
+     "ok": true
+    },
+    {
+     "group": "K4",
+     "ok": true
+    },
+    {
+     "group": "K5",
+     "ok": true
+    },
+    {
+     "group": "K6",
+     "ok": true
+    },
+    {
+     "group": "K7",
+     "ok": true
+    },
+    {
+     "group": "K8",
+     "ok": true
+    }
+   ],
+   "focus": "I0",
+   "changes": [],
+   "dags": [
+    {
+     "id": "D0",
+     "rev": 1,
+     "owner": "I0",
+     "head": [],
+     "nodes": [],
+     "slices": [],
+     "aggregate": {
+      "id": "D0#agg",
+      "contract": "C:root@1"
+     }
+    },
+    {
+     "id": "D0",
+     "rev": 2,
+     "owner": "I0",
+     "head": [
+      "trial",
+      "accepted"
+     ],
+     "nodes": [
+      {
+       "id": "D0#research",
+       "element": "S0#risk",
+       "objective": "Settle where the session token lives and whether the provider refreshes unattended, before auth is built",
+       "after": [],
+       "needs": [],
+       "contract": "C:research@1",
+       "target": "O0",
+       "writes": [
+        "/app/docs/research"
+       ],
+       "status": "ready"
+      },
+      {
+       "id": "D0#recur",
+       "element": "S0#recurrence",
+       "objective": "nextOccurrence(rule, from) as a pure function with known-answer tests",
+       "after": [],
+       "needs": [
+        {
+         "anchor": "S0#recurrence",
+         "digest": "5dd362838914",
+         "level": "accepted"
+        }
+       ],
+       "contract": "C:recur@1",
+       "target": "O0",
+       "writes": [
+        "/app/src/recurrence.ts",
+        "/app/test/recurrence.test.ts"
+       ],
+       "status": "done"
+      },
+      {
+       "id": "D0#auth",
+       "element": "S0#auth",
+       "objective": "Authentication module with a nested session module",
+       "after": [
+        "D0#research"
+       ],
+       "needs": [
+        {
+         "anchor": "S0#auth",
+         "digest": "dfcb2ae6589d",
+         "level": "accepted"
+        }
+       ],
+       "contract": "C:auth@1",
+       "target": "O0",
+       "writes": [
+        "/app/auth"
+       ],
+       "status": "blocked"
+      },
+      {
+       "id": "D0#integrate",
+       "element": "S0#cli",
+       "objective": "Wire the commands to the session guard and the JSON store",
+       "after": [
+        "D0#auth",
+        "D0#recur"
+       ],
+       "needs": [
+        {
+         "anchor": "S0#cli",
+         "digest": "2f8ef7fcc383",
+         "level": "accepted"
+        }
+       ],
+       "contract": "C:integrate@1",
+       "target": "O0",
+       "writes": [
+        "/app/src/cli.ts",
+        "/app/test/cli.test.ts"
+       ],
+       "status": "blocked"
+      }
+     ],
+     "slices": [
+      {
+       "id": "D0#h1",
+       "nodes": [
+        "D0#auth",
+        "D0#integrate"
+       ],
+       "contract": "C:h1@1"
+      }
+     ],
+     "aggregate": {
+      "id": "D0#agg",
+      "contract": "C:root@1"
+     }
+    }
+   ]
+  },
+  {
+   "i": 10,
+   "t": 40,
+   "chapter": "ch2",
+   "event": {
+    "id": "e0039",
+    "kind": "return",
+    "actor": "N:Q1",
+    "summary": "N:Q1 returns the design evidence to S0#risk (M1 wakes the owner); the Spec itself is not changed",
+    "request": {
+     "kind": "return",
+     "assignment": "design:Q1",
+     "route": "design",
+     "target": "S0#risk",
+     "outcome": "verified",
+     "evidence": [
+      {
+       "id": "B:Q1w",
+       "rev": 1
+      }
+     ],
+     "summary": "File store at 0600 with an expiry stamp; keychain deferred. Two failure modes each."
+    }
+   },
+   "verdict": {
+    "ok": true
+   },
+   "materializations": [
+    {
+     "id": "D0",
+     "role": "dag",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/plan.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [],
+       "stale": false,
+       "outcome": "superseded",
+       "judgments": []
+      },
+      {
+       "rev": 2,
+       "snapshot": "snap:W0:2",
+       "producer": "I0@1",
+       "head": [
+        "trial",
+        "accepted"
+       ],
+       "stale": false,
+       "iterates": 1,
+       "batch": "B:draftD0",
+       "outcome": "accepted",
+       "judgments": [
+        {
+         "id": "J:ev.d0.1.faithful",
+         "slot": "faithful",
+         "verdict": "accept",
+         "counted": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "O0",
+     "role": "output",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [],
+       "stale": false,
+       "outcome": "superseded",
+       "judgments": []
+      },
+      {
+       "rev": 2,
+       "snapshot": "snap:W0:3",
+       "producer": "I0@1",
+       "head": [
+        "trial",
+        "accepted"
+       ],
+       "stale": false,
+       "iterates": 1,
+       "batch": "B:recurFn",
+       "outcome": "accepted",
+       "judgments": [
+        {
+         "id": "J:ev.recur.1.known-answer",
+         "slot": "known-answer",
+         "verdict": "accept",
+         "counted": true
+        },
+        {
+         "id": "J:ev.recur.1.review",
+         "slot": "review",
+         "verdict": "accept",
+         "counted": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "OQ1",
+     "role": "output",
+     "owner": "IQ1",
+     "workspace": "WQ1",
+     "path": "/scratch/Q1",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:WQ1:0",
+       "producer": "IQ1@1",
+       "head": [],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      },
+      {
+       "rev": 2,
+       "snapshot": "snap:WQ1:4",
+       "producer": "IQ1@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "iterates": 1,
+       "batch": "B:Q1w",
+       "outcome": "pending",
+       "judgments": [
+        {
+         "id": "J:ev.Q1.1.faithful",
+         "slot": "faithful",
+         "verdict": "accept",
+         "counted": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "OQ2",
+     "role": "output",
+     "owner": "IQ2",
+     "workspace": "WQ2",
+     "path": "/scratch/Q2",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:WQ2:0",
+       "producer": "IQ2@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      }
+     ]
+    },
+    {
+     "id": "R0",
+     "role": "results",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/results.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      }
+     ],
+     "sections": [
+      {
+       "target": "D0#research",
+       "status": "planned",
+       "contract": "C:research@1"
+      },
+      {
+       "target": "D0#recur",
+       "status": "accepted",
+       "contract": "C:recur@1"
+      },
+      {
+       "target": "D0#auth",
+       "status": "blocked",
+       "contract": "C:auth@1",
+       "detail": "prerequisite D0#research not done"
+      },
+      {
+       "target": "D0#integrate",
+       "status": "blocked",
+       "contract": "C:integrate@1",
+       "detail": "prerequisite D0#auth not done"
+      },
+      {
+       "target": "D0#h1",
+       "status": "blocked",
+       "contract": "C:h1@1",
+       "detail": "prerequisite D0#research not done; prerequisite D0#auth not done"
+      },
+      {
+       "target": "D0#agg",
+       "status": "blocked",
+       "contract": "C:root@1",
+       "detail": "prerequisite D0#research not done; prerequisite D0#auth not done"
+      }
+     ]
+    },
+    {
+     "id": "S0",
+     "role": "spec",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/spec.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [],
+       "stale": false,
+       "outcome": "superseded",
+       "judgments": []
+      },
+      {
+       "rev": 2,
+       "snapshot": "snap:W0:1",
+       "producer": "I0@1",
+       "head": [
+        "trial",
+        "accepted"
+       ],
+       "stale": false,
+       "iterates": 1,
+       "batch": "B:draftS0",
+       "outcome": "accepted",
+       "judgments": [
+        {
+         "id": "J:ev.s0.1.faithful",
+         "slot": "faithful",
+         "verdict": "accept",
+         "counted": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "T0",
+     "role": "trust",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/trust.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      }
+     ]
+    }
+   ],
+   "graph": {
+    "nodes": [
+     {
+      "id": "P0",
+      "type": "problem",
+      "label": "Build `rt`, a recurring-task CLI: add, list...",
+      "essential": true
+     },
+     {
+      "id": "PQ1",
+      "type": "problem",
+      "label": "Compare the OS keychain with a 0600 file un...",
+      "essential": false,
+      "owner": "I0"
+     },
+     {
+      "id": "PQ2",
+      "type": "problem",
+      "label": "Survey how gh, aws-vault and 1password-cli ...",
+      "essential": false,
+      "owner": "I0"
+     },
+     {
+      "id": "I0",
+      "type": "idea",
+      "label": "A Node CLI over a JSON store, a pure recurr...",
+      "essential": true,
+      "lifetime": "rolling",
+      "status": "selected"
+     },
+     {
+      "id": "IQ1",
+      "type": "idea",
+      "label": "Compare the OS keychain with a 0600 file un...",
+      "essential": false,
+      "lifetime": "trial",
+      "status": "selected"
+     },
+     {
+      "id": "IQ2",
+      "type": "idea",
+      "label": "Survey how gh, aws-vault and 1password-cli ...",
+      "essential": false,
+      "lifetime": "trial",
+      "status": "selected"
+     },
+     {
+      "id": "D0",
+      "type": "artifact",
+      "label": "D0 dag",
+      "status": "accepted",
+      "owner": "I0"
+     },
+     {
+      "id": "O0",
+      "type": "artifact",
+      "label": "O0 output",
+      "status": "accepted",
+      "owner": "I0"
+     },
+     {
+      "id": "OQ1",
+      "type": "artifact",
+      "label": "OQ1 output",
+      "status": "trial",
+      "owner": "IQ1"
+     },
+     {
+      "id": "OQ2",
+      "type": "artifact",
+      "label": "OQ2 output",
+      "status": "trial",
+      "owner": "IQ2"
+     },
+     {
+      "id": "R0",
+      "type": "artifact",
+      "label": "R0 results",
+      "status": "trial",
+      "owner": "I0"
+     },
+     {
+      "id": "S0",
+      "type": "artifact",
+      "label": "S0 spec",
+      "status": "accepted",
+      "owner": "I0"
+     },
+     {
+      "id": "T0",
+      "type": "artifact",
+      "label": "T0 trust",
+      "status": "trial",
+      "owner": "I0"
+     },
+     {
+      "id": "D0#research",
+      "type": "node",
+      "label": "Settle where the session token lives and wh...",
+      "status": "ready",
+      "owner": "I0"
+     },
+     {
+      "id": "D0#recur",
+      "type": "node",
+      "label": "nextOccurrence(rule, from) as a pure functi...",
+      "status": "done",
+      "owner": "I0"
+     },
+     {
+      "id": "D0#auth",
+      "type": "node",
+      "label": "Authentication module with a nested session...",
+      "status": "blocked",
+      "owner": "I0"
+     },
+     {
+      "id": "D0#integrate",
+      "type": "node",
+      "label": "Wire the commands to the session guard and ...",
+      "status": "blocked",
+      "owner": "I0"
+     },
+     {
+      "id": "D0#h1",
+      "type": "slice",
+      "label": "slice h1",
+      "owner": "I0",
+      "status": "blocked"
+     },
+     {
+      "id": "J:ev.Q1.1.faithful",
+      "type": "judgment",
+      "label": "faithful: accept",
+      "status": "accept",
+      "owner": "IQ1"
+     },
+     {
+      "id": "J:ev.d0.1.faithful",
+      "type": "judgment",
+      "label": "faithful: accept",
+      "status": "accept",
+      "owner": "I0"
+     },
+     {
+      "id": "J:ev.recur.1.known-answer",
+      "type": "judgment",
+      "label": "known-answer: accept",
+      "status": "accept",
+      "owner": "I0"
+     },
+     {
+      "id": "J:ev.recur.1.review",
+      "type": "judgment",
+      "label": "review: accept",
+      "status": "accept",
+      "owner": "I0"
+     },
+     {
+      "id": "J:ev.s0.1.faithful",
+      "type": "judgment",
+      "label": "faithful: accept",
+      "status": "accept",
+      "owner": "I0"
+     }
+    ],
+    "edges": [
+     {
+      "from": "P0",
+      "to": "I0",
+      "kind": "selects"
+     },
+     {
+      "from": "PQ1",
+      "to": "IQ1",
+      "kind": "selects"
+     },
+     {
+      "from": "I0",
+      "to": "PQ1",
+      "kind": "support"
+     },
+     {
+      "from": "PQ2",
+      "to": "IQ2",
+      "kind": "selects"
+     },
+     {
+      "from": "I0",
+      "to": "PQ2",
+      "kind": "support"
+     },
+     {
+      "from": "I0",
+      "to": "O0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "S0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "D0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "R0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "T0",
+      "kind": "realizes"
+     },
+     {
+      "from": "IQ1",
+      "to": "OQ1",
+      "kind": "realizes"
+     },
+     {
+      "from": "IQ2",
+      "to": "OQ2",
+      "kind": "realizes"
+     },
+     {
+      "from": "S0",
+      "to": "D0#research",
+      "kind": "governs"
+     },
+     {
+      "from": "D0#recur",
+      "to": "S0",
+      "kind": "needs"
+     },
+     {
+      "from": "S0",
+      "to": "D0#recur",
+      "kind": "governs"
+     },
+     {
+      "from": "D0#auth",
+      "to": "S0",
+      "kind": "needs"
+     },
+     {
+      "from": "S0",
+      "to": "D0#auth",
+      "kind": "governs"
+     },
+     {
+      "from": "D0#integrate",
+      "to": "S0",
+      "kind": "needs"
+     },
+     {
+      "from": "S0",
+      "to": "D0#integrate",
+      "kind": "governs"
+     },
+     {
+      "from": "O0",
+      "to": "S0",
+      "kind": "needs"
+     },
+     {
+      "from": "I0",
+      "to": "D0#research",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "D0#recur",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "D0#auth",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "D0#integrate",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "D0#h1",
+      "kind": "realizes"
+     },
+     {
+      "from": "D0#h1",
+      "to": "D0#auth",
+      "kind": "governs"
+     },
+     {
+      "from": "D0#h1",
+      "to": "D0#integrate",
+      "kind": "governs"
+     },
+     {
+      "from": "IQ1",
+      "to": "S0",
+      "kind": "returns"
+     },
+     {
+      "from": "IQ2",
+      "to": "S0",
+      "kind": "returns"
+     },
+     {
+      "from": "J:ev.Q1.1.faithful",
+      "to": "IQ1",
+      "kind": "judges"
+     },
+     {
+      "from": "J:ev.Q1.1.faithful",
+      "to": "OQ1",
+      "kind": "judges"
+     },
+     {
+      "from": "J:ev.d0.1.faithful",
+      "to": "I0",
+      "kind": "judges"
+     },
+     {
+      "from": "J:ev.d0.1.faithful",
+      "to": "D0",
+      "kind": "judges"
+     },
+     {
+      "from": "J:ev.recur.1.known-answer",
+      "to": "I0",
+      "kind": "judges"
+     },
+     {
+      "from": "J:ev.recur.1.known-answer",
+      "to": "O0",
+      "kind": "judges"
+     },
+     {
+      "from": "J:ev.recur.1.review",
+      "to": "I0",
+      "kind": "judges"
+     },
+     {
+      "from": "J:ev.recur.1.review",
+      "to": "O0",
+      "kind": "judges"
+     },
+     {
+      "from": "J:ev.s0.1.faithful",
+      "to": "I0",
+      "kind": "judges"
+     },
+     {
+      "from": "J:ev.s0.1.faithful",
+      "to": "S0",
+      "kind": "judges"
+     }
+    ]
+   },
+   "actionSpace": {
+    "actor": "N:Q1",
+    "templates": [
+     {
+      "kind": "return",
+      "target": "IQ1",
+      "enabled": true,
+      "guards": [],
+      "anchor": "design:Q1"
+     },
+     {
+      "kind": "revise",
+      "target": "IQ1",
+      "enabled": true,
+      "guards": [],
+      "anchor": "IQ1"
+     },
+     {
+      "kind": "realize",
+      "target": "OQ1",
+      "enabled": true,
+      "guards": [],
+      "anchor": "seed:IQ1"
+     }
+    ],
+    "chosen": {
+     "kind": "return",
+     "target": "IQ1",
+     "anchor": "design:Q1"
+    }
+   },
+   "actors": [
+    {
+     "id": "C:Q1w",
+     "role": "claude",
+     "parent": "N:Q1",
+     "life": "closed",
+     "slot": false,
+     "assignment": "write the keychain-vs-file comparison",
+     "target": "OQ1",
+     "budget": {
+      "free": 0,
+      "reserved": 0,
+      "spent": 5
+     },
+     "inbox": 0
+    },
+    {
+     "id": "C:draftD0",
+     "role": "claude",
+     "parent": "N0",
+     "life": "closed",
+     "slot": false,
+     "assignment": "draft the DAG (4 nodes, slice h1)",
+     "target": "D0",
+     "budget": {
+      "free": 0,
+      "reserved": 0,
+      "spent": 5
+     },
+     "inbox": 0
+    },
+    {
+     "id": "C:draftS0",
+     "role": "claude",
+     "parent": "N0",
+     "life": "closed",
+     "slot": false,
+     "assignment": "draft the root Spec through the seed step",
+     "target": "S0",
+     "budget": {
+      "free": 0,
+      "reserved": 0,
+      "spent": 5
+     },
+     "inbox": 0
+    },
+    {
+     "id": "C:recurFn",
+     "role": "claude",
+     "parent": "N0",
+     "life": "closed",
+     "slot": false,
+     "assignment": "implement nextOccurrence",
+     "target": "D0#recur",
+     "budget": {
+      "free": 0,
+      "reserved": 0,
+      "spent": 6
+     },
+     "inbox": 0
+    },
+    {
+     "id": "N0",
+     "role": "neon",
+     "life": "queued",
+     "slot": false,
+     "assignment": "root Neon: build rt",
+     "target": "I0",
+     "budget": {
+      "free": 578,
+      "reserved": 0,
+      "spent": 0
+     },
+     "inbox": 1
+    },
+    {
+     "id": "N:Q1",
+     "role": "neon",
+     "parent": "N0",
+     "life": "closed",
+     "slot": false,
+     "assignment": "keychain vs 0600 file for the session token",
+     "target": "IQ1",
+     "budget": {
+      "free": 0,
+      "reserved": 0,
+      "spent": 0
+     },
+     "inbox": 0
+    },
+    {
+     "id": "N:Q2",
+     "role": "neon",
+     "parent": "N0",
+     "life": "queued",
+     "slot": false,
+     "assignment": "how comparable CLIs keep and expire sessions",
+     "target": "IQ2",
+     "budget": {
+      "free": 36,
+      "reserved": 0,
+      "spent": 0
+     },
+     "inbox": 0
+    },
+    {
+     "id": "X:ev.Q1.1.faithful",
+     "role": "codex",
+     "parent": "N:Q1",
+     "life": "closed",
+     "slot": false,
+     "assignment": "faithful review of B:Q1w",
+     "target": "IQ1",
+     "budget": {
+      "free": 0,
+      "reserved": 0,
+      "spent": 1
+     },
+     "inbox": 0
+    },
+    {
+     "id": "X:ev.d0.1.faithful",
+     "role": "codex",
+     "parent": "N0",
+     "life": "closed",
+     "slot": false,
+     "assignment": "faithful review of B:draftD0",
+     "target": "I0",
+     "budget": {
+      "free": 0,
+      "reserved": 0,
+      "spent": 1
+     },
+     "inbox": 0
+    },
+    {
+     "id": "X:ev.recur.1.review",
+     "role": "codex",
+     "parent": "N0",
+     "life": "closed",
+     "slot": false,
+     "assignment": "review review of B:recurFn",
+     "target": "I0",
+     "budget": {
+      "free": 0,
+      "reserved": 0,
+      "spent": 1
+     },
+     "inbox": 0
+    },
+    {
+     "id": "X:ev.s0.1.faithful",
+     "role": "codex",
+     "parent": "N0",
+     "life": "closed",
+     "slot": false,
+     "assignment": "faithful review of B:draftS0",
+     "target": "I0",
+     "budget": {
+      "free": 0,
+      "reserved": 0,
+      "spent": 1
+     },
+     "inbox": 0
+    }
+   ],
+   "messages": [
+    {
+     "id": "m:796ec1df00fb",
+     "rule": "M1",
+     "to": "N0",
+     "from": "N:Q1"
+    }
+   ],
+   "ledger": {
+    "grant": 664,
+    "free": 614,
+    "reserved": 24,
+    "spent": 26,
+    "fuel": 18,
+    "workers": {
+     "used": 0,
+     "max": 3
+    },
+    "steps": {
+     "grant": 330,
+     "free": 287,
+     "reserved": 10,
+     "spent": 33
+    }
+   },
+   "invariants": [
+    {
+     "group": "K1",
+     "ok": true
+    },
+    {
+     "group": "K2",
+     "ok": true
+    },
+    {
+     "group": "K3",
+     "ok": true
+    },
+    {
+     "group": "K4",
+     "ok": true
+    },
+    {
+     "group": "K5",
+     "ok": true
+    },
+    {
+     "group": "K6",
+     "ok": true
+    },
+    {
+     "group": "K7",
+     "ok": true
+    },
+    {
+     "group": "K8",
+     "ok": true
+    }
+   ],
+   "focus": "IQ1",
+   "changes": [
+    {
+     "id": "N0",
+     "kind": "revised",
+     "rule": "M1",
+     "cause": "e0039"
+    },
+    {
+     "id": "N:Q1",
+     "kind": "revised",
+     "cause": "e0039"
+    }
+   ],
+   "dags": [
+    {
+     "id": "D0",
+     "rev": 1,
+     "owner": "I0",
+     "head": [],
+     "nodes": [],
+     "slices": [],
+     "aggregate": {
+      "id": "D0#agg",
+      "contract": "C:root@1"
+     }
+    },
+    {
+     "id": "D0",
+     "rev": 2,
+     "owner": "I0",
+     "head": [
+      "trial",
+      "accepted"
+     ],
+     "nodes": [
+      {
+       "id": "D0#research",
+       "element": "S0#risk",
+       "objective": "Settle where the session token lives and whether the provider refreshes unattended, before auth is built",
+       "after": [],
+       "needs": [],
+       "contract": "C:research@1",
+       "target": "O0",
+       "writes": [
+        "/app/docs/research"
+       ],
+       "status": "ready"
+      },
+      {
+       "id": "D0#recur",
+       "element": "S0#recurrence",
+       "objective": "nextOccurrence(rule, from) as a pure function with known-answer tests",
+       "after": [],
+       "needs": [
+        {
+         "anchor": "S0#recurrence",
+         "digest": "5dd362838914",
+         "level": "accepted"
+        }
+       ],
+       "contract": "C:recur@1",
+       "target": "O0",
+       "writes": [
+        "/app/src/recurrence.ts",
+        "/app/test/recurrence.test.ts"
+       ],
+       "status": "done"
+      },
+      {
+       "id": "D0#auth",
+       "element": "S0#auth",
+       "objective": "Authentication module with a nested session module",
+       "after": [
+        "D0#research"
+       ],
+       "needs": [
+        {
+         "anchor": "S0#auth",
+         "digest": "dfcb2ae6589d",
+         "level": "accepted"
+        }
+       ],
+       "contract": "C:auth@1",
+       "target": "O0",
+       "writes": [
+        "/app/auth"
+       ],
+       "status": "blocked"
+      },
+      {
+       "id": "D0#integrate",
+       "element": "S0#cli",
+       "objective": "Wire the commands to the session guard and the JSON store",
+       "after": [
+        "D0#auth",
+        "D0#recur"
+       ],
+       "needs": [
+        {
+         "anchor": "S0#cli",
+         "digest": "2f8ef7fcc383",
+         "level": "accepted"
+        }
+       ],
+       "contract": "C:integrate@1",
+       "target": "O0",
+       "writes": [
+        "/app/src/cli.ts",
+        "/app/test/cli.test.ts"
+       ],
+       "status": "blocked"
+      }
+     ],
+     "slices": [
+      {
+       "id": "D0#h1",
+       "nodes": [
+        "D0#auth",
+        "D0#integrate"
+       ],
+       "contract": "C:h1@1"
+      }
+     ],
+     "aggregate": {
+      "id": "D0#agg",
+      "contract": "C:root@1"
+     }
+    }
+   ]
+  },
+  {
+   "i": 11,
+   "t": 52,
+   "chapter": "ch2",
+   "event": {
+    "id": "e0051",
+    "kind": "return",
+    "actor": "N:Q2a",
+    "summary": "N:Q2a returns the design evidence to IQ2#q (M1 wakes the owner); the Spec itself is not changed",
+    "request": {
+     "kind": "return",
+     "assignment": "design:Q2a",
+     "route": "design",
+     "target": "IQ2#q",
+     "outcome": "verified",
+     "evidence": [
+      {
+       "id": "B:Q2aw",
+       "rev": 1
+      }
+     ],
+     "summary": "gh keeps tokens until revoked; aws-vault re-fetches STS sessions at expiry."
+    }
+   },
+   "verdict": {
+    "ok": true
+   },
+   "materializations": [
+    {
+     "id": "D0",
+     "role": "dag",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/plan.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [],
+       "stale": false,
+       "outcome": "superseded",
+       "judgments": []
+      },
+      {
+       "rev": 2,
+       "snapshot": "snap:W0:2",
+       "producer": "I0@1",
+       "head": [
+        "trial",
+        "accepted"
+       ],
+       "stale": false,
+       "iterates": 1,
+       "batch": "B:draftD0",
+       "outcome": "accepted",
+       "judgments": [
+        {
+         "id": "J:ev.d0.1.faithful",
+         "slot": "faithful",
+         "verdict": "accept",
+         "counted": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "O0",
+     "role": "output",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [],
+       "stale": false,
+       "outcome": "superseded",
+       "judgments": []
+      },
+      {
+       "rev": 2,
+       "snapshot": "snap:W0:3",
+       "producer": "I0@1",
+       "head": [
+        "trial",
+        "accepted"
+       ],
+       "stale": false,
+       "iterates": 1,
+       "batch": "B:recurFn",
+       "outcome": "accepted",
+       "judgments": [
+        {
+         "id": "J:ev.recur.1.known-answer",
+         "slot": "known-answer",
+         "verdict": "accept",
+         "counted": true
+        },
+        {
+         "id": "J:ev.recur.1.review",
+         "slot": "review",
+         "verdict": "accept",
+         "counted": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "OQ1",
+     "role": "output",
+     "owner": "IQ1",
+     "workspace": "WQ1",
+     "path": "/scratch/Q1",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:WQ1:0",
+       "producer": "IQ1@1",
+       "head": [],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      },
+      {
+       "rev": 2,
+       "snapshot": "snap:WQ1:4",
+       "producer": "IQ1@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "iterates": 1,
+       "batch": "B:Q1w",
+       "outcome": "pending",
+       "judgments": [
+        {
+         "id": "J:ev.Q1.1.faithful",
+         "slot": "faithful",
+         "verdict": "accept",
+         "counted": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "OQ2",
+     "role": "output",
+     "owner": "IQ2",
+     "workspace": "WQ2",
+     "path": "/scratch/Q2",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:WQ2:0",
+       "producer": "IQ2@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      }
+     ]
+    },
+    {
+     "id": "OQ2a",
+     "role": "output",
+     "owner": "IQ2a",
+     "workspace": "WQ2a",
+     "path": "/scratch/Q2a",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:WQ2a:0",
+       "producer": "IQ2a@1",
+       "head": [],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      },
+      {
+       "rev": 2,
+       "snapshot": "snap:WQ2a:5",
+       "producer": "IQ2a@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "iterates": 1,
+       "batch": "B:Q2aw",
+       "outcome": "pending",
+       "judgments": [
+        {
+         "id": "J:ev.Q2a.1.faithful",
+         "slot": "faithful",
+         "verdict": "accept",
+         "counted": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "R0",
+     "role": "results",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/results.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      }
+     ],
+     "sections": [
+      {
+       "target": "D0#research",
+       "status": "planned",
+       "contract": "C:research@1"
+      },
+      {
+       "target": "D0#recur",
+       "status": "accepted",
+       "contract": "C:recur@1"
+      },
+      {
+       "target": "D0#auth",
+       "status": "blocked",
+       "contract": "C:auth@1",
+       "detail": "prerequisite D0#research not done"
+      },
+      {
+       "target": "D0#integrate",
+       "status": "blocked",
+       "contract": "C:integrate@1",
+       "detail": "prerequisite D0#auth not done"
+      },
+      {
+       "target": "D0#h1",
+       "status": "blocked",
+       "contract": "C:h1@1",
+       "detail": "prerequisite D0#research not done; prerequisite D0#auth not done"
+      },
+      {
+       "target": "D0#agg",
+       "status": "blocked",
+       "contract": "C:root@1",
+       "detail": "prerequisite D0#research not done; prerequisite D0#auth not done"
+      }
+     ]
+    },
+    {
+     "id": "S0",
+     "role": "spec",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/spec.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [],
+       "stale": false,
+       "outcome": "superseded",
+       "judgments": []
+      },
+      {
+       "rev": 2,
+       "snapshot": "snap:W0:1",
+       "producer": "I0@1",
+       "head": [
+        "trial",
+        "accepted"
+       ],
+       "stale": false,
+       "iterates": 1,
+       "batch": "B:draftS0",
+       "outcome": "accepted",
+       "judgments": [
+        {
+         "id": "J:ev.s0.1.faithful",
+         "slot": "faithful",
+         "verdict": "accept",
+         "counted": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "T0",
+     "role": "trust",
+     "owner": "I0",
+     "workspace": "W0",
+     "path": "/app/docs/trust.md",
+     "revisions": [
+      {
+       "rev": 1,
+       "snapshot": "snap:W0:0",
+       "producer": "I0@1",
+       "head": [
+        "trial"
+       ],
+       "stale": false,
+       "outcome": "pending",
+       "judgments": []
+      }
+     ]
+    }
+   ],
+   "graph": {
+    "nodes": [
+     {
+      "id": "P0",
+      "type": "problem",
+      "label": "Build `rt`, a recurring-task CLI: add, list...",
+      "essential": true
+     },
+     {
+      "id": "PQ1",
+      "type": "problem",
+      "label": "Compare the OS keychain with a 0600 file un...",
+      "essential": false,
+      "owner": "I0"
+     },
+     {
+      "id": "PQ2",
+      "type": "problem",
+      "label": "Survey how gh, aws-vault and 1password-cli ...",
+      "essential": false,
+      "owner": "I0"
+     },
+     {
+      "id": "PQ2a",
+      "type": "problem",
+      "label": "Read the gh and aws-vault documentation and...",
+      "essential": false,
+      "owner": "IQ2"
+     },
+     {
+      "id": "I0",
+      "type": "idea",
+      "label": "A Node CLI over a JSON store, a pure recurr...",
+      "essential": true,
+      "lifetime": "rolling",
+      "status": "selected"
+     },
+     {
+      "id": "IQ1",
+      "type": "idea",
+      "label": "Compare the OS keychain with a 0600 file un...",
+      "essential": false,
+      "lifetime": "trial",
+      "status": "selected"
+     },
+     {
+      "id": "IQ2",
+      "type": "idea",
+      "label": "Survey how gh, aws-vault and 1password-cli ...",
+      "essential": false,
+      "lifetime": "trial",
+      "status": "selected"
+     },
+     {
+      "id": "IQ2a",
+      "type": "idea",
+      "label": "Read the gh and aws-vault documentation and...",
+      "essential": false,
+      "lifetime": "trial",
+      "status": "selected"
+     },
+     {
+      "id": "D0",
+      "type": "artifact",
+      "label": "D0 dag",
+      "status": "accepted",
+      "owner": "I0"
+     },
+     {
+      "id": "O0",
+      "type": "artifact",
+      "label": "O0 output",
+      "status": "accepted",
+      "owner": "I0"
+     },
+     {
+      "id": "OQ1",
+      "type": "artifact",
+      "label": "OQ1 output",
+      "status": "trial",
+      "owner": "IQ1"
+     },
+     {
+      "id": "OQ2",
+      "type": "artifact",
+      "label": "OQ2 output",
+      "status": "trial",
+      "owner": "IQ2"
+     },
+     {
+      "id": "OQ2a",
+      "type": "artifact",
+      "label": "OQ2a output",
+      "status": "trial",
+      "owner": "IQ2a"
+     },
+     {
+      "id": "R0",
+      "type": "artifact",
+      "label": "R0 results",
+      "status": "trial",
+      "owner": "I0"
+     },
+     {
+      "id": "S0",
+      "type": "artifact",
+      "label": "S0 spec",
+      "status": "accepted",
+      "owner": "I0"
+     },
+     {
+      "id": "T0",
+      "type": "artifact",
+      "label": "T0 trust",
+      "status": "trial",
+      "owner": "I0"
+     },
+     {
+      "id": "D0#research",
+      "type": "node",
+      "label": "Settle where the session token lives and wh...",
+      "status": "ready",
+      "owner": "I0"
+     },
+     {
+      "id": "D0#recur",
+      "type": "node",
+      "label": "nextOccurrence(rule, from) as a pure functi...",
+      "status": "done",
+      "owner": "I0"
+     },
+     {
+      "id": "D0#auth",
+      "type": "node",
+      "label": "Authentication module with a nested session...",
+      "status": "blocked",
+      "owner": "I0"
+     },
+     {
+      "id": "D0#integrate",
+      "type": "node",
+      "label": "Wire the commands to the session guard and ...",
+      "status": "blocked",
+      "owner": "I0"
+     },
+     {
+      "id": "D0#h1",
+      "type": "slice",
+      "label": "slice h1",
+      "owner": "I0",
+      "status": "blocked"
+     },
+     {
+      "id": "J:ev.Q1.1.faithful",
+      "type": "judgment",
+      "label": "faithful: accept",
+      "status": "accept",
+      "owner": "IQ1"
+     },
+     {
+      "id": "J:ev.Q2a.1.faithful",
+      "type": "judgment",
+      "label": "faithful: accept",
+      "status": "accept",
+      "owner": "IQ2a"
+     },
+     {
+      "id": "J:ev.d0.1.faithful",
+      "type": "judgment",
+      "label": "faithful: accept",
+      "status": "accept",
+      "owner": "I0"
+     },
+     {
+      "id": "J:ev.recur.1.known-answer",
+      "type": "judgment",
+      "label": "known-answer: accept",
+      "status": "accept",
+      "owner": "I0"
+     },
+     {
+      "id": "J:ev.recur.1.review",
+      "type": "judgment",
+      "label": "review: accept",
+      "status": "accept",
+      "owner": "I0"
+     },
+     {
+      "id": "J:ev.s0.1.faithful",
+      "type": "judgment",
+      "label": "faithful: accept",
+      "status": "accept",
+      "owner": "I0"
+     }
+    ],
+    "edges": [
+     {
+      "from": "P0",
+      "to": "I0",
+      "kind": "selects"
+     },
+     {
+      "from": "PQ1",
+      "to": "IQ1",
+      "kind": "selects"
+     },
+     {
+      "from": "I0",
+      "to": "PQ1",
+      "kind": "support"
+     },
+     {
+      "from": "PQ2",
+      "to": "IQ2",
+      "kind": "selects"
+     },
+     {
+      "from": "I0",
+      "to": "PQ2",
+      "kind": "support"
+     },
+     {
+      "from": "PQ2a",
+      "to": "IQ2a",
+      "kind": "selects"
+     },
+     {
+      "from": "IQ2",
+      "to": "PQ2a",
+      "kind": "support"
+     },
+     {
+      "from": "I0",
+      "to": "O0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "S0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "D0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "R0",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "T0",
+      "kind": "realizes"
+     },
+     {
+      "from": "IQ1",
+      "to": "OQ1",
+      "kind": "realizes"
+     },
+     {
+      "from": "IQ2",
+      "to": "OQ2",
+      "kind": "realizes"
+     },
+     {
+      "from": "IQ2a",
+      "to": "OQ2a",
+      "kind": "realizes"
+     },
+     {
+      "from": "S0",
+      "to": "D0#research",
+      "kind": "governs"
+     },
+     {
+      "from": "D0#recur",
+      "to": "S0",
+      "kind": "needs"
+     },
+     {
+      "from": "S0",
+      "to": "D0#recur",
+      "kind": "governs"
+     },
+     {
+      "from": "D0#auth",
+      "to": "S0",
+      "kind": "needs"
+     },
+     {
+      "from": "S0",
+      "to": "D0#auth",
+      "kind": "governs"
+     },
+     {
+      "from": "D0#integrate",
+      "to": "S0",
+      "kind": "needs"
+     },
+     {
+      "from": "S0",
+      "to": "D0#integrate",
+      "kind": "governs"
+     },
+     {
+      "from": "O0",
+      "to": "S0",
+      "kind": "needs"
+     },
+     {
+      "from": "I0",
+      "to": "D0#research",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "D0#recur",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "D0#auth",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "D0#integrate",
+      "kind": "realizes"
+     },
+     {
+      "from": "I0",
+      "to": "D0#h1",
+      "kind": "realizes"
+     },
+     {
+      "from": "D0#h1",
+      "to": "D0#auth",
+      "kind": "governs"
+     },
+     {
+      "from": "D0#h1",
+      "to": "D0#integrate",
+      "kind": "governs"
+     },
+     {
+      "from": "IQ1",
+      "to": "S0",
+      "kind": "returns"
+     },
+     {
+      "from": "IQ2",
+      "to": "S0",
+      "kind": "returns"
+     },
+     {
+      "from": "J:ev.Q1.1.faithful",
+      "to": "IQ1",
+      "kind": "judges"
+     },
+     {
+      "from": "J:ev.Q1.1.faithful",
+      "to": "OQ1",
+      "kind": "judges"
+     },
+     {
+      "from": "J:ev.Q2a.1.faithful",
+      "to": "IQ2a",
+      "kind": "judges"
+     },
+     {
+      "from": "J:ev.Q2a.1.faithful",
+      "to": "OQ2a",
+      "kind": "judges"
+     },
+     {
+      "from": "J:ev.d0.1.faithful",
+      "to": "I0",
+      "kind": "judges"
+     },
+     {
+      "from": "J:ev.d0.1.faithful",
+      "to": "D0",
+      "kind": "judges"
+     },
+     {
+      "from": "J:ev.recur.1.known-answer",
+      "to": "I0",
+      "kind": "judges"
+     },
+     {
+      "from": "J:ev.recur.1.known-answer",
+      "to": "O0",
+      "kind": "judges"
+     },
+     {
+      "from": "J:ev.recur.1.review",
+      "to": "I0",
+      "kind": "judges"
+     },
+     {
+      "from": "J:ev.recur.1.review",
+      "to": "O0",
+      "kind": "judges"
+     },
+     {
+      "from": "J:ev.s0.1.faithful",
+      "to": "I0",
+      "kind": "judges"
+     },
+     {
+      "from": "J:ev.s0.1.faithful",
+      "to": "S0",
+      "kind": "judges"
+     }
+    ]
+   },
+   "actionSpace": {
+    "actor": "N:Q2a",
+    "templates": [
+     {
+      "kind": "return",
+      "target": "IQ2a",
+      "enabled": true,
+      "guards": [],
+      "anchor": "design:Q2a"
+     },
+     {
+      "kind": "revise",
+      "target": "IQ2a",
+      "enabled": true,
+      "guards": [],
+      "anchor": "IQ2a"
+     },
+     {
+      "kind": "realize",
+      "target": "OQ2a",
+      "enabled": true,
+      "guards": [],
+      "anchor": "seed:IQ2a"
+     }
+    ],
+    "chosen": {
+     "kind": "return",
+     "target": "IQ2a",
+     "anchor": "design:Q2a"
+    }
+   },
+   "actors": [
+    {
+     "id": "C:Q1w",
+     "role": "claude",
+     "parent": "N:Q1",
+     "life": "closed",
+     "slot": false,
+     "assignment": "write the keychain-vs-file comparison",
+     "target": "OQ1",
+     "budget": {
+      "free": 0,
+      "reserved": 0,
+      "spent": 5
+     },
+     "inbox": 0
+    },
+    {
+     "id": "C:Q2aw",
+     "role": "claude",
+     "parent": "N:Q2a",
+     "life": "closed",
+     "slot": false,
+     "assignment": "extract expiry rules from gh and aws-vault docs",
+     "target": "OQ2a",
+     "budget": {
+      "free": 0,
+      "reserved": 0,
+      "spent": 5
+     },
+     "inbox": 0
+    },
+    {
+     "id": "C:draftD0",
+     "role": "claude",
+     "parent": "N0",
+     "life": "closed",
+     "slot": false,
+     "assignment": "draft the DAG (4 nodes, slice h1)",
+     "target": "D0",
+     "budget": {
+      "free": 0,
+      "reserved": 0,
+      "spent": 5
+     },
+     "inbox": 0
+    },
+    {
+     "id": "C:draftS0",
+     "role": "claude",
+     "parent": "N0",
+     "life": "closed",
+     "slot": false,
+     "assignment": "draft the root Spec through the seed step",
+     "target": "S0",
+     "budget": {
+      "free": 0,
+      "reserved": 0,
+      "spent": 5
+     },
+     "inbox": 0
+    },
+    {
+     "id": "C:recurFn",
+     "role": "claude",
+     "parent": "N0",
+     "life": "closed",
+     "slot": false,
+     "assignment": "implement nextOccurrence",
+     "target": "D0#recur",
+     "budget": {
+      "free": 0,
+      "reserved": 0,
+      "spent": 6
+     },
+     "inbox": 0
+    },
+    {
+     "id": "N0",
+     "role": "neon",
+     "life": "queued",
+     "slot": false,
+     "assignment": "root Neon: build rt",
+     "target": "I0",
+     "budget": {
+      "free": 578,
+      "reserved": 0,
+      "spent": 0
+     },
+     "inbox": 1
+    },
+    {
+     "id": "N:Q1",
+     "role": "neon",
+     "parent": "N0",
+     "life": "closed",
+     "slot": false,
+     "assignment": "keychain vs 0600 file for the session token",
+     "target": "IQ1",
+     "budget": {
+      "free": 0,
+      "reserved": 0,
+      "spent": 0
+     },
+     "inbox": 0
+    },
+    {
+     "id": "N:Q2",
+     "role": "neon",
+     "parent": "N0",
+     "life": "queued",
+     "slot": false,
+     "assignment": "how comparable CLIs keep and expire sessions",
+     "target": "IQ2",
+     "budget": {
+      "free": 30,
+      "reserved": 0,
+      "spent": 0
+     },
+     "inbox": 1
+    },
+    {
+     "id": "N:Q2a",
+     "role": "neon",
+     "parent": "N:Q2",
+     "life": "closed",
+     "slot": false,
+     "assignment": "read the gh and aws-vault session docs",
+     "target": "IQ2a",
+     "budget": {
+      "free": 0,
+      "reserved": 0,
+      "spent": 0
+     },
+     "inbox": 0
+    },
+    {
+     "id": "X:ev.Q1.1.faithful",
+     "role": "codex",
+     "parent": "N:Q1",
+     "life": "closed",
+     "slot": false,
+     "assignment": "faithful review of B:Q1w",
+     "target": "IQ1",
+     "budget": {
+      "free": 0,
+      "reserved": 0,
+      "spent": 1
+     },
+     "inbox": 0
+    },
+    {
+     "id": "X:ev.Q2a.1.faithful",
+     "role": "codex",
+     "parent": "N:Q2a",
+     "life": "closed",
+     "slot": false,
+     "assignment": "faithful review of B:Q2aw",
+     "target": "IQ2a",
+     "budget": {
+      "free": 0,
+      "reserved": 0,
+      "spent": 1
+     },
+     "inbox": 0
+    },
+    {
+     "id": "X:ev.d0.1.faithful",
+     "role": "codex",
+     "parent": "N0",
+     "life": "closed",
+     "slot": false,
+     "assignment": "faithful review of B:draftD0",
+     "target": "I0",
+     "budget": {
+      "free": 0,
+      "reserved": 0,
+      "spent": 1
+     },
+     "inbox": 0
+    },
+    {
+     "id": "X:ev.recur.1.review",
+     "role": "codex",
+     "parent": "N0",
+     "life": "closed",
+     "slot": false,
+     "assignment": "review review of B:recurFn",
+     "target": "I0",
+     "budget": {
+      "free": 0,
+      "reserved": 0,
+      "spent": 1
+     },
+     "inbox": 0
+    },
+    {
+     "id": "X:ev.s0.1.faithful",
+     "role": "codex",
+     "parent": "N0",
+     "life": "closed",
+     "slot": false,
+     "assignment": "faithful review of B:draftS0",
+     "target": "I0",
+     "budget": {
+      "free": 0,
+      "reserved": 0,
+      "spent": 1
+     },
+     "inbox": 0
+    }
+   ],
+   "messages": [
+    {
+     "id": "m:5b7d7d165d69",
+     "rule": "M1",
+     "to": "N:Q2",
+     "from": "N:Q2a"
+    }
+   ],
+   "ledger": {
+    "grant": 664,
+    "free": 608,
+    "reserved": 24,
+    "spent": 32,
+    "fuel": 23,
+    "workers": {
+     "used": 0,
+     "max": 3
+    },
+    "steps": {
+     "grant": 330,
+     "free": 278,
+     "reserved": 10,
+     "spent": 42
+    }
+   },
+   "invariants": [
+    {
+     "group": "K1",
+     "ok": true
+    },
+    {
+     "group": "K2",
+     "ok": true
+    },
+    {
+     "group": "K3",
+     "ok": true
+    },
+    {
+     "group": "K4",
+     "ok": true
+    },
+    {
+     "group": "K5",
+     "ok": true
+    },
+    {
+     "group": "K6",
+     "ok": true
+    },
+    {
+     "group": "K7",
+     "ok": true
+    },
+    {
+     "group": "K8",
+     "ok": true
+    }
+   ],
+   "focus": "IQ2a",
+   "changes": [
+    {
+     "id": "N:Q2",
+     "kind": "revised",
+     "rule": "M1",
+     "cause": "e0051"
+    },
+    {
+     "id": "N:Q2a",
+     "kind": "revised",
+     "cause": "e0051"
+    }
+   ],
+   "dags": [
+    {
+     "id": "D0",
+     "rev": 1,
+     "owner": "I0",
+     "head": [],
+     "nodes": [],
+     "slices": [],
+     "aggregate": {
+      "id": "D0#agg",
+      "contract": "C:root@1"
+     }
+    },
+    {
+     "id": "D0",
+     "rev": 2,
+     "owner": "I0",
+     "head": [
+      "trial",
+      "accepted"
+     ],
+     "nodes": [
+      {
+       "id": "D0#research",
+       "element": "S0#risk",
+       "objective": "Settle where the session token lives and whether the provider refreshes unattended, before auth is built",
+       "after": [],
+       "needs": [],
+       "contract": "C:research@1",
+       "target": "O0",
+       "writes": [
+        "/app/docs/research"
+       ],
+       "status": "ready"
+      },
+      {
+       "id": "D0#recur",
+       "element": "S0#recurrence",
+       "objective": "nextOccurrence(rule, from) as a pure function with known-answer tests",
+       "after": [],
+       "needs": [
+        {
+         "anchor": "S0#recurrence",
+         "digest": "5dd362838914",
+         "level": "accepted"
+        }
+       ],
+       "contract": "C:recur@1",
+       "target": "O0",
+       "writes": [
+        "/app/src/recurrence.ts",
+        "/app/test/recurrence.test.ts"
+       ],
+       "status": "done"
+      },
+      {
+       "id": "D0#auth",
+       "element": "S0#auth",
+       "objective": "Authentication module with a nested session module",
+       "after": [
+        "D0#research"
+       ],
+       "needs": [
+        {
+         "anchor": "S0#auth",
+         "digest": "dfcb2ae6589d",
+         "level": "accepted"
+        }
+       ],
+       "contract": "C:auth@1",
+       "target": "O0",
+       "writes": [
+        "/app/auth"
+       ],
+       "status": "blocked"
+      },
+      {
+       "id": "D0#integrate",
+       "element": "S0#cli",
+       "objective": "Wire the commands to the session guard and the JSON store",
+       "after": [
+        "D0#auth",
+        "D0#recur"
+       ],
+       "needs": [
+        {
+         "anchor": "S0#cli",
+         "digest": "2f8ef7fcc383",
+         "level": "accepted"
+        }
+       ],
+       "contract": "C:integrate@1",
+       "target": "O0",
+       "writes": [
+        "/app/src/cli.ts",
+        "/app/test/cli.test.ts"
+       ],
+       "status": "blocked"
+      }
+     ],
+     "slices": [
+      {
+       "id": "D0#h1",
+       "nodes": [
+        "D0#auth",
+        "D0#integrate"
+       ],
+       "contract": "C:h1@1"
+      }
+     ],
+     "aggregate": {
+      "id": "D0#agg",
+      "contract": "C:root@1"
+     }
+    }
+   ]
+  }
+ ]
+}

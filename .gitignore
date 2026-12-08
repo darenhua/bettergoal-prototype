@@ -4,3 +4,5 @@ formal/**/*.bin
 *.log.tmp
 .audit/
 .claude/worktrees/
+v06/replay/replay*.json
+v06/replay/replay*.js
