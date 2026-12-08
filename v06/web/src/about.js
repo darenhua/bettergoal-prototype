@@ -1,8 +1,9 @@
-// /about client: the three figures. Each is server-rendered in its final state; with motion allowed, a figure resets and plays
+// /about client: the ticket string, then the three figures. Each is server-rendered in its final state; with motion allowed, a figure resets and plays
 // when it scrolls into view. The `fig-js` class on <html> arms the hidden starting states in style.css; reduced motion never sets it.
 import { reducedMotion } from './dom.js';
 import { initGraph } from './fig-graph.js';
 import { initAgents } from './fig-agents.js';
+import { initTickets } from './tickets.js';
 
 const figs = [...document.querySelectorAll('[data-fig]')];
 const byKind = (k) => figs.find((f) => f.dataset.fig === k);
@@ -19,3 +20,5 @@ const graph = byKind('graph');
 if (graph) initGraph(graph, data(graph));
 const agents = byKind('agents');
 if (agents) initAgents(agents, data(agents));
+const tickets = document.querySelector('[data-tickets]');
+if (tickets) initTickets(tickets);

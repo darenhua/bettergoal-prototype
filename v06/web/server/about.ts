@@ -5,6 +5,8 @@ import type { Copy } from './copy';
 import { favicon } from './shell';
 import { figures } from './figures';
 import { inlineHooks, matches, placements } from './accents';
+import { glyphFor } from './ticket-glyphs';
+import { profiles } from './ticket-profiles';
 
 const article = parseArticle(post);
 
@@ -31,9 +33,14 @@ export function aboutPage(copy: Copy, product: string): string {
 <link rel="icon" href="${favicon}">
 <link rel="stylesheet" href="/src/style.css">
 <script type="application/json" id="copy">${JSON.stringify(copy).replace(/</g, '\\u003c')}</script>
+<script type="application/json" id="ticket-glyphs">${JSON.stringify(Object.fromEntries(profiles.map((p) => [p.id, glyphFor(p.id)])))}</script>
 <script type="module" src="/src/about.js"></script>
 </head>
 <body data-view="about">
+<header class="tk-top">
+  <p class="tk-title">${esc(about.title)}</p>
+  <div class="tk-stage" data-tickets></div>
+</header>
 <div class="article">
   <nav class="rail" aria-label="${esc(about.onPage)}">
     <a class="back" href="/">${esc(about.back)}</a>

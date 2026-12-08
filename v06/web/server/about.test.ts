@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { copy } from './copy';
 import { aboutPage } from './about';
+import { GLYPH_SIZE } from './ticket-glyphs';
+import { profiles } from './ticket-profiles';
 
 const page = aboutPage(copy, 'better-goal');
 const count = (needle: string) => page.split(needle).length - 1;
@@ -25,5 +27,25 @@ describe('/about', () => {
   it('curates the graph slice from the real replay', () => {
     expect(page).toContain('"id":"IX"');
     expect(page).toContain('J:ev.rival.1.extraction');
+  });
+  it('starts with the About title and the ticket stage, ahead of the essay', () => {
+    const title = page.indexOf('class="tk-title">About</p>');
+    expect(title).toBeGreaterThan(0);
+    expect(page.indexOf('data-tickets')).toBeGreaterThan(title);
+    expect(page.indexOf('class="article"')).toBeGreaterThan(page.indexOf('data-tickets'));
+    expect(count('data-tickets')).toBe(1);
+  });
+  it('ships a glyph for every ticket profile', () => {
+    const glyphs = JSON.parse(/<script type="application\/json" id="ticket-glyphs">(.*?)<\/script>/.exec(page)![1]!) as Record<string, string[]>;
+    expect(Object.keys(glyphs)).toEqual(profiles.map((p) => p.id));
+    for (const rows of Object.values(glyphs)) {
+      expect(rows).toHaveLength(GLYPH_SIZE);
+      for (const row of rows) expect(row).toMatch(new RegExp(`^[#.]{${GLYPH_SIZE}}$`));
+    }
+  });
+  it('lists one rail entry per essay section and keeps the cut ones out', () => {
+    expect(count('<li><a href="#')).toBe(5);
+    expect(page).not.toContain('Work backward from the results');
+    expect(page).not.toContain('What decades of software engineering');
   });
 });

@@ -7,51 +7,51 @@ export const profiles: readonly Profile[] = [
   {
     id: 'solo-founder',
     title: 'Solo founder with a half-formed idea',
-    description: 'You have the shape of a product and none of the details. Hand over the fuzzy version, walk away for a night, and come back to something that worked out what you meant.',
+    description: 'You know the shape of it and not the details. Dump it on the agent, walk away for a night, and come back to something real.',
   },
   {
     id: 'staff-engineer',
     title: 'Staff engineer drowning in agent output',
-    description: 'The agents write faster than you can read. You do not want twenty thousand lines of diff. You want to know what it can do, what was checked and what is still a guess.',
+    description: 'The agents write faster than you can review. You would rather be told what was checked and what is still a guess than read another diff.',
   },
   {
     id: 'researcher',
     title: 'Researcher who runs experiments, not just builds',
-    description: 'A design is a hypothesis, and you want the agent to treat it like one. Write down what would prove it wrong, run that, and let a passing experiment kill a bad idea.',
+    description: 'A design is a bet. The agent spends twenty minutes trying to prove it wrong first, and a passing experiment can still kill the idea.',
   },
   {
     id: 'product-manager',
     title: 'PM whose specs keep changing under the team',
-    description: 'The spec changed on Tuesday and again on Thursday. A spec is an evolving picture of the problem, so the plan should bend with it instead of starting over.',
+    description: 'The spec changed on Tuesday and again on Thursday. A spec is just the current best understanding, so the plan should bend when it does.',
   },
   {
     id: 'indie-hacker',
     title: 'Indie hacker already running agents overnight',
-    description: 'Your agents work while you sleep. The open question is whether the night went to the right problem, because the longer an agent works on the wrong one, the more it costs.',
+    description: 'The question is not whether the agents run, but whether the night went to the right problem. The longer an agent works on the wrong one, the more it costs.',
   },
   {
     id: 'formal-methods',
     title: 'Formal-methods nerd who wants to break the rules engine',
-    description: 'The rules for how agents delegate and share what they know are small enough to check. You would like to be the one who finds where they fail.',
+    description: 'You would rather break the rules than trust them. The delegation rules here have been hit with formal verification and property-based tests. Go find where they still break.',
   },
   {
     id: 'orchestration',
     title: 'Agent-orchestration tinkerer building swarms',
-    description: 'You already coordinate many agents. Here every level does the same thing: research, plan, implement, review, reconsider. A reviewer can change the plan itself.',
+    description: 'You have tried the swarms and the shared memory. Here every level does the same thing: research, plan, implement, review, reconsider. A reviewer\'s finding can change the plan.',
   },
   {
     id: 'designer',
     title: 'Designer who wants prototypes to argue with',
-    description: 'One prototype only agrees with you. Two, with a comparison of their limits, give you something to push against before anyone builds the wrong thing.',
+    description: 'A prototype that only agrees with you teaches you nothing. You want one that pushes back, so the design gets argued with before anyone builds it.',
   },
   {
     id: 'engineering-lead',
     title: 'Engineering lead who delegates and wants better morning reviews',
-    description: 'You hand out the smaller problems and review what comes back. You want the review designed before the code is written, so the morning starts with evidence, not a checklist.',
+    description: 'You hand off the smaller problems and read what comes back in the morning. You want that review to show what was learned and what is left for you to decide.',
   },
   {
     id: 'student',
     title: 'Student learning how real engineering decisions get made',
-    description: 'You want to see why a branch was dropped, what a small experiment taught, and what changed the plan. The record of those decisions is the lesson.',
+    description: 'You want to see how real engineering decisions get made: why a branch was dropped, what a small experiment showed, what changed the plan. The record is the lesson.',
   },
 ];
