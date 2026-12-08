@@ -3,3 +3,4 @@ formal/**/states/
 formal/**/*.bin
 *.log.tmp
 .audit/
+.claude/worktrees/
