@@ -3,6 +3,8 @@
 The user supplied this design system for the v0.6 dashboard. It is binding. The visual language follows the claude.dev site and the Claude Code CLI, re-tuned two ways: Columbia blue replaces the orange accent, and all spacing is tighter. Every decision is made. Do not invent colors, sizes or radii. When something is not covered, pick the denser, plainer option.
 
 User notes for this dashboard:
+- **The default scheme is light** (`:root[data-scheme="light"]`, warm paper). Dark remains the alternate.
+- **The send button is solid Columbia blue with white text.** It uses the light-scheme `--accent` (#2F6690, darkened Columbia blue) as the fill and #FFFFFF as the text, at about 6.3:1 contrast. True Columbia blue (#B9D9EB) with white text is about 1.5:1 and is unreadable, so it stays a tile, selection and flash tint only. This is a user override of the "primary is paper" rule.
 - The start screen and the main page look like the Claude Code UI.
 - Animations are very quick and subtle, for example a brief flash when a row changes. They must never be overpowering.
 - Brand: the product is `better-goal`. Use an original pixel mascot. Never use Anthropic's or Claude's logo, mascot, fonts or product names as this product's brand.
