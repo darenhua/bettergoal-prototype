@@ -245,3 +245,61 @@ describe("nested DAG links follow delegation refs and child revisions", () => {
     expect(vm.plans["DX@2"]!.nodes.map((n) => n.id)).toEqual(["DX#n2"]);
   });
 });
+
+describe("lineages, labels and statuses on the core's own export", () => {
+  const vm = toViewModel(JSON.parse(JSON.stringify(coreFixture)) as ReplayIn);
+
+  it("keys a lineage by its Problem, lists the Ideas as sibling branches and nests child lineages under the root", () => {
+    const root = vm.lineages[0]!;
+    expect(root.nest).toBe(0);
+    expect(root.parent).toBeNull();
+    expect(vm.tree.find((t) => t.id === root.id)!.kind).toBe("problem");
+    for (const l of vm.lineages) {
+      expect(l.ideas).toContain(l.idea);
+      if (l.parent) expect(vm.lineages.find((x) => x.id === l.parent)!.nest).toBeLessThan(l.nest);
+      for (const id of l.prototypes) {
+        const p = vm.prototypes[id]!;
+        expect(p.lineage).toBe(l.id);
+        expect(l.ideas).toContain(p.idea);
+        // an Idea's versions chain; a sibling Idea's first version starts its own branch
+        expect(p.parent === null ? p.version === 1 : vm.prototypes[p.parent]!.idea === p.idea).toBe(true);
+      }
+    }
+    expect(vm.lineages.some((l) => l.parent === root.id)).toBe(true);
+  });
+
+  it("keeps an Idea that has controls but no prototype in its Problem's lineage", () => {
+    const withProto = new Set(Object.values(vm.prototypes).map((p) => p.idea));
+    const lonely = vm.workbench.filter((w) => !withProto.has(w.idea));
+    for (const w of lonely) expect(vm.lineages.some((l) => l.ideas.includes(w.idea))).toBe(true);
+  });
+
+  it("carries a label for every Problem and Idea, outside the tree", () => {
+    for (const t of vm.tree) if (t.kind === "problem" || t.kind === "idea") expect(vm.labels[t.id], t.id).toBeTruthy();
+    expect(vm.tree.some((t) => "label" in t)).toBe(false);
+  });
+
+  it("maps the core's own status words: a done plan node is accepted, a rival Idea is discarded", () => {
+    const r = JSON.parse(JSON.stringify(coreFixture)) as ReplayIn;
+    const f = r.frames[r.frames.length - 1]!;
+    f.graph!.nodes.find((n) => n.type === "node")!.status = "done";
+    f.graph!.nodes.find((n) => n.type === "idea")!.status = "alternative";
+    const out = toViewModel(r);
+    const last = r.frames.length - 1;
+    const node = f.graph!.nodes.find((n) => n.type === "node")!.id;
+    const idea = f.graph!.nodes.find((n) => n.type === "idea")!.id;
+    expect(at(out.tree.find((t) => t.id === node)!.status, last)).toBe("accepted");
+    expect(at(out.tree.find((t) => t.id === idea)!.status, last)).toBe("discarded");
+  });
+
+  it("roots an Idea that no Problem selects, and hangs its artifacts under it", () => {
+    const r = JSON.parse(JSON.stringify(coreFixture)) as ReplayIn;
+    for (const f of r.frames) {
+      f.graph!.nodes.push({ id: "IR1", type: "idea", label: "rival", status: "alternative" }, { id: "AR1", type: "artifact", label: "AR1 output", status: "trial" });
+      f.graph!.edges.push({ from: "IR1", to: "AR1", kind: "realizes" });
+    }
+    const out = toViewModel(r);
+    expect(out.tree.find((t) => t.id === "IR1")!.parent).toBeNull();
+    expect(out.tree.find((t) => t.id === "AR1")!.parent).toBe("IR1");
+  });
+});

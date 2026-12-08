@@ -62,6 +62,7 @@ export type ReplayIn = {
   prototypes?: PrototypeIn[];
   plans?: Record<string, PlanDoc>;
   agents?: AgentFile[];
+  labels?: Record<string, string>; // node id -> label, for captions; the tree itself carries no text
 };
 
 // ---------------------------------------------------------------- output
@@ -127,7 +128,9 @@ export type Prototype = {
     trust: { rev: number | null; qualifications: { id: string; scope: string; active: boolean }[] };
   };
 };
-export type Lineage = { id: string; idea: string; depth: number; prototypes: string[] };
+/** One Problem's lineage: its Ideas are sibling branches (`ideas`, the first is `idea`), each with a chain of prototypes.
+ * `id` is the Problem, or the Idea when it has none. `nest` counts the Problems above it; `parent` is the nearest lineage above. */
+export type Lineage = { id: string; problem: string | null; idea: string; ideas: string[]; depth: number; nest: number; parent: string | null; prototypes: string[] };
 /** Plan node status lives on the tree node with the same id; section status on the workbench row `section`. */
 export type PlanNode = { id: string; objective: string; after: string[]; section: string | null; delegate: { idea: string; plan: string | null } | null };
 export type PlanDoc = {
@@ -146,6 +149,7 @@ export type ViewModel = {
   beats: Beat[];
   timing: { rawMs: number; totalMs: number; targetMs: number };
   tree: TreeNode[];
+  labels: Record<string, string>; // node id -> label (Problems, Ideas, plan nodes); the tree itself stays textless
   workbench: Workbench[]; // root Idea first, then by depth
   lineages: Lineage[];
   prototypes: Record<string, Prototype>;
@@ -172,9 +176,12 @@ export function at<T>(c: Changes<T>, i: number): T | undefined {
   }
   return out;
 }
+// The core's own status words per node type: Idea selected|alternative, plan node ready|running|done|blocked,
+// slice planned|collecting|accepted|stale|blocked, judgment accept|reject, artifact trial|accepted.
 const STATUS: Record<string, Status> = {
-  accepted: "accepted", accept: "accepted", pass: "accepted", trial: "trial", stale: "stale", rejected: "rejected",
-  reject: "rejected", fail: "rejected", blocked: "blocked", seed: "seed", discarded: "discarded",
+  accepted: "accepted", accept: "accepted", pass: "accepted", done: "accepted", trial: "trial", running: "trial",
+  stale: "stale", rejected: "rejected", reject: "rejected", fail: "rejected", blocked: "blocked", seed: "seed",
+  discarded: "discarded", alternative: "discarded",
 };
 const toStatus = (s?: string): Status => (s && STATUS[s]) || "open";
 const toChange = (s: Status): ChangeKind => (s === "stale" || s === "accepted" || s === "rejected" ? s : "revised");
@@ -207,6 +214,10 @@ function weightOf(n: GraphNodeIn, kind: NodeKind): 1 | 2 | 3 {
   return 1;
 }
 
+const isRoot = (p: { id: string; kind: NodeKind }, edges: EdgeIn[]) =>
+  (p.kind === "problem" && !edges.some((e) => e.to === p.id && (e.kind === "part" || e.kind === "support"))) ||
+  (p.kind === "idea" && !edges.some((e) => e.to === p.id && (e.kind === "selects" || e.kind === "delegates")));
+
 function buildTree(frames: FrameIn[]): TreeNode[] {
   const nodes = new Map<string, TreeNode>();
   const parentOf = new Map<string, string | null>();
@@ -234,11 +245,23 @@ function buildTree(frames: FrameIn[]): TreeNode[] {
         if (parentOf.has(p.id)) continue;
         const cand = parentCandidates(p.id, p.kind, edges, parentOf).find((c) => c !== p.id && parentOf.has(c));
         if (cand !== undefined) { parentOf.set(p.id, cand); progress = true; }
-        else if (p.kind === "problem" && !edges.some((e) => e.to === p.id && (e.kind === "part" || e.kind === "support"))) {
+        else if (p.kind === "problem" && isRoot(p, edges)) {
           parentOf.set(p.id, null); // a root problem
           progress = true;
         }
       }
+    }
+  }
+  // An Idea that no Problem selects and no node delegates to (a rival) is a root, so its artifacts can hang under it.
+  // Decided on the last frame's edges: an Idea can appear a frame before the edge that selects it.
+  const last = frames[frames.length - 1]?.graph?.edges ?? [];
+  for (let progress = true; progress; ) {
+    progress = false;
+    for (const p of pending) {
+      if (parentOf.has(p.id)) continue;
+      const cand = parentCandidates(p.id, p.kind, last, parentOf).find((c) => c !== p.id && parentOf.has(c));
+      if (cand !== undefined) { parentOf.set(p.id, cand); progress = true; }
+      else if (isRoot(p, last)) { parentOf.set(p.id, null); progress = true; }
     }
   }
   // Remaining orphans become roots, in birth order (deterministic).
@@ -496,17 +519,26 @@ function protoStatusAt(row: ArtifactRow, rev: number, i: number): ProtoStatus | 
 function buildPrototypes(r: ReplayIn, wbs: Workbench[], tree: Map<string, TreeNode>): { lineages: Lineage[]; prototypes: Record<string, Prototype> } {
   const F = r.frames;
   const ancestors = (id: string) => { const a = new Set<string>(); for (let c: string | null | undefined = id; c; c = tree.get(c)?.parent) a.add(c); return a; };
+  const problemsAbove = (id: string) => [...ancestors(id)].slice(1).filter((c) => tree.get(c)?.kind === "problem");
   const problemOf = (idea: string) => [...ancestors(idea)].find((c) => tree.get(c)?.kind === "problem") ?? null;
+  const depthOf = (id: string) => ancestors(id).size - 1;
   const rowOf = (id: string) => wbs.flatMap((w) => w.artifacts).find((a) => a.id === id);
   const given = r.prototypes ?? wbs.flatMap((w) => w.artifacts.filter((a) => a.role === "output").flatMap((a) =>
     a.revisions.filter((rv) => rv.producer !== "seed").map((rv): PrototypeIn => ({ id: rv.id, idea: w.idea, output: { id: a.id, rev: rv.rev }, born: rv.born }))));
   const judgments = [...tree.values()].filter((t) => t.kind === "judgment");
   const prototypes: Record<string, Prototype> = {};
   const lineages = new Map<string, Lineage>();
+  const firstBorn = new Map<string, number>();
+  const lineageOf = (idea: string, problem: string | null, born: number): Lineage => {
+    const lid = problem ?? idea;
+    let lin = lineages.get(lid);
+    if (!lin) { lin = { id: lid, problem, idea, ideas: [], depth: depthOf(lid), nest: problemsAbove(lid).length, parent: null, prototypes: [] }; lineages.set(lid, lin); firstBorn.set(lid, born); }
+    if (!lin.ideas.includes(idea)) lin.ideas.push(idea);
+    return lin;
+  };
   for (const p of [...given].sort((a, b) => a.born - b.born)) {
-    const lid = p.problem ?? p.idea;
-    const lin = lineages.get(lid) ?? { id: lid, idea: p.idea, depth: wbs.find((w) => w.idea === p.idea)?.depth ?? 0, prototypes: [] };
-    lineages.set(lid, lin);
+    const lin = lineageOf(p.idea, p.problem ?? problemOf(p.idea), p.born);
+    const lid = lin.id;
     const row = rowOf(p.output.id);
     const rv = row?.revisions.find((x) => x.rev === p.output.rev);
     let status = p.status, movedBy = p.movedBy;
@@ -536,9 +568,10 @@ function buildPrototypes(r: ReplayIn, wbs: Workbench[], tree: Map<string, TreeNo
     }
     const sections = (wb?.sections ?? []).filter((s) => s.born <= p.born).map((s) => ({ target: s.target, status: at(s.status, p.born)!, contract: at(s.contract, p.born)! }));
     const lastStatus = status[status.length - 1]?.[1];
+    const chain = lin.prototypes.filter((id) => prototypes[id]!.idea === p.idea); // an Idea's own versions; alternatives are siblings
     prototypes[p.id] = {
-      id: p.id, lineage: lid, version: lin.prototypes.length + 1, idea: p.idea, problem: p.problem ?? problemOf(p.idea),
-      parent: p.parent ?? lin.prototypes[lin.prototypes.length - 1] ?? null,
+      id: p.id, lineage: lid, version: chain.length + 1, idea: p.idea, problem: lin.problem,
+      parent: p.parent ?? chain[chain.length - 1] ?? null,
       output: { id: p.output.id, rev: p.output.rev, snapshot: rv?.snapshot ?? "", producer: rv?.producer ?? "" },
       born: p.born, status, movedBy,
       fate: p.fate ?? (lastStatus === "superseded" || lastStatus === "discarded" ? "discarded" : lastStatus === "accepted" ? "kept" : "open"),
@@ -550,7 +583,13 @@ function buildPrototypes(r: ReplayIn, wbs: Workbench[], tree: Map<string, TreeNo
     };
     lin.prototypes.push(p.id);
   }
-  const ls = [...lineages.values()].sort((a, b) => a.depth - b.depth || prototypes[a.prototypes[0]!]!.born - prototypes[b.prototypes[0]!]!.born);
+  // An Idea with live controls but no prototype yet still belongs to its Problem's lineage.
+  for (const w of wbs) lineageOf(w.idea, problemOf(w.idea), w.born);
+  for (const lin of lineages.values()) {
+    lin.parent = problemsAbove(lin.id).find((c) => lineages.has(c)) ?? null;
+    lin.ideas.sort((a, b) => (wbs.find((w) => w.idea === a)?.born ?? 0) - (wbs.find((w) => w.idea === b)?.born ?? 0));
+  }
+  const ls = [...lineages.values()].sort((a, b) => a.depth - b.depth || firstBorn.get(a.id)! - firstBorn.get(b.id)!);
   return { lineages: ls, prototypes };
 }
 
@@ -580,6 +619,12 @@ function buildAgents(F: FrameIn[], has: (id: string) => boolean): AgentFile[] {
   };
   walk(null, 0);
   return listing;
+}
+
+function labelsFromGraph(F: FrameIn[]): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const f of F) for (const n of f.graph?.nodes ?? []) if (n.label && !(n.id in out) && n.label !== n.id) out[n.id] = n.label;
+  return out;
 }
 
 // ---------------------------------------------------------------- entry point
@@ -642,6 +687,7 @@ export function toViewModel(r: ReplayIn): ViewModel {
     b.route = route(parent, beats[k - 1]?.focus ?? null, b.focus);
   });
 
+  const labels = r.labels ?? labelsFromGraph(F);
   const plans: Record<string, PlanDoc> = { ...(r.plans ?? {}) };
   const workbench = r.workbench ?? buildWorkbench(F, plans, kindOf, depth);
   const { lineages, prototypes } = buildPrototypes(r, workbench, byId);
@@ -652,7 +698,7 @@ export function toViewModel(r: ReplayIn): ViewModel {
     start: { command: "/better-goal", goal, scenario: r.meta.scenario },
     chapters: r.chapters, frames, beats,
     timing: { rawMs, totalMs: beats.reduce((n, b) => n + b.ms, 0), targetMs: TARGET_MS },
-    tree, workbench, lineages, prototypes, plans, agents: r.agents ?? buildAgents(F, (id) => byId.has(id)),
+    tree, labels, workbench, lineages, prototypes, plans, agents: r.agents ?? buildAgents(F, (id) => byId.has(id)),
   };
 }
 
