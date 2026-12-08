@@ -1,7 +1,5 @@
 # The problem with `/goal`
 
-*What the scientific method can teach us about long-running coding agents.*
-
 Perhaps the bottleneck in long-running coding agents isn't their ability to solve problems, but their ability to decide which problem is worth solving next.
 
 In *The Bitterest Lesson*, TypeSafe AI extends Rich Sutton's argument about the importance of compute with a hierarchy:
@@ -73,46 +71,6 @@ This is where I think research and specification become particularly interesting
 A specification is an evolving representation of our understanding of a problem. Research improves that representation. Experiments expose its mistakes. New information about the user's intentions can change it entirely.
 
 Before committing thousands of tokens to solving a problem, an agent should be able to investigate whether it has formulated the right problem.
-
-## What decades of software engineering already taught us
-
-Software engineers have spent decades developing practices for working under uncertainty.
-
-The 2001 Agile Manifesto emphasizes frequent delivery of working software and the ability to respond to changing requirements.
-
-There is a reason we build in vertical slices.
-
-Suppose I am developing an application with a frontend, backend and database. I could implement each component separately and integrate everything at the end.
-
-Alternatively, I could implement one complete user interaction across all three components.
-
-The second approach gives me earlier evidence about whether the architecture works. It also gives the user something concrete to react to.
-
-A good implementation plan determines the order in which we want to learn things.
-
-Which assumptions are most dangerous? Which can we test cheaply? What needs to exist before we can meaningfully evaluate the next idea?
-
-These are questions about experimental design.
-
-## Work backward from the results
-
-One thing I particularly dislike about leaving an agent running overnight is reviewing its work the following morning.
-
-I don't necessarily want to read twenty thousand lines of generated code. I want to understand what the software can do, whether it addresses my intentions, what the agent discovered, and what decisions I need to make.
-
-What if the agent designed that review before writing the code?
-
-I've been exploring the idea of a Results Sheet. Before each milestone, the agent decides what evidence it needs to collect and how it will present that evidence to me.
-
-If the milestone concerns a user interface, I might need a working demonstration.
-
-If it concerns an architecture decision, I might need two prototypes and a comparison of their limitations.
-
-If it concerns a difficult algorithm, I might need property-based tests and the smallest counterexample the agent could find.
-
-Once we know what evidence would make a milestone worthwhile, we can work backward to design its implementation plan.
-
-This gives an agent a more useful definition of completion than finishing a checklist of coding tasks.
 
 ## Who decides what happens next?
 

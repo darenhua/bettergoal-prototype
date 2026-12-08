@@ -19,7 +19,6 @@ describe('/about', () => {
   it('fires every inline accent exactly once', () => {
     expect(count('class="chip tile"')).toBe(1);
     expect(count('<i class="caret"')).toBe(2); // Popper's question and the prompt chip
-    expect(count('class="px3"')).toBe(1);
     expect(count('class="stats"')).toBe(1);
     expect(count('class="pchip" href="/"')).toBe(1);
   });

@@ -42,7 +42,6 @@ export function aboutPage(copy: Copy, product: string): string {
   </nav>
   <main class="prose">
     <h1>${esc(article.title)}</h1>
-    <p class="lead">${article.lead}</p>
     ${blocks(article.intro)}
     ${sections}
   </main>
