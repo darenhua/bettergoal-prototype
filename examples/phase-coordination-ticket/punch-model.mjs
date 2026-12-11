@@ -1,6 +1,6 @@
 export function addPunch(previous, ordinal) {
   const punch = { number: ordinal, x: 20 + 16 * ((ordinal - 1) % 9), y: ordinal <= 9 ? 24 : 44 };
-  return [punch];
+  return [...previous, punch];
 }
 
 export function punchCount(punches) {
