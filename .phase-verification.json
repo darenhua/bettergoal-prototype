@@ -1,0 +1,28 @@
+{
+  "suites": {
+    "punch-unit": {
+      "method": "unit",
+      "argv": [
+        "/phase-node",
+        "--test",
+        "examples/phase-coordination-ticket/checks/unit.mjs"
+      ]
+    },
+    "ticket-punch-flow": {
+      "method": "playwright",
+      "argv": [
+        "/phase-node",
+        "examples/phase-coordination-ticket/checks/measure.cjs",
+        "ticket"
+      ]
+    },
+    "continuous-punch-journey": {
+      "method": "continuous-playwright",
+      "argv": [
+        "/phase-node",
+        "examples/phase-coordination-ticket/checks/measure.cjs",
+        "journey"
+      ]
+    }
+  }
+}

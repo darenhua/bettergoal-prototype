@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Ticket preview</title>
+<main>
+  <h1>Ticket preview</h1>
+  <p>Each request punches the ticket once.</p>
+  <button type="button" id="request">Request</button>
+  <output id="punch-count" aria-live="polite">0 punches</output>
+  <svg id="punch-card" role="img" aria-label="Ticket punches" viewBox="0 0 180 64" width="360" height="128">
+    <rect x="1" y="1" width="178" height="62" rx="7" fill="#f3e6c6" stroke="#584629"/>
+    <g id="punches"></g>
+  </svg>
+</main><script type="module" src="preview.mjs"></script></html>
